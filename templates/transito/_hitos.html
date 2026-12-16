@@ -1,0 +1,26 @@
+{% if mostrar %}
+  <div class="mt-6 rounded border border-borde p-3 text-sm">
+    <h2 class="font-semibold">Hitos sanitarios</h2>
+    {% if aviso %}
+      <p role="status" class="aviso-ok mt-2">{{ aviso }}</p>
+    {% endif %}
+    {% if registrados %}
+      <ul class="mt-2">
+        {% for hito in registrados %}
+          <li>{{ hito.get_tipo_display }} · {{ hito.fecha|date:"d/m/Y" }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if pendientes %}
+      <div class="mt-2 flex flex-wrap gap-3">
+        {% for valor, etiqueta in pendientes %}
+          <form method="post" action="{% url 'transito:registrar_hito' ficha.pk %}">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="hidden" name="tipo" value="{{ valor }}">
+            <button type="submit" class="boton-secundario">Registrar {{ etiqueta|lower }}</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
