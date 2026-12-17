@@ -5,6 +5,9 @@
   <section class="panel mx-auto max-w-lg">
     <h1 class="text-2xl font-bold">{{ publicacion.get_tipo_display }}</h1>
     <p class="mt-1 text-sm text-suave">{{ publicacion.fecha|date:"d/m/Y H:i" }} · {{ publicacion.get_estado_display }}</p>
+    {% if publicacion.etiqueta_urgente %}
+      <p class="mt-2 inline-block rounded border border-peligro px-2 py-1 text-sm font-semibold text-peligro">Urgente</p>
+    {% endif %}
     {% for foto in fotos %}
       <img src="{% get_media_prefix %}{{ foto.archivo }}"
            alt="Foto de la mascota"
@@ -71,6 +74,18 @@
     {% if puede_desvincular %}
       <a href="{% url 'publicaciones:desvincular' publicacion.pk %}"
          class="boton-secundario mt-4">Desvincular de la ficha</a>
+    {% endif %}
+    {% if puede_urgente %}
+      <form method="post"
+            action="{% url 'publicaciones:urgencia' publicacion.pk %}"
+            class="mt-4">
+        {% csrf_token %}
+        {% if publicacion.etiqueta_urgente %}
+          <button type="submit" name="accion" value="quitar" class="boton-secundario">Quitar urgencia</button>
+        {% else %}
+          <button type="submit" name="accion" value="marcar" class="boton-primario">Marcar como urgente</button>
+        {% endif %}
+      </form>
     {% endif %}
   </section>
 {% endblock %}

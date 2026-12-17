@@ -16,5 +16,6 @@
       · {{ p.fecha|date:"j/n/Y" }}
       {% if con_punto %}· a {{ p.distancia.m|floatformat:0 }} m{% endif %}
     </span>
+    {% if p.etiqueta_urgente %}<span class="block text-sm font-semibold text-peligro">Urgente</span>{% endif %}
   </a>
 </li>
