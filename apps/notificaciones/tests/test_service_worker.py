@@ -68,3 +68,11 @@ def test_sin_clave_configurada_la_pagina_igual_carga(client, ana):
 
 def test_el_service_worker_no_acepta_post(client):
     assert client.post("/sw.js").status_code == 405
+
+
+@override_settings(VAPID_PUBLIC_KEY="clave-publica-de-prueba")
+def test_las_preferencias_ofrecen_desactivar_el_dispositivo(client, ana):
+    contenido = client.get(PREFERENCIAS).content.decode()
+
+    assert reverse("notificaciones:push_desuscribir") in contenido
+    assert "Desactivar en este dispositivo" in contenido

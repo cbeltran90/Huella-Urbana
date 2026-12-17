@@ -37,6 +37,7 @@
          class="mt-6 rounded border border-borde p-3 text-sm"
          data-clave-publica="{{ clave_publica_push }}"
          data-url-suscribir="{% url 'notificaciones:push_suscribir' %}"
+         data-url-desuscribir="{% url 'notificaciones:push_desuscribir' %}"
          data-csrf="{{ csrf_token }}">
       <h2 class="font-semibold">Este dispositivo</h2>
       <p data-estado role="status" class="mt-1">Revisando si los avisos están activos…</p>
@@ -44,6 +45,10 @@
               data-activar
               hidden
               class="boton-secundario mt-3 w-full">Activar en este dispositivo</button>
+      <button type="button"
+              data-desactivar
+              hidden
+              class="boton-secundario mt-3 w-full">Desactivar en este dispositivo</button>
     </div>
     <a href="{% url 'cuentas:perfil' %}" class="enlace-volver mt-3">Volver al perfil</a>
   </section>
