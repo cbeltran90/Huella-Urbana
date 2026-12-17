@@ -10,6 +10,7 @@ from apps.fichas.permisos import es_moderador
 from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 
+from . import niveles
 from .models import PerfilTransito, Postulacion
 from .servicios import cupo_libre, hogar_habilitado, incompatibilidades
 
@@ -45,10 +46,15 @@ class Postulante:
     perfil: PerfilTransito
     advertencias: list  # por qué el hogar no encaja con el animal (vacía si encaja)
     cupo_libre: int
+    puntaje: int  # puntos acumulados por el hogar
 
     @property
     def contacto(self):
         return self.postulacion.contacto
+
+    @property
+    def nivel(self):
+        return niveles.nivel(self.puntaje)
 
 
 def puede_elegir(usuario, ficha):
@@ -77,7 +83,8 @@ def postulantes_habilitados(ficha, hoy=None):
 
     Habilitado: perfil activo y disponible, cuenta activa y sin sanción vigente. Van del más
     antiguo al más nuevo. Las postulaciones de adopción no cuentan. Una postulación pendiente
-    de alguien que dejó de estar habilitado no aparece, pero sigue pendiente.
+    de alguien que dejó de estar habilitado no aparece, pero sigue pendiente. Cada uno trae
+    su puntaje, del que sale su nivel.
     """
     pendientes = list(
         _postulaciones_de_transito(ficha)
@@ -88,20 +95,22 @@ def postulantes_habilitados(ficha, hoy=None):
         usuario__in=[p.usuario_id for p in pendientes], activo=True
     ).select_related("usuario")
     por_usuario = {perfil.usuario_id: perfil for perfil in perfiles}
-    resultado = []
+    habilitados = []
     for postulacion in pendientes:
         perfil = por_usuario.get(postulacion.usuario_id)
-        if perfil is None or not hogar_habilitado(perfil, hoy):
-            continue
-        resultado.append(
-            Postulante(
-                postulacion=postulacion,
-                perfil=perfil,
-                advertencias=incompatibilidades(perfil, ficha),
-                cupo_libre=cupo_libre(perfil),
-            )
+        if perfil is not None and hogar_habilitado(perfil, hoy):
+            habilitados.append((postulacion, perfil))
+    puntos = niveles.puntajes([perfil for _, perfil in habilitados])
+    return [
+        Postulante(
+            postulacion=postulacion,
+            perfil=perfil,
+            advertencias=incompatibilidades(perfil, ficha),
+            cupo_libre=cupo_libre(perfil),
+            puntaje=puntos[perfil.pk],
         )
-    return resultado
+        for postulacion, perfil in habilitados
+    ]
 
 
 def elegir_hogar(ficha, actor, postulacion, hoy=None):

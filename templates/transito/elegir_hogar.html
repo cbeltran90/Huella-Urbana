@@ -20,6 +20,11 @@
         {% for postulante in postulantes %}
           <li class="rounded border border-borde p-3">
             <p class="font-semibold">{{ postulante.postulacion.usuario.nombre_usuario }}</p>
+            <p class="mt-1 text-sm">
+              Nivel {{ postulante.nivel }} · {{ postulante.puntaje }} punto{{ postulante.puntaje|pluralize }}
+              · <a href="{% url 'transito:perfil_hogar' postulante.postulacion.pk %}"
+    class="underline">Ver perfil</a>
+            </p>
             <p class="mt-1 text-sm text-suave">Contacto: {{ postulante.contacto }}</p>
             <p class="text-sm text-suave">Plazas libres: {{ postulante.cupo_libre }}</p>
             {% if postulante.advertencias %}
