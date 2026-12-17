@@ -205,16 +205,17 @@ def _crear_publicacion_de_estado(ficha, actor, *, tipo, punto, descripcion, tele
 
 
 def resolver_publicaciones_de_estado(ficha):
-    """La publicación vigente de adopción o de tránsito de la ficha pasa a resuelta (2.8).
+    """La publicación vigente de adopción o de tránsito de la ficha pasa a resuelta.
 
     Lo usa "cambiar_estado" cuando la ficha deja de estar en adopción o en tránsito. La
     publicación del estado nuevo la genera quien lo provoca, porque necesita datos que
     el cambio de estado no tiene. Devuelve cuántas resolvió.
     """
+    # Resuelta no queda urgente: la etiqueta se retira con el cambio de custodia.
     return ficha.publicaciones.filter(
         estado=Publicacion.Estado.VIGENTE,
         tipo__in=[Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO],
-    ).update(estado=Publicacion.Estado.RESUELTA)
+    ).update(estado=Publicacion.Estado.RESUELTA, etiqueta_urgente=False)
 
 
 def publicar_adopcion_de_ficha(ficha, actor, *, punto=None, descripcion="", telefono_visible=""):
@@ -223,11 +224,9 @@ def publicar_adopcion_de_ficha(ficha, actor, *, punto=None, descripcion="", tele
     No cambia el estado de la ficha: antes tiene que estar en "en adopción" (lo hace
     "cambiar_estado") o lanza ValueError. Quien llama puede hacer las dos cosas en una misma
     transacción.
-    - 'actor': quien publica; es el autor si el animal no está a cargo de un usuario.
+    - 'actor': quien publica;
     - 'punto': solo hace falta si no hay un domicilio de quien lo tiene a cargo, o si no lo
-      tiene a cargo un usuario (lo carga un moderador). Si lo marca un moderador, se desplaza
-      acá y no se guarda como domicilio de nadie; solo se registra como domicilio si quien
-      publica es el propio cuidador.
+      tiene a cargo un usuario (lo carga un moderador).
     La publicación sale con una ubicación aproximada, nunca la exacta. Cierra el hallazgo
     vigente de la ficha (sigue vinculado) y la publicación de adopción o tránsito anterior.
     Después de guardar, avisa a los hogares compatibles; si el aviso falla, la publicación queda.
