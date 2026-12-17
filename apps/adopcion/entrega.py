@@ -1,7 +1,6 @@
 """Concretar la adopción de quien se eligió, o cancelarla (CU-30)."""
 
 from django.db import transaction
-from django.utils import timezone
 
 from apps.fichas.models import FichaAnimal
 from apps.fichas.permisos import es_moderador
@@ -10,6 +9,7 @@ from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 from apps.transito.models import Alojamiento, Postulacion
 from apps.transito.postulaciones import ESTADOS_ACTIVOS
+from apps.transito.puntos import cerrar_alojamiento
 from apps.transito.servicios import marcar_concretada
 
 from .eleccion import MENSAJE_A_LOS_DEMAS, elegida_de, puede_elegir
@@ -46,10 +46,10 @@ def concretar_adopcion(ficha, actor):
     """La mascota ya está con quien la adopta: se registra la adopción y se devuelve.
 
     La ficha pasa a "registrado" con el adoptante como responsable (su publicación de
-    adopción queda resuelta), se cierra el alojamiento si estaba en un hogar de tránsito y
-    se descartan las postulaciones que quedaban, con aviso. Los puntos del tránsito quedan
-    fuera de esta entrega. Lanza EntregaNoPermitida si el actor no puede o no hay nadie
-    elegido; en ese caso no cambia nada.
+    adopción queda resuelta), se cierra el alojamiento si estaba en un hogar de tránsito (el
+    hogar suma los puntos del tránsito completado, si corresponde) y se descartan las
+    postulaciones que quedaban, con aviso. Lanza EntregaNoPermitida si el actor no puede o
+    no hay nadie elegido; en ese caso no cambia nada.
     """
     with transaction.atomic():
         actual, elegida = _validar(ficha, actor)
@@ -62,9 +62,7 @@ def concretar_adopcion(ficha, actor):
             # Nadie la entrega si quien la tenía a cargo se la queda.
             entregado_por=None if entrega == adoptante else entrega,
         )
-        Alojamiento.objects.filter(ficha=actual, fecha_fin_real__isnull=True).update(
-            fecha_fin_real=timezone.localdate(), motivo_fin=Alojamiento.MotivoFin.ADOPCION
-        )
+        cerrar_alojamiento(actual, Alojamiento.MotivoFin.ADOPCION)
         descartadas = list(
             actual.postulaciones.filter(estado__in=ESTADOS_ACTIVOS).select_related("usuario")
         )
