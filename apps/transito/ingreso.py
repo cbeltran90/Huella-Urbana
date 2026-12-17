@@ -15,6 +15,7 @@ from apps.publicaciones import servicios as publicaciones
 
 from . import eleccion
 from .models import Alojamiento, PerfilTransito, Postulacion
+from .puntos import cerrar_alojamiento
 from .servicios import marcar_concretada
 
 MENSAJE_NO_PUEDE = (
@@ -72,8 +73,9 @@ def alojar_en_hogar(ficha, hogar, *, vacunado=False, castrado=False, desparasita
     """Registra que la mascota pasa a vivir en el hogar de tránsito de este usuario.
 
     Revalida que el hogar tenga su perfil activo y no esté suspendido; el cupo puede quedar en
-    cero o superarse. Si la mascota venía de otro hogar, ese alojamiento se cierra hoy
-    por relevo y libera su plaza. El alojamiento termina, como mucho, a los días de duración
+    cero o superarse. Si la mascota venía de otro hogar, ese alojamiento se cierra hoy por
+    relevo, libera su plaza y ese hogar suma los puntos del tránsito completado, si
+    corresponde. El alojamiento termina, como mucho, a los días de duración
     máxima del hogar. No cambia el estado de la ficha ni su publicación: eso lo hace quien la
     llama. Lanza IngresoNoPermitido si el hogar no está disponible.
     """
@@ -82,9 +84,7 @@ def alojar_en_hogar(ficha, hogar, *, vacunado=False, castrado=False, desparasita
         raise IngresoNoPermitido(MENSAJE_HOGAR_NO_HABILITADO)
     hoy = timezone.localdate()
     with transaction.atomic():
-        Alojamiento.objects.filter(ficha=ficha, fecha_fin_real__isnull=True).update(
-            fecha_fin_real=hoy, motivo_fin=Alojamiento.MotivoFin.RELEVO
-        )
+        cerrar_alojamiento(ficha, Alojamiento.MotivoFin.RELEVO)
         return Alojamiento.objects.create(
             ficha=ficha,
             hogar=perfil,
