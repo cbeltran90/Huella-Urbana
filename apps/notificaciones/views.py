@@ -1,8 +1,10 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .models import Notificacion
+from .preferencias import PreferenciaNoPermitida, guardar_preferencias, preferencias_de
 
 
 @login_required
@@ -31,3 +33,22 @@ def abrir(request, pk):
     if aviso.ficha_id:
         return redirect("fichas:detalle", pk=aviso.ficha_id)
     return redirect("notificaciones:mis_avisos")
+
+
+@login_required
+def preferencias(request):
+    """Qué tipos de notificación quiere recibir en sus dispositivos (CU-49, pasos 1 a 3).
+
+    Los tipos sin tildar se desactivan. Las alertas sanitarias y los avisos del sistema no se
+    pueden desactivar (3A). Al guardar vuelve al perfil.
+    """
+    error = None
+    if request.method == "POST":
+        try:
+            guardar_preferencias(request.user, request.POST.getlist("tipos"))
+        except PreferenciaNoPermitida as motivo:
+            error = str(motivo)
+        else:
+            return redirect(f"{reverse('cuentas:perfil')}?guardado=1")
+    contexto = {"preferencias": preferencias_de(request.user), "error": error}
+    return render(request, "notificaciones/preferencias.html", contexto)

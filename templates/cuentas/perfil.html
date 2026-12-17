@@ -55,6 +55,19 @@
           {% include "cuentas/_enlace_editar.html" with destino="transito:perfil_transito" texto=es_hogar_de_transito|yesno:"Editar,Completar" etiqueta=es_hogar_de_transito|yesno:"Editar el perfil de hogar de tránsito,Completar el perfil de hogar de tránsito" %}
         </dd>
       </div>
+      <div class="py-3">
+        <dt class="text-sm text-suave">Notificaciones en el dispositivo</dt>
+        <dd class="flex items-center justify-between gap-3 font-medium">
+          <span>
+            {% if avisos_desactivados %}
+              {{ avisos_desactivados }} tipo{{ avisos_desactivados|pluralize }} desactivado{{ avisos_desactivados|pluralize }}
+            {% else %}
+              Todas activas
+            {% endif %}
+          </span>
+          {% include "cuentas/_enlace_editar.html" with destino="notificaciones:preferencias" texto="Editar" etiqueta="Editar las notificaciones en el dispositivo" %}
+        </dd>
+      </div>
     </dl>
     <a href="{% url 'cuentas:cambiar_contrasena' %}"
        class="boton-secundario mt-6 block text-center">Cambiar contraseña</a>
