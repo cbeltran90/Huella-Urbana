@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Retirar de adopción · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-md">
+    <h1 class="text-2xl font-bold">Retirar de adopción</h1>
+    {% if error %}
+      <p role="alert" class="aviso-error mt-2">{{ error }}</p>
+      <a href="{% url 'fichas:detalle' ficha.pk %}"
+         class="boton-secundario mt-4">Volver</a>
+    {% else %}
+      <p class="mt-2 text-sm">
+        <strong>{{ ficha.nombre|default:"Esta mascota" }}</strong> vuelve a estar registrada y se cierra su publicación de adopción.
+        {% if pendientes %}
+          Se descartan {{ pendientes }} postulacion{{ pendientes|pluralize:"es" }} pendiente{{ pendientes|pluralize }} y les avisamos a quienes se postularon.
+        {% endif %}
+      </p>
+      <form method="post" class="mt-4 flex gap-3">
+        {% csrf_token %}
+        <button type="submit" class="boton-peligro flex-1">Sí, retirar de adopción</button>
+        <a href="{% url 'fichas:detalle' ficha.pk %}" class="boton-secundario">Cancelar</a>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -109,6 +109,13 @@
       {% if puede_baja %}
         <a href="{% url 'fichas:baja' ficha.pk %}" class="boton-peligro">Dar de baja</a>
       {% endif %}
+      {% if puede_ofrecer %}
+        <a href="{% url 'fichas:ofrecer' ficha.pk %}" class="boton-primario">Ofrecer en adopción</a>
+      {% endif %}
+      {% if puede_retirar %}
+        <a href="{% url 'fichas:retirar_adopcion' ficha.pk %}"
+           class="boton-secundario">Retirar de adopción</a>
+      {% endif %}
       {% boton_resolver_caso ficha %}
       {% if volver %}
         <a href="{{ volver }}" class="boton-secundario">Volver</a>

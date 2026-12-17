@@ -232,8 +232,41 @@ class AltaAdopcionForm(FichaForm):
         return min(pasos, default=4)
 
 
+class OfrecerAdopcionForm(forms.Form):
+    """Ofrecer en adopción una ficha que ya existe: ubicación (si falta) y publicación."""
+
+    latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
+    longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
+    descripcion = forms.CharField(
+        label="Descripción",
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    telefono_visible = forms.CharField(
+        label="Teléfono visible (opcional)",
+        max_length=30,
+        required=False,
+        validators=[VALIDAR_TELEFONO],
+    )
+
+    def __init__(self, *args, tiene_domicilio, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tiene_domicilio = tiene_domicilio
+        self.fields["descripcion"].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
+        for campo in ("descripcion", "telefono_visible"):
+            self.fields[campo].widget.attrs.setdefault("class", CLASE_CAMPO)
+
+    def clean(self):
+        datos = super().clean()
+        sin_punto = datos.get("latitud") is None or datos.get("longitud") is None
+        if not self.tiene_domicilio and sin_punto and "latitud" not in self.errors:
+            self.add_error("latitud", MENSAJE_UBICACION)
+        return datos
+
+
 class EditarPublicacionForm(forms.ModelForm):
-    """Lo que se puede cambiar de una publicación propia (CU-65): la descripción y, si es de
+    """Lo que se puede cambiar de una publicación propia: la descripción y, si es de
     adopción, el teléfono visible."""
 
     descripcion = forms.CharField(

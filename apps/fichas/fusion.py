@@ -48,7 +48,7 @@ def fusionar_fichas(principal, sobrante):
     """
     from apps.notificaciones.models import Notificacion
     from apps.publicaciones.models import Publicacion
-    from apps.transito.models import HitoSanitario
+    from apps.transito.models import Alojamiento, HitoSanitario
 
     if sobrante.pk == principal.pk:
         return principal
@@ -61,10 +61,20 @@ def fusionar_fichas(principal, sobrante):
     Fotografia.objects.filter(ficha=sobrante).update(ficha=principal)
     Publicacion.objects.filter(ficha=sobrante).update(ficha=principal)
     Notificacion.objects.filter(ficha=sobrante).update(ficha=principal)
-    tipos_de_la_principal = HitoSanitario.objects.filter(ficha=principal).values("tipo")
+    # Los hitos pasan, salvo los de un tipo que la principal ya tiene (queda el suyo y el repetido
+    # se queda con la sobrante como rastro). Las estadías cerradas pasan con sus hitos, para que
+    # hito y estadía apunten a la misma ficha; una estadía con un hito repetido se queda.
+    tipos_de_la_principal = list(
+        HitoSanitario.objects.filter(ficha=principal).values_list("tipo", flat=True)
+    )
+    repetidos = HitoSanitario.objects.filter(ficha=sobrante, tipo__in=tipos_de_la_principal)
+    estadias_con_repetidos = list(repetidos.values_list("alojamiento_id", flat=True))
     HitoSanitario.objects.filter(ficha=sobrante).exclude(tipo__in=tipos_de_la_principal).update(
         ficha=principal
     )
+    Alojamiento.objects.filter(ficha=sobrante, fecha_fin_real__isnull=False).exclude(
+        pk__in=estadias_con_repetidos
+    ).update(ficha=principal)
     if sobrante.cuidador_id and not principal.cuidador_id:
         principal.cuidador = sobrante.cuidador
         principal.save(update_fields=["cuidador"])

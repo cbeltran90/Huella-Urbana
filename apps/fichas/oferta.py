@@ -1,0 +1,107 @@
+"""Ofrecer en adopción un animal registrado y retirarlo de adopción."""
+
+from django.db import transaction
+
+from apps.notificaciones.models import Notificacion
+from apps.notificaciones.servicios import notificar
+from apps.transito.models import Alojamiento, Postulacion
+
+from .models import FichaAnimal
+from .permisos import es_responsable, tiene_adopcion_registrada
+from .servicios import cambiar_estado
+
+MENSAJE_NO_PUEDE_OFRECER = (
+    "Solo el responsable puede ofrecer en adopción una mascota registrada que no fue adoptada."
+)
+MENSAJE_FALTA_UBICACION = "Indicá tu ubicación en el mapa o con el GPS."
+MENSAJE_NO_PUEDE_RETIRAR = "Solo quien ofreció la mascota puede retirarla de adopción."
+MENSAJE_EN_UN_HOGAR = "No se puede retirar: la mascota ya está en un hogar de tránsito."
+MENSAJE_YA_ELEGIDO = "No se puede retirar: ya se eligió a una persona."
+MENSAJE_A_LOS_POSTULANTES = "Quien la ofrecía la retiró de adopción. Gracias por tu interés."
+
+
+class OfertaNoPermitida(ValueError):
+    """No se puede ofrecer ni retirar; el mensaje se puede mostrar tal cual."""
+
+
+def puede_ofrecer(usuario, ficha):
+    """El responsable de una ficha registrada que no tiene una adopción registrada."""
+    return (
+        es_responsable(usuario, ficha)
+        and ficha.estado == FichaAnimal.Estado.REGISTRADO
+        and not tiene_adopcion_registrada(ficha)
+    )
+
+
+def motivo_para_no_retirar(usuario, ficha):
+    """Por qué no puede retirarla de adopción; "" si puede."""
+    if not es_responsable(usuario, ficha) or ficha.estado != FichaAnimal.Estado.EN_ADOPCION:
+        return MENSAJE_NO_PUEDE_RETIRAR
+    if Alojamiento.objects.filter(ficha=ficha, fecha_fin_real__isnull=True).exists():
+        return MENSAJE_EN_UN_HOGAR
+    if ficha.postulaciones.filter(estado=Postulacion.Estado.ELEGIDA).exists():
+        return MENSAJE_YA_ELEGIDO
+    return ""
+
+
+def puede_retirar(usuario, ficha):
+    return not motivo_para_no_retirar(usuario, ficha)
+
+
+@transaction.atomic
+def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_visible=""):
+    """La ficha pasa a "en adopción" a cargo de su responsable y se publica.
+
+    La ficha queda pública. 'punto' solo hace falta si el responsable no tiene domicilio.
+    Lanza OfertaNoPermitida si no puede o falta la ubicación, y
+    DomicilioInvalido (de cuentas) si el punto está fuera de la zona; no queda nada a medias.
+    """
+    from apps.publicaciones import servicios as publicaciones
+    from apps.publicaciones import ubicacion
+
+    actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
+    if not puede_ofrecer(actor, actual):
+        raise OfertaNoPermitida(MENSAJE_NO_PUEDE_OFRECER)
+    if punto is None and ubicacion.punto_de_domicilio(actor) is None:
+        raise OfertaNoPermitida(MENSAJE_FALTA_UBICACION)
+    cambiar_estado(
+        actual,
+        FichaAnimal.Estado.EN_ADOPCION,
+        actor=actor,
+        cambios={"cuidador": actor, "es_privada": False},
+    )
+    publicacion = publicaciones.publicar_adopcion_de_ficha(
+        actual, actor, punto=punto, descripcion=descripcion, telefono_visible=telefono_visible
+    )
+    ficha.refresh_from_db()
+    return publicacion
+
+
+@transaction.atomic
+def retirar_de_adopcion(ficha, actor):
+    """La ficha vuelve a "registrado", su publicación se resuelve y las postulaciones
+    pendientes se descartan avisando a los postulantes. Devuelve cuántas se descartaron.
+    Lanza OfertaNoPermitida (con el motivo) si no se puede; no cambia nada.
+    """
+    actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
+    motivo = motivo_para_no_retirar(actor, actual)
+    if motivo:
+        raise OfertaNoPermitida(motivo)
+    pendientes = list(
+        actual.postulaciones.filter(estado=Postulacion.Estado.PENDIENTE).select_related("usuario")
+    )
+    Postulacion.objects.filter(pk__in=[p.pk for p in pendientes]).update(
+        estado=Postulacion.Estado.DESCARTADA
+    )
+    cambiar_estado(actual, FichaAnimal.Estado.REGISTRADO, actor=actor)
+    nombre = actual.nombre or "La mascota"
+    for postulacion in pendientes:
+        notificar(
+            postulacion.usuario,
+            Notificacion.Tipo.RESULTADO_POSTULACION,
+            f"{nombre} ya no está en adopción",
+            MENSAJE_A_LOS_POSTULANTES,
+            ficha=actual,
+        )
+    ficha.refresh_from_db()
+    return len(pendientes)

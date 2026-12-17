@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.gis.geos import Point
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
@@ -9,11 +10,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from apps.core.limites import limite_publicaciones
 from apps.cuentas.decoradores import cuenta_habilitada
-from apps.cuentas.servicios import esta_suspendido
+from apps.cuentas.servicios import DomicilioInvalido, esta_suspendido
 from apps.imagenes.servicios import ImagenInvalida
+from apps.publicaciones import ubicacion
+from apps.publicaciones.forms import OfrecerAdopcionForm
 
-from . import permisos, servicios
+from . import oferta, permisos, servicios
 from .forms import FichaConFotosForm
 from .models import FichaAnimal
 
@@ -93,6 +97,8 @@ def ficha_detalle(request, pk):
         "volver": _volver(request, ficha),
         "puede_editar": puede_editar,
         "puede_baja": permisos.puede_dar_de_baja(request.user, ficha) and not suspendido,
+        "puede_ofrecer": oferta.puede_ofrecer(request.user, ficha) and not suspendido,
+        "puede_retirar": oferta.puede_retirar(request.user, ficha) and not suspendido,
     }
     return render(request, "fichas/ficha_detalle.html", contexto)
 
@@ -132,3 +138,56 @@ def ficha_baja(request, pk):
         servicios.dar_de_baja(ficha)
         return redirect("fichas:mis_fichas")
     return render(request, "fichas/ficha_confirmar_baja.html", {"ficha": ficha})
+
+
+@cuenta_habilitada
+@limite_publicaciones
+def ficha_ofrecer(request, pk):
+    """Ofrecer en adopción una mascota registrada."""
+    ficha = _ficha_visible(request, pk)
+    if not oferta.puede_ofrecer(request.user, ficha):
+        raise PermissionDenied
+    tiene_domicilio = ubicacion.punto_de_domicilio(request.user) is not None
+    if request.method == "POST":
+        form = OfrecerAdopcionForm(request.POST, tiene_domicilio=tiene_domicilio)
+        if form.is_valid():
+            datos = form.cleaned_data
+            punto = None
+            if datos["latitud"] is not None and datos["longitud"] is not None:
+                punto = Point(datos["longitud"], datos["latitud"], srid=4326)
+            try:
+                publicacion = oferta.ofrecer_en_adopcion(
+                    ficha,
+                    request.user,
+                    punto=punto,
+                    descripcion=datos["descripcion"],
+                    telefono_visible=datos["telefono_visible"],
+                )
+            except oferta.OfertaNoPermitida as error:
+                form.add_error(None, str(error))
+            except DomicilioInvalido as error:
+                form.add_error("latitud", str(error))
+            else:
+                return redirect("publicaciones:detalle", pk=publicacion.pk)
+    else:
+        form = OfrecerAdopcionForm(tiene_domicilio=tiene_domicilio)
+    contexto = {"form": form, "ficha": ficha, "tiene_domicilio": tiene_domicilio}
+    return render(request, "fichas/ficha_ofrecer.html", contexto)
+
+
+@cuenta_habilitada
+def ficha_retirar_adopcion(request, pk):
+    """Retirar de adopción una ficha que se ofreció."""
+    ficha = _ficha_visible(request, pk)
+    if not request.user.is_authenticated or not permisos.es_responsable(request.user, ficha):
+        raise PermissionDenied
+    error = oferta.motivo_para_no_retirar(request.user, ficha)
+    if request.method == "POST" and not error:
+        oferta.retirar_de_adopcion(ficha, request.user)
+        return redirect("fichas:detalle", pk=ficha.pk)
+    contexto = {
+        "ficha": ficha,
+        "error": error,
+        "pendientes": ficha.postulaciones.filter(estado="pendiente").count(),
+    }
+    return render(request, "fichas/ficha_retirar_adopcion.html", contexto)

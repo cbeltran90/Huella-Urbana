@@ -145,3 +145,27 @@ def test_una_ficha_ya_fusionada_no_se_vuelve_a_fusionar(fichas):
 
     with pytest.raises(FusionNoPermitida):
         fusionar_fichas(principal, sobrante)
+
+
+def test_las_estadias_cerradas_pasan_con_sus_hitos(fichas, hogar):
+    principal, sobrante = fichas
+    estadia = alojar(hogar, sobrante, abierto=False)
+    hito(estadia, VACUNACION)
+
+    fusionar_fichas(principal, sobrante)
+
+    estadia.refresh_from_db()
+    assert estadia.ficha == principal
+    assert principal.hitos_sanitarios.get().alojamiento == estadia
+
+
+def test_la_estadia_con_un_hito_repetido_se_queda_con_la_sobrante(fichas, hogar):
+    principal, sobrante = fichas
+    hito(alojar(hogar, principal, abierto=False), VACUNACION)
+    estadia = alojar(hogar, sobrante, abierto=False)
+    hito(estadia, VACUNACION)
+
+    fusionar_fichas(principal, sobrante)
+
+    estadia.refresh_from_db()
+    assert estadia.ficha == sobrante
