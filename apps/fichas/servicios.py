@@ -124,6 +124,37 @@ def agregar_fotografias(ficha, autor, archivos):
     return [registrar_fotografia(archivo=archivo, autor=autor, ficha=ficha) for archivo in archivos]
 
 
+class FotoNecesaria(Exception):
+    """No se puede quitar la última foto: una publicación vigente la necesita."""
+
+
+def quitar_fotografias(ficha, ids):
+    """Borra las fotos de la ficha cuyos ids se piden (las que no son suyas se ignoran).
+
+    No deja a la ficha sin fotos si tiene una publicación vigente de hallazgo o de adopción:
+    FotoNecesaria. Devuelve cuántas borró. Quien llama ya comprobó "permisos.puede_editar".
+    """
+    from apps.publicaciones.models import Publicacion
+
+    a_quitar = list(ficha.fotografias.filter(pk__in=ids))
+    if not a_quitar:
+        return 0
+    quedan = ficha.fotografias.exclude(pk__in=[foto.pk for foto in a_quitar]).count()
+    necesitan_foto = [Publicacion.Tipo.HALLAZGO, Publicacion.Tipo.ADOPCION]
+    if (
+        quedan == 0
+        and ficha.publicaciones.filter(
+            tipo__in=necesitan_foto, estado=Publicacion.Estado.VIGENTE
+        ).exists()
+    ):
+        raise FotoNecesaria(
+            "No podés quitar todas las fotos: la publicación de esta mascota necesita al menos una."
+        )
+    for foto in a_quitar:
+        foto.delete()  # al borrar la fila también se borra el archivo
+    return len(a_quitar)
+
+
 def dar_de_baja(ficha):
     """Borra la ficha. Quien llama ya comprobó "permisos.puede_dar_de_baja"."""
     ficha.delete()
