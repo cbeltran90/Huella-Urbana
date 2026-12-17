@@ -4,9 +4,9 @@ from django.db.models import Q
 
 from apps.cuentas.models import Rol
 from apps.fichas.comparacion import buscar_candidatas
+from apps.fichas.fusion import fusionar_fichas
 from apps.fichas.models import Coincidencia
 from apps.fichas.permisos import es_moderador
-from apps.imagenes.models import Fotografia
 from apps.notificaciones.servicios import notificar
 
 from .models import Publicacion
@@ -82,25 +82,13 @@ def responder(coincidencia, usuario, *, confirmar):
     # Sobrevive la ficha que tiene responsable (la de quien perdió al animal).
     if sobrante and sobrante.responsable_id and not principal.responsable_id:
         principal, sobrante = sobrante, principal
-    if sobrante and sobrante.pk != principal.pk:
-        Fotografia.objects.filter(ficha=sobrante).update(ficha=principal)
-        Publicacion.objects.filter(ficha=sobrante).update(ficha=principal)
-        if sobrante.cuidador_id and not principal.cuidador_id:
-            principal.cuidador = sobrante.cuidador
-            principal.save(update_fields=["cuidador"])
-        # La sobrante queda solo como rastro: sin cuidador ni plazo de "sin responsable".
-        sobrante.fusionada_en = principal
-        sobrante.cuidador = None
-        sobrante.cuidador_contacto = ""
-        sobrante.sin_responsable_desde = None
-        sobrante.save(
-            update_fields=[
-                "fusionada_en",
-                "cuidador",
-                "cuidador_contacto",
-                "sin_responsable_desde",
-            ]
-        )
+    if sobrante is None:
+        # Publicación suelta (se desvinculó o su ficha se dio de baja): no hay otra ficha que
+        # fusionar, solo se la vuelve a vincular con la ficha confirmada.
+        publicacion.ficha = principal
+        publicacion.save(update_fields=["ficha"])
+    elif sobrante.pk != principal.pk:
+        fusionar_fichas(principal, sobrante)  # FusionNoPermitida deshace todo (atomic)
     publicacion.refresh_from_db()
     if publicacion.autor_id:  # si eliminó su cuenta, no hay a quién avisar
         _notificar(

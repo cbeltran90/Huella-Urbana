@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from apps.core.limites import limite_publicaciones
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.cuentas.servicios import DomicilioInvalido
+from apps.fichas.fusion import FusionNoPermitida
 from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
@@ -182,6 +183,9 @@ def responder_coincidencia(request, pk):
         vinculacion.responder(coincidencia, request.user, confirmar=confirmar)
     except PermissionError:
         raise PermissionDenied from None
+    except FusionNoPermitida as error:  # no se confirmó nada: se muestra el motivo
+        contexto = {"coincidencias": vinculacion.pendientes_para(request.user), "error": str(error)}
+        return render(request, "publicaciones/coincidencias.html", contexto)
     return redirect("publicaciones:coincidencias")
 
 
