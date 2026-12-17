@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -50,5 +51,9 @@ def preferencias(request):
             error = str(motivo)
         else:
             return redirect(f"{reverse('cuentas:perfil')}?guardado=1")
-    contexto = {"preferencias": preferencias_de(request.user), "error": error}
+    contexto = {
+        "preferencias": preferencias_de(request.user),
+        "error": error,
+        "clave_publica_push": settings.VAPID_PUBLIC_KEY,
+    }
     return render(request, "notificaciones/preferencias.html", contexto)

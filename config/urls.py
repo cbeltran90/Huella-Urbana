@@ -1,8 +1,13 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.notificaciones import vistas_push
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # El service worker tiene que estar en la raíz para controlar todo el sitio.
+    path("sw.js", vistas_push.service_worker, name="service_worker"),
+    path("manifest.webmanifest", vistas_push.manifiesto, name="manifiesto"),
     path("cuentas/", include("apps.cuentas.urls")),
     path("fichas/", include("apps.fichas.urls")),
     path("publicaciones/", include("apps.publicaciones.urls")),

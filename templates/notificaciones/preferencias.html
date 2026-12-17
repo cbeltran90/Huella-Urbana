@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Notificaciones · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-md">
@@ -32,6 +33,21 @@
       </fieldset>
       <button type="submit" class="boton-primario mt-6 w-full">Guardar</button>
     </form>
+    <div id="push-dispositivo"
+         class="mt-6 rounded border border-borde p-3 text-sm"
+         data-clave-publica="{{ clave_publica_push }}"
+         data-url-suscribir="{% url 'notificaciones:push_suscribir' %}"
+         data-csrf="{{ csrf_token }}">
+      <h2 class="font-semibold">Este dispositivo</h2>
+      <p data-estado role="status" class="mt-1">Revisando si los avisos están activos…</p>
+      <button type="button"
+              data-activar
+              hidden
+              class="boton-secundario mt-3 w-full">Activar en este dispositivo</button>
+    </div>
     <a href="{% url 'cuentas:perfil' %}" class="enlace-volver mt-3">Volver al perfil</a>
   </section>
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'js/push.js' %}" defer></script>
 {% endblock %}
