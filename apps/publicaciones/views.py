@@ -15,7 +15,7 @@ from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
 
-from . import listados, resolucion, servicios, ubicacion, vinculacion
+from . import listados, resolucion, servicios, ubicacion, urgente, vinculacion
 from .forms import AltaAdopcionForm, EditarPublicacionForm, ExtravioForm, HallazgoForm
 from .models import Publicacion
 
@@ -77,6 +77,7 @@ def detalle(request, pk):
         "publicacion": publicacion,
         "fotos": fotos,
         "puede_desvincular": vinculacion.puede_desvincular(publicacion, request.user),
+        "puede_urgente": urgente.puede_marcar(request.user, publicacion),
         "punto": {"lat": publicacion.ubicacion.y, "lng": publicacion.ubicacion.x},
         "puede_crear_ficha": vinculacion.puede_crear_ficha(publicacion, request.user),
         "ficha_visible": bool(publicacion.ficha and puede_ver(request.user, publicacion.ficha)),
@@ -171,6 +172,22 @@ def candidatas(request, pk):
         "publicaciones/candidatas.html",
         {"publicacion": publicacion, "coincidencias": coincidencias},
     )
+
+
+@login_required
+@cuenta_habilitada
+@require_POST
+def cambiar_urgencia(request, pk):
+    """Marca o quita la etiqueta de urgente de una publicación de adopción o tránsito."""
+    publicacion = get_object_or_404(
+        Publicacion.objects.exclude(estado=Publicacion.Estado.ELIMINADA).select_related("ficha"),
+        pk=pk,
+    )
+    try:
+        urgente.marcar(publicacion, request.user, urgente=request.POST.get("accion") == "marcar")
+    except PermissionError:
+        raise PermissionDenied from None
+    return redirect("publicaciones:detalle", pk=publicacion.pk)
 
 
 @login_required

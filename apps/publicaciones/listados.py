@@ -39,12 +39,11 @@ def perdidos(*, tipo="", especie="", tamano="", punto=None):
 
 
 def disponibles(*, tipo="", especie="", tamano=""):
-    """Publicaciones vigentes de adopción y tránsito, con filtros, de la más nueva a la más vieja.
-
-    CU-20 pide orden por cercanía solo en perdidos.
+    """Publicaciones vigentes de adopción y tránsito, con filtros: primero las urgentes y
+    después de la más nueva a la más vieja.
     """
     return _vigentes(TIPOS_DISPONIBLES, tipo=tipo, especie=especie, tamano=tamano).order_by(
-        "-fecha"
+        "-etiqueta_urgente", "-fecha"
     )
 
 
