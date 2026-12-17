@@ -16,6 +16,7 @@ class Notificacion(models.Model):
         RESULTADO_POSTULACION = "resultado_postulacion", "Resultado de postulación"
         POSTULACION_RECIBIDA = "postulacion_recibida", "Postulación recibida"
         ALERTA_SANITARIA = "alerta_sanitaria", "Alerta sanitaria"
+        SISTEMA = "sistema", "Aviso del sistema"
 
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -51,3 +52,58 @@ class Notificacion(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} - {self.titulo}"
+
+
+class PreferenciaNotificacion(models.Model):
+    """Si el usuario quiere recibir por push un tipo de notificación.
+
+    Sin fila para un tipo, ese tipo está activo. Desactivarlo solo detiene su push: la
+    notificación igual se guarda en el centro de avisos. Las alertas sanitarias y los
+    avisos del sistema no se pueden desactivar.
+    """
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="preferencias_notificacion",
+    )
+    tipo = models.CharField(max_length=25, choices=Notificacion.Tipo.choices)
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "preferencia de notificación"
+        verbose_name_plural = "preferencias de notificación"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["usuario", "tipo"],
+                name="preferencia_una_por_tipo",
+                violation_error_message="Ese tipo ya tiene una preferencia guardada.",
+            ),
+        ]
+
+    def __str__(self):
+        estado = "activa" if self.activa else "desactivada"
+        return f"{self.get_tipo_display()} ({estado}) de {self.usuario}"
+
+
+class SuscripcionPush(models.Model):
+    """Un navegador o dispositivo donde el usuario aceptó recibir push.
+
+    El endpoint y las claves los entrega el navegador; con ellos se envía el push.
+    """
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="suscripciones_push",
+    )
+    endpoint = models.URLField(max_length=1000, unique=True)
+    clave_p256dh = models.CharField(max_length=200)
+    clave_auth = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name = "suscripción push"
+        verbose_name_plural = "suscripciones push"
+
+    def __str__(self):
+        return f"Suscripción push de {self.usuario}"
