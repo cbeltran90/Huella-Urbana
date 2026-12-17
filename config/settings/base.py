@@ -201,6 +201,7 @@ CONSTANCE_ADDITIONAL_FIELDS = {
     "metros_radio": _entero(50, 1000),
     "cantidad_por_hora": _entero(1, 100),
     "distancia_phash": _entero(0, 64),
+    "puntos": _entero(0, 100),
     "proporcion": [
         "django.forms.FloatField",
         {"min_value": 0, "max_value": 1, "widget": _DECIMAL},
@@ -260,6 +261,22 @@ CONSTANCE_CONFIG = {
         "Distancia de Hamming máxima para considerar una foto repetida (RF2.5)",
         "distancia_phash",
     ),
+    # Puntos provisorios, ver si los dejamos o modificamos:
+    "PUNTOS_DESPARASITACION": (
+        5,
+        "Puntos que suma un hogar de tránsito al registrar una desparasitación",
+        "puntos",
+    ),
+    "PUNTOS_VACUNACION": (
+        10,
+        "Puntos que suma un hogar de tránsito al registrar una vacunación",
+        "puntos",
+    ),
+    "PUNTOS_CASTRACION": (
+        20,
+        "Puntos que suma un hogar de tránsito al registrar una castración",
+        "puntos",
+    ),
     # Sale de stack.md, no del documento unificado:
     "DIAS_RETENCION_NOTIFICACIONES": (
         90,
@@ -267,7 +284,7 @@ CONSTANCE_CONFIG = {
         "dias_retencion",
     ),
     # Todavía sin parámetro (definirlos): umbrales de nivel,
-    # reparto de los puntos 5/10/20/30, mínimo de días de un tránsito para sumar puntos,
+    # mínimo de días de un tránsito para sumar puntos,
     # fórmula del cupo estimado, rangos predefinidos del mapa de calor y reintentos de push.
 }
 

@@ -146,3 +146,96 @@ class Postulacion(models.Model):
     @property
     def activa(self):
         return self.estado in (self.Estado.PENDIENTE, self.Estado.ELEGIDA)
+
+
+class HitoSanitario(models.Model):
+    """Vacunación, desparasitación o castración que registra un hogar de tránsito."""
+
+    class Tipo(models.TextChoices):
+        VACUNACION = "vacunacion", "Vacunación"
+        DESPARASITACION = "desparasitacion", "Desparasitación"
+        CASTRACION = "castracion", "Castración"
+
+    ficha = models.ForeignKey(
+        FichaAnimal, on_delete=models.PROTECT, related_name="hitos_sanitarios"
+    )
+    hogar = models.ForeignKey(
+        PerfilTransito, on_delete=models.PROTECT, related_name="hitos_sanitarios"
+    )
+    alojamiento = models.ForeignKey(
+        Alojamiento, on_delete=models.PROTECT, related_name="hitos_sanitarios"
+    )
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    fecha = models.DateField(default=timezone.localdate)
+
+    class Meta:
+        ordering = ["fecha"]
+        verbose_name = "hito sanitario"
+        verbose_name_plural = "hitos sanitarios"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["ficha", "tipo"],
+                name="hito_uno_por_tipo_y_ficha",
+                violation_error_message="Ese hito ya está registrado para esta mascota.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} de {self.ficha}"
+
+
+class MovimientoPuntos(models.Model):
+    """Puntos que gana un hogar de tránsito."""
+
+    class Concepto(models.TextChoices):
+        HITO_SANITARIO = "hito_sanitario", "Hito sanitario"
+        TRANSITO_COMPLETADO = "transito_completado", "Tránsito completado"
+
+    hogar = models.ForeignKey(
+        PerfilTransito, on_delete=models.PROTECT, related_name="movimientos_puntos"
+    )
+    concepto = models.CharField(max_length=20, choices=Concepto.choices)
+    puntos = models.PositiveSmallIntegerField()
+    hito = models.OneToOneField(
+        HitoSanitario,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="movimiento_puntos",
+    )
+    alojamiento = models.OneToOneField(
+        Alojamiento,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="movimiento_puntos",
+    )
+    fecha = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-fecha"]
+        verbose_name = "movimiento de puntos"
+        verbose_name_plural = "movimientos de puntos"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        concepto="hito_sanitario",
+                        hito__isnull=False,
+                        alojamiento__isnull=True,
+                    )
+                    | models.Q(
+                        concepto="transito_completado",
+                        hito__isnull=True,
+                        alojamiento__isnull=False,
+                    )
+                ),
+                name="movimiento_origen_segun_concepto",
+                violation_error_message=(
+                    "Un movimiento sale de un hito sanitario o de un tránsito completado."
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.puntos} puntos para {self.hogar.usuario} ({self.get_concepto_display()})"

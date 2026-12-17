@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, vistas_ingreso
+from . import views, vistas_hitos, vistas_ingreso
 
 app_name = "transito"
 
@@ -15,4 +15,5 @@ urlpatterns = [
     path(
         "cancelar-entrega/<int:ficha_pk>/", vistas_ingreso.cancelar_entrega, name="cancelar_entrega"
     ),
+    path("hito/<int:ficha_pk>/", vistas_hitos.registrar_hito, name="registrar_hito"),
 ]
