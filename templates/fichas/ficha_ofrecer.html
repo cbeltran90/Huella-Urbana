@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Ofrecer en adopción · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Ofrecer en adopción</h1>
+    <p class="mt-2 text-sm">
+      Vas a ofrecer a <strong>{{ ficha.nombre|default:"esta mascota" }}</strong> en adopción. La ficha pasa a ser pública, la mascota queda a tu cargo y avisamos a los hogares compatibles. Podés retirarla mientras no haya un hogar ni un adoptante elegido.
+    </p>
+    <form method="post" novalidate class="mt-4 space-y-4">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error">{{ error }}</p>
+      {% endfor %}
+      {% if tiene_domicilio %}
+        <p class="text-sm">Usamos tu domicilio registrado. Siempre se muestra de forma aproximada.</p>
+      {% else %}
+        <div>
+          <p class="text-sm">
+            No tenés domicilio registrado. Indicá dónde vivís (se muestra de forma aproximada y queda guardado como tu domicilio).
+          </p>
+          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+        </div>
+      {% endif %}
+      <div>
+        <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
+        {{ form.descripcion }}
+        {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+      </div>
+      <div>
+        <label for="{{ form.telefono_visible.id_for_label }}"
+               class="titulo-campo">{{ form.telefono_visible.label }}</label>
+        {{ form.telefono_visible }}
+        {% include "cuentas/_errores.html" with errores=form.telefono_visible.errors %}
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="boton-primario flex-1">Ofrecer en adopción</button>
+        <a href="{% url 'fichas:detalle' ficha.pk %}" class="boton-secundario">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% if not tiene_domicilio %}
+    {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
+  {% endif %}
+{% endblock %}
