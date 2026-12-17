@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Quedarme con el animal · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-md">
+    <h1 class="text-2xl font-bold">Quedarme con el animal</h1>
+    <p class="mt-2 text-sm">
+      Vas a quedarte con <strong>{{ ficha.nombre|default:"este animal" }}</strong>: la ficha pasa a «registrado» a tu nombre y se cierra la publicación del hallazgo. Queda registrada la adopción.
+    </p>
+    <form method="post" class="mt-4 flex gap-3">
+      {% csrf_token %}
+      <button type="submit" class="boton-primario flex-1">Sí, me quedo con el animal</button>
+      <a href="{% url 'fichas:detalle' ficha.pk %}" class="boton-secundario">Cancelar</a>
+    </form>
+  </section>
+{% endblock %}

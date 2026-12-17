@@ -17,7 +17,7 @@ from apps.imagenes.servicios import ImagenInvalida
 from apps.publicaciones import ubicacion
 from apps.publicaciones.forms import OfrecerAdopcionForm
 
-from . import oferta, permisos, servicios
+from . import declaracion, oferta, permisos, servicios
 from .forms import FichaConFotosForm
 from .models import FichaAnimal
 
@@ -97,6 +97,8 @@ def ficha_detalle(request, pk):
         "volver": _volver(request, ficha),
         "puede_editar": puede_editar,
         "puede_baja": permisos.puede_dar_de_baja(request.user, ficha) and not suspendido,
+        "puede_quedarse": declaracion.puede_declarar_adopcion(request.user, ficha)
+        and not suspendido,
         "puede_ofrecer": oferta.puede_ofrecer(request.user, ficha) and not suspendido,
         "puede_retirar": oferta.puede_retirar(request.user, ficha) and not suspendido,
     }
@@ -191,3 +193,15 @@ def ficha_retirar_adopcion(request, pk):
         "pendientes": ficha.postulaciones.filter(estado="pendiente").count(),
     }
     return render(request, "fichas/ficha_retirar_adopcion.html", contexto)
+
+
+@cuenta_habilitada
+def ficha_quedarse(request, pk):
+    """Quien encontró al animal declara que se queda con él: pide confirmación."""
+    ficha = _ficha_visible(request, pk)
+    if not declaracion.puede_declarar_adopcion(request.user, ficha):
+        raise PermissionDenied
+    if request.method == "POST":
+        declaracion.declarar_adopcion_por_hallazgo(ficha, request.user)
+        return redirect("fichas:detalle", pk=ficha.pk)
+    return render(request, "fichas/ficha_quedarse.html", {"ficha": ficha})
