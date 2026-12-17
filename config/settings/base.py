@@ -277,6 +277,16 @@ CONSTANCE_CONFIG = {
         "Puntos que suma un hogar de tránsito al registrar una castración",
         "puntos",
     ),
+    "PUNTOS_TRANSITO_COMPLETADO": (
+        30,
+        "Puntos que suma un hogar de tránsito por un tránsito completado",
+        "puntos",
+    ),
+    "DIAS_MINIMOS_TRANSITO_PUNTOS": (
+        7,
+        "Días mínimos que tiene que durar un tránsito para sumar puntos",
+        "dias",
+    ),
     # Sale de stack.md, no del documento unificado:
     "DIAS_RETENCION_NOTIFICACIONES": (
         90,
@@ -284,7 +294,6 @@ CONSTANCE_CONFIG = {
         "dias_retencion",
     ),
     # Todavía sin parámetro (definirlos): umbrales de nivel,
-    # mínimo de días de un tránsito para sumar puntos,
     # fórmula del cupo estimado, rangos predefinidos del mapa de calor y reintentos de push.
 }
 
