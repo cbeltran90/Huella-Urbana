@@ -7,6 +7,9 @@
     <p class="mt-1 text-sm text-suave">
       Alguien cree haber encontrado a una de tus mascotas (o a la que tenés a cargo). Confirmá si es la misma.
     </p>
+    {% if error %}
+      <p role="alert" class="aviso-error mt-4">{{ error }}</p>
+    {% endif %}
     {% for c in coincidencias %}
       <article class="panel mt-4 p-4">
         <p class="text-sm">

@@ -109,13 +109,18 @@ def ficha_editar(request, pk):
                 with transaction.atomic():
                     servicios.editar_ficha(ficha, form.cleaned_data)
                     servicios.agregar_fotografias(ficha, request.user, form.cleaned_data["fotos"])
+                    # Primero se suman las nuevas: así se pueden cambiar todas las fotos juntas.
+                    servicios.quitar_fotografias(ficha, request.POST.getlist("quitar_fotos"))
             except ImagenInvalida as error:
                 form.add_error("fotos", str(error))
+            except servicios.FotoNecesaria as error:
+                form.add_error(None, str(error))
             else:
                 return redirect("fichas:detalle", pk=ficha.pk)
     else:
         form = FichaConFotosForm(instance=ficha)
-    return render(request, "fichas/ficha_form.html", {"form": form, "ficha": ficha})
+    contexto = {"form": form, "ficha": ficha, "fotos": ficha.fotografias.all()}
+    return render(request, "fichas/ficha_form.html", contexto)
 
 
 @cuenta_habilitada

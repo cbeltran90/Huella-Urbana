@@ -126,3 +126,44 @@ def test_vista_responder_confirma(escenario, entrar, ana, beto):
     assert entrar(ana).post(url, {"accion": "confirmar"}).status_code == 302
     c.refresh_from_db()
     assert c.decision_responsable == Coincidencia.Decision.CONFIRMADA
+
+
+def test_confirmar_sobre_una_publicacion_suelta_la_vincula_con_la_ficha(ana, beto):
+    ficha = baker.make(
+        FichaAnimal, especie="perro", tamano="mediano", color="negro", responsable=ana
+    )
+    suelta = hacer_publicacion(
+        beto,
+        tipo=Publicacion.Tipo.HALLAZGO,
+        ficha=None,
+        especie="perro",
+        tamano="mediano",
+        color="negro",
+    )
+    coincidencia = Coincidencia.objects.create(
+        publicacion=suelta, ficha=ficha, elegida_por_autor=True
+    )
+
+    vinculacion.responder(coincidencia, ana, confirmar=True)
+
+    suelta.refresh_from_db()
+    assert suelta.ficha == ficha
+
+
+def test_confirmar_no_fusiona_si_la_otra_ficha_tiene_un_tramite_en_curso(
+    escenario, entrar, ana, beto
+):
+    pub, ficha_ana, hallada = escenario
+    hacer_publicacion(beto, tipo=Publicacion.Tipo.ADOPCION, ficha=hallada)
+    c = vinculacion.proponer_coincidencias(pub)[0]
+    vinculacion.vincular(pub, ficha_ana, beto)
+    url = reverse("publicaciones:responder_coincidencia", args=[c.pk])
+
+    respuesta = entrar(ana).post(url, {"accion": "confirmar"})
+
+    assert respuesta.status_code == 200
+    assert "trámite en curso" in respuesta.content.decode()
+    c.refresh_from_db()
+    hallada.refresh_from_db()
+    assert c.decision_responsable == Coincidencia.Decision.PENDIENTE
+    assert hallada.fusionada_en is None
