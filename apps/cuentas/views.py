@@ -9,6 +9,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
+from apps.notificaciones.models import PreferenciaNotificacion
 from apps.transito import servicios as servicios_transito
 
 from . import eliminacion, servicios
@@ -138,6 +139,9 @@ def perfil(request):
         "hogar_completo": domicilio is not None and domicilio.hogar_completo,
         "tiene_perfil_adoptante": PerfilAdoptante.objects.filter(usuario=request.user).exists(),
         "es_hogar_de_transito": servicios_transito.es_hogar_de_transito(request.user),
+        "avisos_desactivados": PreferenciaNotificacion.objects.filter(
+            usuario=request.user, activa=False
+        ).count(),
         "guardado": request.GET.get("guardado") == "1",
     }
     return render(request, "cuentas/perfil.html", contexto)
