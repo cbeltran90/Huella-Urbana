@@ -1,0 +1,9 @@
+{% if buscado %}
+  <p role="status" class="aviso-ok mt-4">
+    La mascota quedó publicada en adopción. Sigue con vos hasta que elijas a otro hogar o a quien la adopte.
+  </p>
+{% endif %}
+{% if puede %}
+  <a href="{% url 'transito:buscar_relevo' ficha.pk %}"
+     class="boton-secundario mt-4">Buscar relevo</a>
+{% endif %}
