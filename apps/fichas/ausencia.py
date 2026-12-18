@@ -47,7 +47,7 @@ def declarar_ausencia(ficha, actor=None, *, punto=None, contacto=""):
     publicacion = publicaciones.publicar_adopcion_de_ficha(actual, cuidador)
     notificar(
         cuidador,
-        Notificacion.Tipo.VENCIMIENTO_PLAZO,
+        Notificacion.Tipo.SISTEMA,
         f"{actual.nombre or 'La mascota'} pasó a adopción",
         "Venció el plazo sin que aparezca su responsable: ya está publicada en adopción.",
         ficha=actual,

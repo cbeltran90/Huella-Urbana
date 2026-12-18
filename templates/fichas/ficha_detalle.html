@@ -109,6 +109,9 @@
       {% if puede_baja %}
         <a href="{% url 'fichas:baja' ficha.pk %}" class="boton-peligro">Dar de baja</a>
       {% endif %}
+      {% if puede_devolver %}
+        <a href="{% url 'fichas:devolver' ficha.pk %}" class="boton-secundario">Devolver a registrado</a>
+      {% endif %}
       {% if puede_quedarse %}
         <a href="{% url 'fichas:quedarme' ficha.pk %}" class="boton-primario">Me quedo con el animal</a>
       {% endif %}

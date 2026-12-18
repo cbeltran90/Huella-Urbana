@@ -17,8 +17,8 @@ from apps.imagenes.servicios import ImagenInvalida
 from apps.publicaciones import ubicacion
 from apps.publicaciones.forms import OfrecerAdopcionForm
 
-from . import declaracion, oferta, permisos, servicios
-from .forms import FichaConFotosForm
+from . import declaracion, devolucion, oferta, permisos, servicios
+from .forms import DevolverFichaForm, FichaConFotosForm
 from .models import FichaAnimal
 
 
@@ -99,6 +99,7 @@ def ficha_detalle(request, pk):
         "puede_baja": permisos.puede_dar_de_baja(request.user, ficha) and not suspendido,
         "puede_quedarse": declaracion.puede_declarar_adopcion(request.user, ficha)
         and not suspendido,
+        "puede_devolver": devolucion.puede_devolver(request.user, ficha) and not suspendido,
         "puede_ofrecer": oferta.puede_ofrecer(request.user, ficha) and not suspendido,
         "puede_retirar": oferta.puede_retirar(request.user, ficha) and not suspendido,
     }
@@ -205,3 +206,34 @@ def ficha_quedarse(request, pk):
         declaracion.declarar_adopcion_por_hallazgo(ficha, request.user)
         return redirect("fichas:detalle", pk=ficha.pk)
     return render(request, "fichas/ficha_quedarse.html", {"ficha": ficha})
+
+
+@cuenta_habilitada
+def ficha_devolver(request, pk):
+    """Un moderador devuelve a registrado una ficha en adopción o tránsito."""
+    ficha = _ficha_visible(request, pk)
+    if not devolucion.puede_devolver(request.user, ficha):
+        raise PermissionDenied
+    if request.method == "POST":
+        form = DevolverFichaForm(request.POST)
+        if form.is_valid():
+            try:
+                devolucion.devolver_a_registrado(
+                    ficha,
+                    request.user,
+                    responsable=form.responsable,
+                    contacto=form.cleaned_data["contacto"],
+                )
+            except devolucion.DevolucionNoPermitida as error:
+                form.add_error(None, str(error))
+            else:
+                return redirect("fichas:detalle", pk=ficha.pk)
+    else:  # sin POST (o si cancela) la ficha sigue como estaba
+        form = DevolverFichaForm()
+    contexto = {
+        "ficha": ficha,
+        "form": form,
+        "postulaciones": ficha.postulaciones.filter(estado__in=["pendiente", "elegida"]).count(),
+        "en_un_hogar": ficha.alojamientos.filter(fecha_fin_real__isnull=True).exists(),
+    }
+    return render(request, "fichas/ficha_devolver.html", contexto)
