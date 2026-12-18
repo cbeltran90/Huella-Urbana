@@ -7,6 +7,7 @@ app_name = "publicaciones"
 urlpatterns = [
     path("extravio/", views.publicar_extravio, name="publicar_extravio"),
     path("hallazgo/", views.publicar_hallazgo, name="publicar_hallazgo"),
+    path("peligroso/", views.publicar_peligroso, name="publicar_peligroso"),
     path("adopcion/", views.alta_adopcion, name="alta_adopcion"),
     path("coincidencias/", views.coincidencias, name="coincidencias"),
     path("perdidos/", views.perdidos, name="perdidos"),

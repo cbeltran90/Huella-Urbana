@@ -34,6 +34,14 @@ class Fotografia(models.Model):
         on_delete=models.CASCADE,
         related_name="fotografias",
     )
+    # La foto de un avistamiento sin ficha (una jauría): es de la publicación.
+    publicacion = models.ForeignKey(
+        "publicaciones.Publicacion",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="fotografias",
+    )
 
     class Meta:
         verbose_name = "fotografía"

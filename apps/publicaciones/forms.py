@@ -293,3 +293,48 @@ class EditarPublicacionForm(forms.ModelForm):
             del self.fields["telefono_visible"]
         for campo in self.fields.values():
             campo.widget.attrs["class"] = CLASE_CAMPO
+
+
+MENSAJE_FOTO_ANIMAL = "Subí una foto del animal"
+MENSAJE_UBICACION_AVISTAMIENTO = "Indicá dónde lo viste en el mapa o con el GPS"
+
+
+class PeligrosoForm(forms.Form):
+    """Avistamiento de un animal peligroso: foto, ubicación exacta y datos del animal."""
+
+    foto = forms.FileField(label="Foto", required=False)
+    latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
+    longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
+    cantidad_estimada = forms.IntegerField(
+        label="Cantidad estimada de animales", min_value=1, max_value=999, initial=1
+    )
+    especie = forms.ChoiceField(
+        label="Especie (si la conocés)",
+        choices=[("", "No sé"), *FichaAnimal.Especie.choices],
+        required=False,
+    )
+    estado_aparente = forms.CharField(
+        label="Situación (estado aparente)", max_length=100, required=False
+    )
+    descripcion = forms.CharField(
+        label="Descripción",
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nombre in ("estado_aparente", "descripcion"):
+            self.fields[nombre].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = CLASE_CAMPO
+
+    def clean(self):
+        datos = super().clean()
+        if not datos.get("foto"):
+            self.add_error("foto", MENSAJE_FOTO_ANIMAL)
+        sin_punto = datos.get("latitud") is None or datos.get("longitud") is None
+        if sin_punto and "latitud" not in self.errors:
+            self.add_error("latitud", MENSAJE_UBICACION_AVISTAMIENTO)
+        return datos

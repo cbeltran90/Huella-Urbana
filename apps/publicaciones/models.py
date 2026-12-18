@@ -62,6 +62,8 @@ class Publicacion(models.Model):
     raza = models.CharField(max_length=100, blank=True)
     color = models.CharField(max_length=100, blank=True)
     estado_aparente = models.CharField(max_length=100, blank=True)
+    # Avistamientos: cuántos animales se vieron (una jauría es una sola publicación).
+    cantidad_estimada = models.PositiveSmallIntegerField("cantidad estimada", default=1)
 
     class Meta:
         verbose_name = "publicación"

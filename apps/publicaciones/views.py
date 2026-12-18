@@ -16,7 +16,13 @@ from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
 
 from . import listados, resolucion, servicios, ubicacion, urgente, vinculacion
-from .forms import AltaAdopcionForm, EditarPublicacionForm, ExtravioForm, HallazgoForm
+from .forms import (
+    AltaAdopcionForm,
+    EditarPublicacionForm,
+    ExtravioForm,
+    HallazgoForm,
+    PeligrosoForm,
+)
 from .models import Publicacion
 
 
@@ -72,7 +78,7 @@ def detalle(request, pk):
     ):
         raise Http404
     # La publicación muestra las fotos de su ficha (no tiene fotos propias).
-    fotos = publicacion.ficha.fotografias.all() if publicacion.ficha else []
+    fotos = (publicacion.ficha or publicacion).fotografias.all()
     contexto = {
         "publicacion": publicacion,
         "fotos": fotos,
@@ -111,6 +117,36 @@ def publicar_hallazgo(request):
         form = HallazgoForm()
     contexto = {"form": form, "paso_inicial": form.paso_con_error() if form.is_bound else 1}
     return render(request, "publicaciones/publicar_hallazgo.html", contexto)
+
+
+@cuenta_habilitada
+@limite_publicaciones
+def publicar_peligroso(request):
+    """Avisar de un animal peligroso."""
+    if request.method == "POST":
+        form = PeligrosoForm(request.POST, request.FILES)
+        if form.is_valid():
+            datos = form.cleaned_data
+            punto = Point(datos["longitud"], datos["latitud"], srid=4326)
+            try:
+                publicacion = servicios.publicar_peligroso(
+                    request.user,
+                    archivo=datos["foto"],
+                    punto=punto,
+                    cantidad=datos["cantidad_estimada"],
+                    especie=datos["especie"],
+                    estado_aparente=datos["estado_aparente"],
+                    descripcion=datos["descripcion"],
+                )
+            except ImagenInvalida as error:
+                form.add_error("foto", str(error))
+            else:
+                if publicacion.ficha_id:  # un solo perro o gato: se ofrecen las candidatas
+                    return _destino(publicacion)
+                return redirect("publicaciones:detalle", pk=publicacion.pk)
+    else:
+        form = PeligrosoForm()
+    return render(request, "publicaciones/publicar_peligroso.html", {"form": form})
 
 
 @cuenta_habilitada
