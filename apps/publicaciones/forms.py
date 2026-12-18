@@ -338,3 +338,12 @@ class PeligrosoForm(forms.Form):
         if sin_punto and "latitud" not in self.errors:
             self.add_error("latitud", MENSAJE_UBICACION_AVISTAMIENTO)
         return datos
+
+
+class SilvestreForm(PeligrosoForm):
+    """Avistamiento de fauna silvestre: como el peligroso, pero sin elegir especie."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        del self.fields["especie"]  # no es perro ni gato: lo cuenta en la descripción
+        self.fields["descripcion"].label = "Descripción (qué animal creés que es)"

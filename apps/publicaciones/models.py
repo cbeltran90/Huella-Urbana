@@ -64,6 +64,8 @@ class Publicacion(models.Model):
     estado_aparente = models.CharField(max_length=100, blank=True)
     # Avistamientos: cuántos animales se vieron (una jauría es una sola publicación).
     cantidad_estimada = models.PositiveSmallIntegerField("cantidad estimada", default=1)
+    # Avistamientos: el autor declaró haberlo enviado al CAV.
+    derivado_al_cav = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "publicación"
