@@ -203,6 +203,7 @@ CONSTANCE_ADDITIONAL_FIELDS = {
     "distancia_phash": _entero(0, 64),
     "puntos": _entero(0, 100),
     "umbral_nivel": _entero(1, 10000),
+    "reintentos": _entero(1, 20),
     "proporcion": [
         "django.forms.FloatField",
         {"min_value": 0, "max_value": 1, "widget": _DECIMAL},
@@ -290,18 +291,23 @@ CONSTANCE_CONFIG = {
     ),
     "NIVEL_PLATA_DESDE": (
         50,
-        "Puntos desde los que un hogar de tránsito es nivel plata (CU-35)",
+        "Puntos desde los que un hogar de tránsito es nivel plata",
         "umbral_nivel",
     ),
     "NIVEL_ORO_DESDE": (
         150,
-        "Puntos desde los que un hogar de tránsito es nivel oro (CU-35)",
+        "Puntos desde los que un hogar de tránsito es nivel oro",
         "umbral_nivel",
     ),
     "NIVEL_PLATINO_DESDE": (
         300,
-        "Puntos desde los que un hogar de tránsito es nivel platino (CU-35)",
+        "Puntos desde los que un hogar de tránsito es nivel platino",
         "umbral_nivel",
+    ),
+    "PUSH_REINTENTOS_MAXIMOS": (
+        5,
+        "Veces que se reintenta un push que falló antes de dejarlo solo en el centro",
+        "reintentos",
     ),
     # Sale de stack.md, no del documento unificado:
     "DIAS_RETENCION_NOTIFICACIONES": (
@@ -310,7 +316,7 @@ CONSTANCE_CONFIG = {
         "dias_retencion",
     ),
     # Todavía sin parámetro (definirlos):
-    # fórmula del cupo estimado, rangos predefinidos del mapa de calor y reintentos de push.
+    # fórmula del cupo estimado y rangos predefinidos del mapa de calor.
 }
 
 # --- Push (Fase 6) ---
