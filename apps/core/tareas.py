@@ -13,7 +13,7 @@ CADA_MINUTO = [
 ]
 
 # Se ejecutan una vez por día, dentro de la franja que empieza a HORA_DIARIAS (hora de Ushuaia).
-DIARIAS = []
+DIARIAS = ["procesar_ausencias"]
 
 HORA_DIARIAS = time(3, 0)
 MINUTOS_DE_FRANJA = 30
