@@ -137,6 +137,7 @@ def publicar_peligroso(
     if ficha is None:
         foto.publicacion = publicacion
         foto.save(update_fields=["publicacion"])
+    avisos.avisar_peligroso(publicacion)
     return publicacion
 
 

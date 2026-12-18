@@ -40,3 +40,38 @@ def avisar_hogares_compatibles(publicacion):
         else:
             avisados += 1
     return avisados
+
+
+def avisar_peligroso(publicacion):
+    """Avisa de un avistamiento peligroso a todos los usuarios activos menos al autor.
+
+    Sin filtro geográfico (CU-39): el centro de avisos lo guarda siempre; el push solo le
+    llega a quien no desactivó este tipo (lo decide el envío). Devuelve cuántos avisos creó.
+    """
+    from apps.cuentas.models import EstadoCuenta, Usuario
+    from apps.notificaciones.models import Notificacion
+
+    destinatarios = Usuario.objects.filter(estado_cuenta=EstadoCuenta.ACTIVA).exclude(
+        pk=publicacion.autor_id
+    )
+    cantidad = publicacion.cantidad_estimada
+    mensaje = "Se avistó un animal peligroso."
+    if cantidad > 1:
+        mensaje = f"Se avistaron unos {cantidad} animales peligrosos."
+    avisos = [
+        Notificacion(
+            usuario=usuario,
+            tipo=Notificacion.Tipo.AVISTAMIENTO_PELIGROSO,
+            titulo="Animal peligroso avistado",
+            mensaje=mensaje,
+            ficha=publicacion.ficha,
+            publicacion=publicacion,
+        )
+        for usuario in destinatarios
+    ]
+    try:
+        Notificacion.objects.bulk_create(avisos, batch_size=500)
+    except Exception:
+        logger.exception("No se pudo avisar del avistamiento peligroso")
+        return 0
+    return len(avisos)

@@ -16,6 +16,7 @@ class Notificacion(models.Model):
         RESULTADO_POSTULACION = "resultado_postulacion", "Resultado de postulación"
         POSTULACION_RECIBIDA = "postulacion_recibida", "Postulación recibida"
         ALERTA_SANITARIA = "alerta_sanitaria", "Alerta sanitaria"
+        AVISTAMIENTO_PELIGROSO = "avistamiento_peligroso", "Avistamiento peligroso"
         SISTEMA = "sistema", "Aviso del sistema"
 
     usuario = models.ForeignKey(

@@ -6,10 +6,11 @@ from apps.publicaciones.models import Publicacion
 Tipo = Publicacion.Tipo
 
 # Una capa junta los tipos que comparten contenido y regla de vigencia.
-# Los avistamientos peligrosos y los comederos se suman cuando existan sus datos.
+# Los comederos se suman cuando existan sus datos. Los avistamientos silvestres no van al mapa.
 CAPAS = {
     "perdidos": TIPOS_PERDIDOS,
     "adopcion": (Tipo.ADOPCION, Tipo.TRANSITO),
+    "peligrosos": (Tipo.PELIGROSO,),
 }
 _CAPA_DE = {tipo: capa for capa, tipos in CAPAS.items() for tipo in tipos}
 
@@ -17,6 +18,7 @@ _CAPA_DE = {tipo: capa for capa, tipos in CAPAS.items() for tipo in tipos}
 LEYENDAS = {
     "perdidos": {"nombre": "Mascotas perdidas", "letra": "P", "color": "bg-red-700"},
     "adopcion": {"nombre": "Adopción y tránsito", "letra": "A", "color": "bg-emerald-700"},
+    "peligrosos": {"nombre": "Animales peligrosos", "letra": "!", "color": "bg-amber-700"},
 }
 
 
