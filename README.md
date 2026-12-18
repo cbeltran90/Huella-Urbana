@@ -51,3 +51,21 @@ Para probar:
 - En iPhone o iPad hay que agregar el sitio a la pantalla de inicio y abrirlo desde ahí.
 
 Cada persona activa los avisos de su dispositivo en Mi perfil → Notificaciones en el dispositivo.
+
+## Tareas programadas
+
+El servicio `cron` de Docker Compose ejecuta `python manage.py tareas_programadas`: una vez por minuto corre las tareas de cada minuto y, una vez por día, entre las 03:00 y las 03:29 (hora de Ushuaia), las diarias. Se levanta solo con `docker compose up -d`.
+
+Las tareas están en `apps/core/tareas.py`, en dos listas: `CADA_MINUTO` y `DIARIAS`. Para sumar una, agregá el nombre del comando de Django a la lista que corresponda. Cada comando tiene que poder correrse más de una vez sin duplicar nada: si el contenedor se reinicia, una tarea puede repetirse, y si está apagado a la hora de las diarias, ese día no corren (al siguiente tienen que ponerse al día solas).
+
+Comandos útiles:
+
+```bash
+docker compose logs -f cron                                            # ver qué corrió
+docker compose exec web python manage.py tareas_programadas --una-vez  # un ciclo a mano
+docker compose exec web python manage.py tareas_programadas --una-vez --diarias  # con las diarias
+docker compose restart cron                                            # tomar cambios de código
+docker compose stop cron                                               # frenarlo un rato
+```
+
+En desarrollo el servicio usa el código montado, pero no se recarga solo: después de cambiar una tarea, `docker compose restart cron`. Si una tarea falla, queda en el log y las demás siguen.
