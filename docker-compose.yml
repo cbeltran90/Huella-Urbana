@@ -40,6 +40,22 @@ services:
     networks: [internal]
 
 
+  # Tareas programadas (apps/core/tareas.py): misma imagen que "web", un ciclo por minuto.
+  cron:
+    build:
+      context: .
+      args:
+        REQUIREMENTS: base
+    command: python manage.py tareas_programadas
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+
+
   caddy:
     image: caddy:2
     restart: unless-stopped

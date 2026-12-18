@@ -13,6 +13,16 @@ services:
       - .:/app
 
 
+  # En desarrollo usa el código montado, igual que "web". No se recarga solo al cambiar
+  # el código: después de tocar una tarea, "docker compose restart cron".
+  cron:
+    build:
+      args:
+        REQUIREMENTS: dev
+    volumes:
+      - .:/app
+
+
   caddy:
     ports:
       - "8080:80"
