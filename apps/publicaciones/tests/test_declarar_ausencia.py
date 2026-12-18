@@ -69,7 +69,7 @@ def test_el_sistema_le_avisa_a_quien_la_tiene(sin_responsable, ana, con_domicili
     ausencia.declarar_ausencia(sin_responsable)
 
     assert Notificacion.objects.filter(
-        usuario=ana, tipo=Notificacion.Tipo.VENCIMIENTO_PLAZO, ficha=sin_responsable
+        usuario=ana, tipo=Notificacion.Tipo.SISTEMA, ficha=sin_responsable
     ).exists()
 
 
