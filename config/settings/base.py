@@ -204,6 +204,26 @@ CONSTANCE_ADDITIONAL_FIELDS = {
     "puntos": _entero(0, 100),
     "umbral_nivel": _entero(1, 10000),
     "reintentos": _entero(1, 20),
+    # WhatsApp en formato internacional, solo números (lo pide el enlace wa.me); vacío se permite.
+    "whatsapp": [
+        "django.forms.RegexField",
+        {
+            "regex": r"^\d{10,15}$",
+            "required": False,
+            "error_messages": {
+                "invalid": "Solo números, con código de país (ej.: 5492901607236).",
+            },
+            "widget": "unfold.widgets.UnfoldAdminTextInputWidget",
+        },
+    ],
+    "url": [
+        "django.forms.URLField",
+        {
+            "required": False,
+            "assume_scheme": "https",
+            "widget": "unfold.widgets.UnfoldAdminURLInputWidget",
+        },
+    ],
     "proporcion": [
         "django.forms.FloatField",
         {"min_value": 0, "max_value": 1, "widget": _DECIMAL},
@@ -308,6 +328,17 @@ CONSTANCE_CONFIG = {
         5,
         "Veces que se reintenta un push que falló antes de dejarlo solo en el centro",
         "reintentos",
+    ),
+    "CAV_WHATSAPP": (
+        "5492901607236",
+        "WhatsApp del CAV, con código de país y sin espacios ni guiones "
+        "(ej.: 5492901607236 para el 2901-607236). Vacío: no se ofrece WhatsApp",
+        "whatsapp",
+    ),
+    "CAV_FORMULARIO_URL": (
+        "https://www.ushuaia.gob.ar/atencion-vecino",
+        "Formulario web del CAV para denuncias y avistamientos. Vacío: no se ofrece",
+        "url",
     ),
     # Sale de stack.md, no del documento unificado:
     "DIAS_RETENCION_NOTIFICACIONES": (
