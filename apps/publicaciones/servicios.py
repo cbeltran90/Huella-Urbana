@@ -99,6 +99,48 @@ def publicar_hallazgo(
 
 
 @transaction.atomic
+def publicar_peligroso(
+    usuario,
+    *,
+    archivo,
+    punto,
+    cantidad=1,
+    especie="",
+    estado_aparente="",
+    descripcion="",
+):
+    """Publica el avistamiento de un animal peligroso con la ubicación EXACTA.
+
+    - Un solo perro o gato (cantidad 1 y especie conocida): se crea una ficha nueva en "sin
+      responsable", sin nadie a cargo, y la foto es de la ficha. La vista después ofrece las
+      candidatas, como en el hallazgo.
+    - Una jauría, otra especie o especie desconocida: una sola publicación con la cantidad
+      estimada y sin ficha; la foto queda en la publicación.
+    Lanza 'ImagenInvalida' si la foto no sirve; no queda nada a medias (transacción).
+    """
+    con_ficha = cantidad == 1 and especie in (
+        FichaAnimal.Especie.PERRO,
+        FichaAnimal.Especie.GATO,
+    )
+    ficha = crear_ficha_sin_responsable({"especie": especie}) if con_ficha else None
+    foto = registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha)
+    publicacion = Publicacion.objects.create(
+        tipo=Publicacion.Tipo.PELIGROSO,
+        autor=usuario,
+        ficha=ficha,
+        ubicacion=punto,
+        cantidad_estimada=cantidad,
+        especie=especie,
+        estado_aparente=estado_aparente,
+        descripcion=descripcion,
+    )
+    if ficha is None:
+        foto.publicacion = publicacion
+        foto.save(update_fields=["publicacion"])
+    return publicacion
+
+
+@transaction.atomic
 def _crear_alta_en_adopcion(usuario, *, animal, archivos, descripcion, telefono_visible, punto):
     lugar = ubicacion.punto_de_domicilio(usuario)
     if lugar is None:

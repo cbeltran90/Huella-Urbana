@@ -20,6 +20,12 @@
           {{ publicacion.get_especie_display }}
         </dd>
       {% endif %}
+      {% if publicacion.tipo == "peligroso" %}
+        <dt class="text-suave">Cantidad estimada</dt>
+        <dd>
+          {{ publicacion.cantidad_estimada }}
+        </dd>
+      {% endif %}
       {% if publicacion.raza %}
         <dt class="text-suave">Raza</dt>
         <dd>

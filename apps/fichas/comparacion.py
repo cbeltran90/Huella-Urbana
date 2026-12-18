@@ -11,6 +11,7 @@ from .models import FichaAnimal
 _OPUESTO = {
     Publicacion.Tipo.EXTRAVIO: Publicacion.Tipo.HALLAZGO,
     Publicacion.Tipo.HALLAZGO: Publicacion.Tipo.EXTRAVIO,
+    Publicacion.Tipo.PELIGROSO: Publicacion.Tipo.EXTRAVIO,  # un solo perro o gato
 }
 
 
@@ -55,7 +56,7 @@ def buscar_candidatas(publicacion):
     por_publicacion = Q(
         publicaciones__tipo=opuesto, publicaciones__estado=Publicacion.Estado.VIGENTE
     )
-    if publicacion.tipo == Publicacion.Tipo.HALLAZGO:
+    if publicacion.tipo in (Publicacion.Tipo.HALLAZGO, Publicacion.Tipo.PELIGROSO):
         # Quien perdió al animal puede no haber publicado el extravío todavía: sus fichas
         # registradas (incluso las privadas) también son candidatas de un hallazgo.
         por_publicacion |= Q(estado=FichaAnimal.Estado.REGISTRADO)
