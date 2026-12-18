@@ -93,3 +93,31 @@ class FichaConFotosForm(FichaForm):
 
     def campos_datos(self):
         return [campo for campo in super().campos_datos() if campo.name != "fotos"]
+
+
+class DevolverFichaForm(forms.Form):
+    """La cuenta del responsable (por su correo) o, si no tiene, su contacto."""
+
+    email = forms.EmailField(label="Correo de la cuenta del responsable", required=False)
+    contacto = forms.CharField(
+        label="Contacto del responsable (si no tiene cuenta)", max_length=120, required=False
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.responsable = None
+        for campo in self.fields.values():
+            campo.widget.attrs.setdefault("class", CLASE_CAMPO)
+
+    def clean(self):
+        from django.contrib.auth import get_user_model
+
+        datos = super().clean()
+        email = datos.get("email")
+        if email:
+            self.responsable = get_user_model().objects.filter(email__iexact=email).first()
+            if self.responsable is None:
+                self.add_error("email", "No hay ninguna cuenta con ese correo.")
+        elif not datos.get("contacto", "").strip() and not self.errors:
+            self.add_error(None, "Indicá la cuenta del responsable o, si no tiene, su contacto.")
+        return datos
