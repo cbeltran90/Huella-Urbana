@@ -6,9 +6,7 @@
            @online.window="sinConexion = false"
            @offline.window="sinConexion = true">
     <h1 class="text-2xl font-bold">Avisar de un animal peligroso</h1>
-    <p class="mt-1 text-sm text-suave">
-      No te acerques al animal. El aviso se publica con la ubicación exacta y les llega a todos los usuarios.
-    </p>
+    <p class="mt-1 text-sm text-suave">No te acerques al animal. El aviso se publica con la ubicación exacta.</p>
     <p x-show="sinConexion" x-cloak role="alert" class="aviso-error mt-4">
       Sin conexión a internet, conéctese a una red para publicar
     </p>
@@ -35,7 +33,7 @@
         {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
       </div>
       {% for campo in form.visible_fields %}
-        {% if campo.name != "foto" %}
+        {% if campo.name != "foto" and campo.name != "latitud" and campo.name != "longitud" %}
           <div>
             <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
             {{ campo }}

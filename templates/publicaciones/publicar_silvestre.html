@@ -34,7 +34,7 @@
         {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
       </div>
       {% for campo in form.visible_fields %}
-        {% if campo.name != "foto" %}
+        {% if campo.name != "foto" and campo.name != "latitud" and campo.name != "longitud" %}
           <div>
             <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
             {{ campo }}

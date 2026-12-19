@@ -66,6 +66,8 @@ class Publicacion(models.Model):
     cantidad_estimada = models.PositiveSmallIntegerField("cantidad estimada", default=1)
     # Avistamientos: el autor declaró haberlo enviado al CAV.
     derivado_al_cav = models.BooleanField(default=False)
+    # Avistamientos: cuándo se cerró (CU-43).
+    fecha_cierre = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "publicación"

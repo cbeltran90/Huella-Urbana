@@ -178,7 +178,8 @@ def test_un_hallazgo_en_una_ficha_sin_responsable_lo_cierra_un_moderador(ana):
     assert resolucion.como_se_retira(hallazgo, ana) == "moderador"
 
 
-def test_un_avistamiento_no_ofrece_retiro(ana):
+def test_un_avistamiento_propio_se_retira_cerrandolo(ana, beto):
     avistamiento = hacer_publicacion(ana, tipo=Tipo.SILVESTRE)
 
-    assert resolucion.como_se_retira(avistamiento, ana) is None
+    assert resolucion.como_se_retira(avistamiento, ana) == "cerrar"
+    assert resolucion.como_se_retira(avistamiento, beto) is None

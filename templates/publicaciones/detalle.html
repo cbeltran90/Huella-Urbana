@@ -90,6 +90,17 @@
       <a href="{% url 'publicaciones:desvincular' publicacion.pk %}"
          class="boton-secundario mt-4">Desvincular de la ficha</a>
     {% endif %}
+    {% if caducado %}
+      <p role="status" class="mt-4 text-sm text-suave">Este avistamiento ya caducó: ya no se muestra en el mapa.</p>
+    {% endif %}
+    {% if puede_cerrar %}
+      <form method="post"
+            action="{% url 'publicaciones:cerrar_avistamiento' publicacion.pk %}"
+            class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="boton-secundario w-full">Cerrar avistamiento</button>
+      </form>
+    {% endif %}
     {% if puede_derivar %}
       {% url 'publicaciones:marcar_derivado' publicacion.pk as url_enviado %}
       {% if publicacion.derivado_al_cav %}

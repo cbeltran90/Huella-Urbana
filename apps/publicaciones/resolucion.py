@@ -6,6 +6,7 @@ from apps.fichas.models import FichaAnimal
 from apps.fichas.permisos import es_cuidador, es_moderador
 from apps.fichas.servicios import cambiar_estado
 
+from . import avistamientos
 from .listados import TIPOS_PERDIDOS
 from .models import Publicacion
 
@@ -89,15 +90,16 @@ def confirmar_dueno(ficha, extravio, usuario):
 
 
 def como_se_retira(publicacion, usuario):
-    """Qué ofrece «Mis publicaciones» para retirar una publicación propia (CU-65).
+    """Qué ofrece «Mis publicaciones» para retirar una publicación propia.
 
-    "resolver": un extravío o un hallazgo se retira cerrando su caso (4B, continúa en CU-14).
-    "moderador": el caso es de una ficha sin responsable y solo lo cierra un moderador (CU-14, 1A).
-    "ficha": adopción y tránsito no se retiran desde acá; siguen el estado de la ficha (4A).
+    "resolver": un extravío o un hallazgo se retira cerrando su caso.
+    "moderador": el caso es de una ficha sin responsable y solo lo cierra un moderador.
+    "ficha": adopción y tránsito no se retiran desde acá; siguen el estado de la ficha.
     """
     if publicacion.tipo in (Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO):
         return "ficha"
-    # Fuera del alcance de la primera entrega: retirar un avistamiento (4C, CU-43).
+    if avistamientos.es_avistamiento(publicacion):  # 4C: se retira cerrándolo
+        return "cerrar" if avistamientos.puede_cerrar(publicacion, usuario) else None
     if publicacion.tipo not in TIPOS_PERDIDOS or publicacion.ficha is None:
         return None
     if puede_resolver(usuario, publicacion.ficha):
