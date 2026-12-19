@@ -133,7 +133,7 @@ class SancionQuerySet(models.QuerySet):
 class Sancion(models.Model):
     """Suspensión de una cuenta (CU-59).
 
-    La persona sigue pudiendo entrar, pero con los permisos de un visitante.
+    Mientras está vigente, la cuenta no puede iniciar sesión.
     Guarda el hash del correo para que una suspensión permanente siga valiendo aunque la
     cuenta se elimine y la persona vuelva a registrarse con el mismo correo (RF1.3).
     """

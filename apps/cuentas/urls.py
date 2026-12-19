@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
-from . import views
+from . import views, vistas_moderacion
 from .forms import InicioSesionForm, NuevaContrasenaForm, RecuperarContrasenaForm
 
 app_name = "cuentas"
@@ -69,5 +69,18 @@ urlpatterns = [
     path("perfil/correo/", views.cambiar_correo, name="cambiar_correo"),
     path("perfil/correo/enviado/", views.cambiar_correo_enviado, name="cambiar_correo_enviado"),
     path("correo/confirmar/<str:token>/", views.confirmar_correo, name="confirmar_correo"),
+    path("moderacion/usuarios/", vistas_moderacion.usuarios, name="moderacion_usuarios"),
+    path("moderacion/fichas/", vistas_moderacion.fichas_suspendidas, name="moderacion_fichas"),
+    path("moderacion/usuarios/<int:pk>/", vistas_moderacion.usuario, name="moderacion_usuario"),
+    path(
+        "moderacion/usuarios/<int:pk>/suspender/",
+        vistas_moderacion.suspender,
+        name="moderacion_suspender",
+    ),
+    path(
+        "moderacion/usuarios/<int:pk>/levantar/",
+        vistas_moderacion.levantar,
+        name="moderacion_levantar",
+    ),
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
 ]

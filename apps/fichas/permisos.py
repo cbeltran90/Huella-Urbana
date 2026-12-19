@@ -1,6 +1,6 @@
 """Quién puede ver, editar y dar de baja una ficha."""
 
-from apps.cuentas.models import Rol
+from apps.cuentas.models import Rol, Sancion
 
 from .models import FichaAnimal
 
@@ -15,6 +15,27 @@ def es_responsable(usuario, ficha):
 
 def es_cuidador(usuario, ficha):
     return usuario.is_authenticated and ficha.cuidador_id == usuario.pk
+
+
+def a_cargo_suspendido(ficha):
+    """True si quien tiene al animal a su cargo (el cuidador; si no hay, el responsable) tiene
+    una sanción vigente."""
+    a_cargo = ficha.cuidador_id or ficha.responsable_id
+    return a_cargo is not None and Sancion.objects.vigentes().filter(usuario_id=a_cargo).exists()
+
+
+def decide_por_la_ficha(usuario, ficha):
+    """Quien tiene al animal a su cargo: el cuidador; si no hay, el responsable.
+
+    Decide un moderador si no hay ningún usuario a cargo o si quien lo tiene está suspendido:
+    el moderador se hace cargo de la ficha mientras dure la suspensión.
+    """
+    if not usuario.is_authenticated:
+        return False
+    a_cargo = ficha.cuidador_id or ficha.responsable_id
+    if a_cargo is not None and not a_cargo_suspendido(ficha):
+        return usuario.pk == a_cargo
+    return es_moderador(usuario)
 
 
 def tiene_adopcion_registrada(ficha):

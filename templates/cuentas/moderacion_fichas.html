@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Fichas de cuentas suspendidas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Fichas de cuentas suspendidas</h1>
+    <p class="mt-1 text-sm text-suave">
+      Mientras dure la suspensión, las decisiones sobre estas fichas las toma un moderador.
+    </p>
+    {% if fichas %}
+      {% include "cuentas/_fichas_suspendidas.html" %}
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay fichas a cargo de cuentas suspendidas.</p>
+    {% endif %}
+    <a href="{% url 'cuentas:moderacion_usuarios' %}"
+       class="enlace-volver mt-4">Volver a Sanciones</a>
+  </section>
+{% endblock %}

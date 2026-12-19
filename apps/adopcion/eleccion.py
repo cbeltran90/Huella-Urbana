@@ -3,7 +3,7 @@
 from django.db import transaction
 
 from apps.fichas.models import FichaAnimal
-from apps.fichas.permisos import es_moderador
+from apps.fichas.permisos import decide_por_la_ficha
 from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 from apps.transito.models import Postulacion
@@ -29,14 +29,9 @@ def puede_elegir(usuario, ficha):
     """True si la persona elige adoptante para este animal.
 
     Elige el cuidador; si no hay, el responsable (quien da su animal en adopción); si no hay
-    ningún usuario a cargo, un moderador.
+    ningún usuario a cargo o quien lo tiene está suspendido, un moderador.
     """
-    if not usuario.is_authenticated:
-        return False
-    a_cargo = ficha.cuidador_id or ficha.responsable_id
-    if a_cargo is not None:
-        return usuario.pk == a_cargo
-    return es_moderador(usuario)
+    return decide_por_la_ficha(usuario, ficha)
 
 
 def postulantes_de(ficha):

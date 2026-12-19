@@ -1,0 +1,4 @@
+{% autoescape off %}Hola {{ usuario.nombre_usuario }}:
+
+Se levantó la suspensión de tu cuenta en Huella Urbana. Ya podés volver a iniciar sesión.
+{% endautoescape %}

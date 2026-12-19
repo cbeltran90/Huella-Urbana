@@ -1,0 +1,9 @@
+{% autoescape off %}Hola {{ usuario.nombre_usuario }}:
+
+Tu cuenta en Huella Urbana fue suspendida.
+
+Motivo: {{ sancion.motivo }}
+{% if sancion.fin %}La suspensión dura hasta el {{ sancion.fin|date:"d/m/Y H:i" }}.{% else %}La suspensión es permanente.{% endif %}
+
+Mientras dure, no vas a poder iniciar sesión.
+{% endautoescape %}
