@@ -7,6 +7,15 @@
     <p class="mt-1 text-sm text-suave">
       Fotos marcadas porque no parecen tener un animal o porque están repetidas. No se muestran hasta que se revisan.
     </p>
+    {% if hecho == "aprobar" %}
+      <p role="status" class="aviso-ok mt-4">La foto quedó aprobada y vuelve a mostrarse.</p>
+    {% elif hecho == "quitar" %}
+      <p role="status" class="aviso-ok mt-4">Se quitó la foto. Sus publicaciones siguen.</p>
+    {% elif hecho == "eliminar" %}
+      <p role="status"
+         class="aviso-ok mt-4">Se eliminaron las publicaciones donde aparecía la foto y se quitó la foto.</p>
+    {% endif %}
+    {% if error %}<p role="alert" class="aviso-error mt-4">{{ error }}</p>{% endif %}
     {% if fotos %}
       <ul class="mt-4 space-y-4">
         {% for item in fotos %}
@@ -49,6 +58,29 @@
                   <span class="text-suave">No se sabe quién la subió.</span>
                 {% endif %}
               </p>
+              <form method="post"
+                    action="{% url 'imagenes:resolver' foto.pk %}"
+                    class="mt-4 grid gap-2 sm:grid-cols-3"
+                    x-data>
+                {% csrf_token %}
+                <button type="submit" name="accion" value="aprobar" class="boton-secundario">Aprobar la foto</button>
+                <button type="submit"
+                        name="accion"
+                        value="quitar"
+                        class="boton-secundario"
+                        @click="if (!confirm('¿Quitar la foto? Se borra y no se puede recuperar.')) $event.preventDefault()">
+                  Quitar la foto
+                </button>
+                {% if item.publicaciones %}
+                  <button type="submit"
+                          name="accion"
+                          value="eliminar"
+                          class="boton-peligro"
+                          @click="if (!confirm('¿Eliminar las publicaciones donde aparece? También se borra la foto.')) $event.preventDefault()">
+                    Eliminar la publicación
+                  </button>
+                {% endif %}
+              </form>
             </li>
           {% endwith %}
         {% endfor %}

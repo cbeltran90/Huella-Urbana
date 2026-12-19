@@ -6,4 +6,5 @@ app_name = "imagenes"
 
 urlpatterns = [
     path("revision/", views.revision, name="revision"),
+    path("revision/<int:pk>/", views.resolver, name="resolver"),
 ]
