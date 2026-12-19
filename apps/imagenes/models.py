@@ -27,6 +27,14 @@ class Fotografia(models.Model):
         on_delete=models.SET_NULL,
         related_name="fotografias_revisadas",
     )
+    # Quién subió la foto: es a quien se sanciona desde la revisión. Nulo si no se sabe.
+    subida_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="fotografias_subidas",
+    )
     ficha = models.ForeignKey(
         "fichas.FichaAnimal",
         null=True,

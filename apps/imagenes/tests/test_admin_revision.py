@@ -61,21 +61,15 @@ def test_el_filtro_de_revisadas_muestra_solo_las_revisadas(client):
     assert [f.pk for f in respuesta.context["cl"].result_list] == [revisada.pk]
 
 
-@pytest.mark.parametrize("rol", [Rol.MODERADOR, Rol.ADMINISTRADOR])
-def test_la_accion_marca_revisadas_las_fotos_elegidas(client, rol):
-    moderador = entrar_como(client, rol)
-    una = foto()
-    otra = foto(Fotografia.MotivoRevision.DUPLICADA)
-    queda = foto()
+def test_desde_el_panel_ya_no_se_revisan_fotos(client):
+    entrar_como(client, Rol.MODERADOR)
+    fotografia = foto()
 
-    revisar(client, una, otra)
+    revisar(client, fotografia)
 
-    una.refresh_from_db()
-    otra.refresh_from_db()
-    queda.refresh_from_db()
-    assert una.motivo_revision == "" and una.revisada_por == moderador
-    assert otra.motivo_revision == "" and otra.revisada_por == moderador
-    assert queda.motivo_revision == Fotografia.MotivoRevision.SIN_ANIMAL
+    fotografia.refresh_from_db()
+    assert fotografia.motivo_revision == Fotografia.MotivoRevision.SIN_ANIMAL
+    assert fotografia.revisada_por is None
 
 
 def test_un_usuario_comun_no_entra_ni_revisa(client):
