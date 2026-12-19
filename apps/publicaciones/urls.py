@@ -10,6 +10,7 @@ urlpatterns = [
     path("peligroso/", views.publicar_peligroso, name="publicar_peligroso"),
     path("silvestre/", views.publicar_silvestre, name="publicar_silvestre"),
     path("silvestres/", views.silvestres, name="silvestres"),
+    path("<int:pk>/cerrar/", views.cerrar_avistamiento, name="cerrar_avistamiento"),
     path("<int:pk>/derivado/", views.marcar_derivado, name="marcar_derivado"),
     path("adopcion/", views.alta_adopcion, name="alta_adopcion"),
     path("coincidencias/", views.coincidencias, name="coincidencias"),

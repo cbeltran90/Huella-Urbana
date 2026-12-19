@@ -15,7 +15,7 @@ from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
 
-from . import listados, resolucion, servicios, ubicacion, urgente, vinculacion
+from . import avistamientos, listados, resolucion, servicios, ubicacion, urgente, vinculacion
 from .forms import (
     AltaAdopcionForm,
     EditarPublicacionForm,
@@ -89,6 +89,8 @@ def detalle(request, pk):
         "puede_crear_ficha": vinculacion.puede_crear_ficha(publicacion, request.user),
         "ficha_visible": bool(publicacion.ficha and puede_ver(request.user, publicacion.ficha)),
     }
+    contexto["puede_cerrar"] = avistamientos.puede_cerrar(publicacion, request.user)
+    contexto["caducado"] = avistamientos.esta_caducado(publicacion)
     if servicios.puede_derivar(publicacion, request.user):
         contexto["puede_derivar"] = True
         contexto["texto_cav"] = servicios.texto_para_el_cav(publicacion)
@@ -189,6 +191,20 @@ def silvestres(request):
         tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
     ).order_by("-fecha")
     return render(request, "publicaciones/silvestres.html", {"publicaciones": publicaciones})
+
+
+@require_POST
+@cuenta_habilitada
+def cerrar_avistamiento(request, pk):
+    """Cierra un avistamiento: lo puede el autor o un moderador."""
+    publicacion = get_object_or_404(Publicacion, pk=pk)
+    try:
+        avistamientos.cerrar(publicacion, request.user)
+    except PermissionError:
+        raise Http404 from None
+    if publicacion.autor_id == request.user.pk:
+        return redirect("publicaciones:mis_publicaciones")
+    return redirect("publicaciones:detalle", pk=publicacion.pk)
 
 
 @require_POST

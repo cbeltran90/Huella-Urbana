@@ -1,5 +1,6 @@
 """Capas del mapa interactivo."""
 
+from apps.publicaciones import avistamientos
 from apps.publicaciones.listados import TIPOS_PERDIDOS
 from apps.publicaciones.models import Publicacion
 
@@ -23,8 +24,11 @@ LEYENDAS = {
 
 
 def vigentes():
-    """Las publicaciones que muestra el mapa: las vigentes de alguna capa."""
-    return Publicacion.objects.filter(estado=Publicacion.Estado.VIGENTE, tipo__in=list(_CAPA_DE))
+    """Las publicaciones que muestra el mapa: las vigentes de alguna capa, sin los caducados."""
+    publicaciones = Publicacion.objects.filter(
+        estado=Publicacion.Estado.VIGENTE, tipo__in=list(_CAPA_DE)
+    )
+    return avistamientos.sin_caducados(publicaciones)
 
 
 def geojson():
