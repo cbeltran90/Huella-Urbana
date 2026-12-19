@@ -90,6 +90,12 @@
       <a href="{% url 'publicaciones:desvincular' publicacion.pk %}"
          class="boton-secundario mt-4">Desvincular de la ficha</a>
     {% endif %}
+    {% if publicacion.autor_id != user.pk %}
+      <p class="mt-4 text-sm">
+        <a href="{% url 'moderacion:reportar' publicacion.pk %}"
+           class="inline-block min-h-11 py-2 underline">Reportar publicación</a>
+      </p>
+    {% endif %}
     {% if caducado %}
       <p role="status" class="mt-4 text-sm text-suave">Este avistamiento ya caducó: ya no se muestra en el mapa.</p>
     {% endif %}
