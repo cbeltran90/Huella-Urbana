@@ -1,6 +1,6 @@
 """Etiqueta de urgente de las publicaciones de adopción y tránsito (CU-18)."""
 
-from apps.fichas.permisos import es_moderador
+from apps.fichas.permisos import decide_por_la_ficha
 
 from .models import Publicacion
 
@@ -8,8 +8,9 @@ TIPOS_CON_ETIQUETA = (Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO)
 
 
 def puede_marcar(usuario, publicacion):
-    """Quien tiene al animal a su cargo: el cuidador; si no hay, el responsable; si no hay
-    ningún usuario a cargo, un moderador (misma regla que para elegir adoptante u hogar).
+    """Quien decide por la ficha: el cuidador; si no hay, el responsable; si no hay ningún
+    usuario a cargo o quien lo tiene está suspendido, un moderador (misma regla que para
+    elegir adoptante u hogar).
     La publicación tiene que estar vigente y ser de adopción o de tránsito.
     """
     if not usuario.is_authenticated or publicacion.ficha_id is None:
@@ -18,11 +19,7 @@ def puede_marcar(usuario, publicacion):
         return False
     if publicacion.tipo not in TIPOS_CON_ETIQUETA:
         return False
-    ficha = publicacion.ficha
-    a_cargo = ficha.cuidador_id or ficha.responsable_id
-    if a_cargo is not None:
-        return usuario.pk == a_cargo
-    return es_moderador(usuario)
+    return decide_por_la_ficha(usuario, publicacion.ficha)
 
 
 def marcar(publicacion, usuario, *, urgente):

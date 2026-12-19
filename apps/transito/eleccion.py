@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from django.db import transaction
 
 from apps.fichas.models import FichaAnimal
-from apps.fichas.permisos import es_moderador
+from apps.fichas.permisos import decide_por_la_ficha
 from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 
@@ -58,16 +58,13 @@ class Postulante:
 
 
 def puede_elegir(usuario, ficha):
-    """Quien tiene la mascota a su cargo: el cuidador; si no hay, su responsable; si no hay
-    ningún usuario a cargo, un moderador. Es la misma regla que para elegir adoptante
-    (apps.adopcion). La ficha tiene que estar "en adopción".
+    """Quien decide por la ficha (ver "decide_por_la_ficha"), con la ficha "en adopción".
+
+    Es la misma regla que para elegir adoptante (apps.adopcion).
     """
-    if not usuario.is_authenticated or ficha.estado != FichaAnimal.Estado.EN_ADOPCION:
+    if ficha.estado != FichaAnimal.Estado.EN_ADOPCION:
         return False
-    a_cargo = ficha.cuidador_id or ficha.responsable_id
-    if a_cargo is not None:
-        return usuario.pk == a_cargo
-    return es_moderador(usuario)
+    return decide_por_la_ficha(usuario, ficha)
 
 
 def _postulaciones_de_transito(ficha):

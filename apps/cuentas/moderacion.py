@@ -51,3 +51,23 @@ def historial(usuario):
         .select_related("usuario", "aplicada_por", "revocada_por")
         .order_by("-inicio")
     )
+
+
+def fichas_de_cuentas_suspendidas(cuenta=None):
+    """Fichas en curso cuyo usuario a cargo está suspendido: mientras tanto decide un moderador.
+
+    A cargo: el cuidador; si no hay, el responsable. Las fichas en "registrado" no se listan
+    porque no tienen nada pendiente de decidir. Con "cuenta", solo las de esa cuenta.
+    """
+    from apps.fichas.models import FichaAnimal
+
+    suspendidas = Sancion.objects.vigentes().filter(usuario__isnull=False)
+    if cuenta is not None:
+        suspendidas = suspendidas.filter(usuario=cuenta)
+    ids = suspendidas.values("usuario_id")
+    return (
+        FichaAnimal.objects.exclude(estado=FichaAnimal.Estado.REGISTRADO)
+        .filter(Q(cuidador__in=ids) | Q(cuidador__isnull=True, responsable__in=ids))
+        .select_related("cuidador", "responsable")
+        .order_by("pk")
+    )

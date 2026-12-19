@@ -70,6 +70,7 @@ urlpatterns = [
     path("perfil/correo/enviado/", views.cambiar_correo_enviado, name="cambiar_correo_enviado"),
     path("correo/confirmar/<str:token>/", views.confirmar_correo, name="confirmar_correo"),
     path("moderacion/usuarios/", vistas_moderacion.usuarios, name="moderacion_usuarios"),
+    path("moderacion/fichas/", vistas_moderacion.fichas_suspendidas, name="moderacion_fichas"),
     path("moderacion/usuarios/<int:pk>/", vistas_moderacion.usuario, name="moderacion_usuario"),
     path(
         "moderacion/usuarios/<int:pk>/suspender/",

@@ -1,4 +1,5 @@
-"""Sección de moderación de cuentas: búsqueda, historial, suspender y levantar."""
+"""Sección de moderación de cuentas: búsqueda, historial, suspender, levantar y fichas a cargo
+de cuentas suspendidas."""
 
 from constance import config
 from django.http import Http404
@@ -33,6 +34,7 @@ def _contexto_cuenta(request, cuenta, *, form=None, error=None):
         "cuenta": cuenta,
         "sanciones": moderacion.historial(cuenta),
         "vigente": vigente,
+        "fichas": moderacion.fichas_de_cuentas_suspendidas(cuenta) if vigente else [],
         "ahora": timezone.now(),
         "puede_sancionar": puede_sancionar,
         "form": form,
@@ -105,3 +107,11 @@ def levantar(request, pk):
             request, PLANTILLA_CUENTA, _contexto_cuenta(request, cuenta, error=str(error))
         )
     return _volver(cuenta, "levantada")
+
+
+@cuenta_habilitada
+def fichas_suspendidas(request):
+    """Fichas a cargo de cuentas suspendidas, que atiende un moderador."""
+    _solo_moderadores(request)
+    contexto = {"fichas": moderacion.fichas_de_cuentas_suspendidas()}
+    return render(request, "cuentas/moderacion_fichas.html", contexto)

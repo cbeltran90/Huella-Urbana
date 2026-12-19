@@ -1,0 +1,12 @@
+<ul class="mt-2 space-y-3">
+  {% for ficha in fichas %}
+    <li class="panel p-4">
+      <a href="{% url 'fichas:detalle' ficha.pk %}" class="block min-h-11">
+        <span class="font-semibold">{{ ficha }}</span>
+        <span class="block text-sm text-suave">
+          {{ ficha.get_especie_display }} · {{ ficha.get_estado_display }} · A cargo de {% firstof ficha.cuidador ficha.responsable %}
+        </span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
