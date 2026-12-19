@@ -12,7 +12,15 @@ from django.utils import timezone
 from apps.core.filtros import NoOfensivo
 
 from . import servicios
-from .models import CAMPOS_HOGAR, Domicilio, EstadoCuenta, TipoVivienda, Usuario, normalizar_email
+from .models import (
+    CAMPOS_HOGAR,
+    Domicilio,
+    EstadoCuenta,
+    Sancion,
+    TipoVivienda,
+    Usuario,
+    normalizar_email,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -364,3 +372,23 @@ class CambioCorreoForm(forms.Form):
     """
 
     email = forms.EmailField(label="Correo electrónico nuevo")
+
+
+MENSAJE_SANCION_TIPO = "Elegí el tipo de suspensión"
+MENSAJE_SANCION_MOTIVO = "El motivo es obligatorio"
+MAX_MOTIVO_SANCION = 1000
+
+
+class SuspenderCuentaForm(forms.Form):
+    """Tipo y motivo de la suspensión que aplica un moderador.
+
+    Las reglas (quién puede sancionar a quién, sanción ya vigente) las aplica el servicio.
+    """
+
+    tipo = forms.ChoiceField(
+        choices=Sancion.Tipo.choices,
+        error_messages={"required": MENSAJE_SANCION_TIPO, "invalid_choice": MENSAJE_SANCION_TIPO},
+    )
+    motivo = forms.CharField(
+        max_length=MAX_MOTIVO_SANCION, error_messages={"required": MENSAJE_SANCION_MOTIVO}
+    )

@@ -12,6 +12,16 @@ def puede_moderar(usuario):
     return usuario.is_authenticated and usuario.rol in (Rol.MODERADOR, Rol.ADMINISTRADOR)
 
 
+def puede_sancionar(actor, cuenta):
+    """Nadie se sanciona a sí mismo y a un administrador solo lo sanciona otro administrador.
+
+    Vale igual para levantar la suspensión.
+    """
+    if cuenta.pk == actor.pk:
+        return False
+    return cuenta.rol != Rol.ADMINISTRADOR or actor.rol == Rol.ADMINISTRADOR
+
+
 def cuentas_moderables():
     """Todas las cuentas menos las eliminadas, que quedan anonimizadas."""
     return Usuario.objects.exclude(estado_cuenta=EstadoCuenta.ELIMINADA)

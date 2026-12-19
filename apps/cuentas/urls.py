@@ -71,5 +71,15 @@ urlpatterns = [
     path("correo/confirmar/<str:token>/", views.confirmar_correo, name="confirmar_correo"),
     path("moderacion/usuarios/", vistas_moderacion.usuarios, name="moderacion_usuarios"),
     path("moderacion/usuarios/<int:pk>/", vistas_moderacion.usuario, name="moderacion_usuario"),
+    path(
+        "moderacion/usuarios/<int:pk>/suspender/",
+        vistas_moderacion.suspender,
+        name="moderacion_suspender",
+    ),
+    path(
+        "moderacion/usuarios/<int:pk>/levantar/",
+        vistas_moderacion.levantar,
+        name="moderacion_levantar",
+    ),
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
 ]
