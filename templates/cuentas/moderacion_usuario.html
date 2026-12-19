@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}{{ cuenta.nombre_usuario }} · Sanciones · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">{{ cuenta.nombre_usuario }}</h1>
+    <p class="mt-1 text-sm text-suave">{{ cuenta.email }} · {{ cuenta.get_rol_display }}</p>
+    {% if vigente %}
+      <p role="status" class="aviso-alerta mt-4">
+        {% if vigente.fin %}
+          Suspendida hasta el {{ vigente.fin|date:"d/m/Y H:i" }}.
+        {% else %}
+          Suspendida de forma permanente.
+        {% endif %}
+      </p>
+    {% endif %}
+    <h2 class="mt-6 text-lg font-semibold">Historial de sanciones</h2>
+    {% if sanciones %}
+      <ul class="mt-2 divide-y divide-borde">
+        {% for sancion in sanciones %}
+          <li class="py-3">
+            <p class="font-medium">
+              {{ sancion.get_tipo_display }} ·
+              {% if sancion.revocada_en %}
+                Levantada
+              {% elif sancion.fin and sancion.fin <= ahora %}
+                Vencida
+              {% else %}
+                Vigente
+              {% endif %}
+            </p>
+            <p class="mt-1 text-sm">Motivo: {{ sancion.motivo }}</p>
+            <p class="mt-1 text-sm text-suave">
+              Desde el {{ sancion.inicio|date:"d/m/Y H:i" }}
+              {% if sancion.fin %}hasta el {{ sancion.fin|date:"d/m/Y H:i" }}{% endif %}
+              · La aplicó {{ sancion.aplicada_por.nombre_usuario|default:"una cuenta que ya no existe" }}
+            </p>
+            {% if sancion.revocada_en %}
+              <p class="mt-1 text-sm text-suave">
+                La levantó {{ sancion.revocada_por.nombre_usuario|default:"una cuenta que ya no existe" }}
+                el {{ sancion.revocada_en|date:"d/m/Y H:i" }}
+              </p>
+            {% endif %}
+            {% if sancion.usuario_id != cuenta.pk %}
+              <p class="mt-1 text-sm text-suave">En una cuenta anterior con el mismo correo.</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-suave">Esta cuenta no tiene sanciones.</p>
+    {% endif %}
+    <a href="{% url 'cuentas:moderacion_usuarios' %}"
+       class="enlace-volver mt-4">Volver a la búsqueda</a>
+  </section>
+{% endblock %}
