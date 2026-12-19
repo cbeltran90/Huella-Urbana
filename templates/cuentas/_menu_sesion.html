@@ -17,6 +17,9 @@
         <li>
           <a href="{% url 'cuentas:moderacion_usuarios' %}" class="menu-enlace">Sanciones</a>
         </li>
+        <li>
+          <a href="{% url 'imagenes:revision' %}" class="menu-enlace">Imágenes para revisar</a>
+        </li>
       {% endif %}
       <li>
         <form method="post" action="{% url 'cuentas:logout' %}">

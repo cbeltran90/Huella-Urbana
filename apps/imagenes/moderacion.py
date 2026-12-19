@@ -3,7 +3,36 @@
 from apps.fichas.permisos import es_moderador
 from apps.moderacion.auditoria import registrar_accion
 
+from .models import Fotografia
+
 MENSAJE_SOLO_MODERADORES = "Solo un moderador o un administrador puede revisar fotografías."
+
+
+def pendientes():
+    """Fotos marcadas (sin animal o duplicadas) que esperan la revisión, de la más vieja a la
+    más nueva."""
+    return (
+        Fotografia.objects.exclude(motivo_revision="")
+        .select_related("ficha", "publicacion", "subida_por")
+        .order_by("pk")
+    )
+
+
+def publicaciones_vigentes(fotografia):
+    """Las publicaciones vigentes donde aparece la foto.
+
+    La foto de una ficha se muestra en todas las publicaciones de esa ficha; la de un
+    avistamiento sin ficha, solo en su publicación.
+    """
+    from apps.publicaciones.models import Publicacion
+
+    if fotografia.publicacion_id is not None:
+        publicaciones = Publicacion.objects.filter(pk=fotografia.publicacion_id)
+    elif fotografia.ficha_id is not None:
+        publicaciones = Publicacion.objects.filter(ficha_id=fotografia.ficha_id)
+    else:
+        return Publicacion.objects.none()
+    return publicaciones.filter(estado=Publicacion.Estado.VIGENTE).order_by("pk")
 
 
 def marcar_revisada(fotografia, moderador):
