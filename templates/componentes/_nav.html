@@ -45,6 +45,15 @@
                 <a href="{% url 'publicaciones:publicar_peligroso' %}"
                    class="menu-enlace">Avisar de un animal peligroso</a>
               </li>
+              <li>
+                <a href="{% url 'publicaciones:publicar_silvestre' %}"
+                   class="menu-enlace">Reportar fauna silvestre</a>
+              </li>
+              {% if user.is_staff %}
+                <li>
+                  <a href="{% url 'publicaciones:silvestres' %}" class="menu-enlace">Fauna silvestre reportada</a>
+                </li>
+              {% endif %}
             </ul>
           </details>
         </li>

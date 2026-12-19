@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Fauna silvestre reportada · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Fauna silvestre reportada</h1>
+    {% if publicaciones %}
+      <ul class="mt-4 space-y-3">
+        {% for p in publicaciones %}
+          <li class="panel p-4">
+            <a href="{% url 'publicaciones:detalle' p.pk %}" class="block min-h-11">
+              <span class="font-semibold">{{ p.fecha|date:"j/n/Y H:i" }} · {{ p.cantidad_estimada }} animal(es)</span>
+              <span class="block text-sm text-suave">{{ p.descripcion|truncatechars:120 }}</span>
+              {% if p.derivado_al_cav %}<span class="block text-sm">Derivado al CAV</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay reportes vigentes.</p>
+    {% endif %}
+  </section>
+{% endblock %}

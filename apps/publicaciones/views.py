@@ -22,6 +22,7 @@ from .forms import (
     ExtravioForm,
     HallazgoForm,
     PeligrosoForm,
+    SilvestreForm,
 )
 from .models import Publicacion
 
@@ -88,6 +89,9 @@ def detalle(request, pk):
         "puede_crear_ficha": vinculacion.puede_crear_ficha(publicacion, request.user),
         "ficha_visible": bool(publicacion.ficha and puede_ver(request.user, publicacion.ficha)),
     }
+    if servicios.puede_derivar(publicacion, request.user):
+        contexto["puede_derivar"] = True
+        contexto["texto_cav"] = servicios.texto_para_el_cav(publicacion)
     return render(request, "publicaciones/detalle.html", contexto)
 
 
@@ -147,6 +151,54 @@ def publicar_peligroso(request):
     else:
         form = PeligrosoForm()
     return render(request, "publicaciones/publicar_peligroso.html", {"form": form})
+
+
+@cuenta_habilitada
+@limite_publicaciones
+def publicar_silvestre(request):
+    """Reportar fauna silvestre: se guarda sin ficha y solo lo ven autor y moderadores."""
+    if request.method == "POST":
+        form = SilvestreForm(request.POST, request.FILES)
+        if form.is_valid():
+            datos = form.cleaned_data
+            punto = Point(datos["longitud"], datos["latitud"], srid=4326)
+            try:
+                publicacion = servicios.publicar_silvestre(
+                    request.user,
+                    archivo=datos["foto"],
+                    punto=punto,
+                    cantidad=datos["cantidad_estimada"],
+                    estado_aparente=datos["estado_aparente"],
+                    descripcion=datos["descripcion"],
+                )
+            except ImagenInvalida as error:
+                form.add_error("foto", str(error))
+            else:
+                return redirect("publicaciones:detalle", pk=publicacion.pk)
+    else:
+        form = SilvestreForm()
+    return render(request, "publicaciones/publicar_silvestre.html", {"form": form})
+
+
+@cuenta_habilitada
+def silvestres(request):
+    """Los avistamientos de fauna silvestre vigentes, solo para moderadores."""
+    if not es_moderador(request.user):
+        raise Http404
+    publicaciones = Publicacion.objects.filter(
+        tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
+    ).order_by("-fecha")
+    return render(request, "publicaciones/silvestres.html", {"publicaciones": publicaciones})
+
+
+@require_POST
+@cuenta_habilitada
+def marcar_derivado(request, pk):
+    """«Ya lo envié»: el autor declara que derivó el avistamiento al CAV."""
+    publicacion = get_object_or_404(Publicacion, pk=pk)
+    if not servicios.marcar_derivado(publicacion, request.user):
+        raise Http404
+    return redirect("publicaciones:detalle", pk=publicacion.pk)
 
 
 @cuenta_habilitada

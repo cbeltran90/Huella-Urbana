@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar fauna silvestre · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg"
+           x-data="{ sinConexion: !navigator.onLine }"
+           @online.window="sinConexion = false"
+           @offline.window="sinConexion = true">
+    <h1 class="text-2xl font-bold">Reportar fauna silvestre</h1>
+    <div class="mt-3">{% include "publicaciones/_recomendacion_silvestre.html" %}</div>
+    <p class="mt-3 text-sm text-suave">Solo lo vas a ver vos y los moderadores. No se muestra en el mapa.</p>
+    <p x-show="sinConexion" x-cloak role="alert" class="aviso-error mt-4">
+      Sin conexión a internet, conéctese a una red para publicar
+    </p>
+    <form method="post"
+          enctype="multipart/form-data"
+          novalidate
+          class="mt-4 space-y-4">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error">{{ error }}</p>
+      {% endfor %}
+      <div>
+        <label for="{{ form.foto.id_for_label }}" class="titulo-campo">{{ form.foto.label }}</label>
+        <input type="file"
+               name="{{ form.foto.html_name }}"
+               id="{{ form.foto.id_for_label }}"
+               accept="image/jpeg,image/png,image/webp"
+               capture="environment"
+               class="campo mt-1">
+        {% include "cuentas/_errores.html" with errores=form.foto.errors %}
+      </div>
+      <div>
+        <p class="titulo-campo">¿Dónde lo viste?</p>
+        {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+      </div>
+      {% for campo in form.visible_fields %}
+        {% if campo.name != "foto" %}
+          <div>
+            <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
+            {{ campo }}
+            {% include "cuentas/_errores.html" with errores=campo.errors %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button type="submit" class="boton-primario w-full" :disabled="sinConexion">Guardar reporte</button>
+    </form>
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
+{% endblock %}
