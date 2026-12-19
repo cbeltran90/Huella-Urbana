@@ -121,7 +121,8 @@ def verificar_sancion(usuario, motivo, aplicada_por):
 def sancionar(usuario, tipo, motivo, aplicada_por):
     """Suspende la cuenta. Solo moderadores y administradores (CU-59).
 
-    La temporal dura "DIAS_PRIMERA_SUSPENSION" días; la permanente no vence.
+    La temporal dura "DIAS_PRIMERA_SUSPENSION" días; la permanente no vence. Después de
+    guardar, le avisa a la cuenta por correo.
     """
     with transaction.atomic():
         # Se bloquea la cuenta para que dos moderadores no sancionen a la vez.
@@ -131,7 +132,7 @@ def sancionar(usuario, tipo, motivo, aplicada_por):
         fin = None
         if tipo == Sancion.Tipo.TEMPORAL:
             fin = inicio + timedelta(days=config.DIAS_PRIMERA_SUSPENSION)
-        return Sancion.objects.create(
+        sancion = Sancion.objects.create(
             usuario=usuario,
             email_hash=usuario.email_hash,
             tipo=tipo,
@@ -140,6 +141,8 @@ def sancionar(usuario, tipo, motivo, aplicada_por):
             fin=fin,
             aplicada_por=aplicada_por,
         )
+        transaction.on_commit(lambda: _avisar_por_correo(sancion, levantada=False))
+    return sancion
 
 
 def levantar_sancion(sancion, levantada_por):
@@ -158,7 +161,30 @@ def levantar_sancion(sancion, levantada_por):
     sancion.revocada_en = timezone.now()
     sancion.revocada_por = levantada_por
     sancion.save(update_fields=["revocada_en", "revocada_por"])
+    transaction.on_commit(lambda: _avisar_por_correo(sancion, levantada=True))
     return sancion
+
+
+def _avisar_por_correo(sancion, *, levantada):
+    """Avisa a la cuenta que fue suspendida o que se levantó su suspensión.
+
+    No se envía a cuentas eliminadas (su correo está anonimizado). Si el envío falla, queda
+    en el registro: la sanción ya está guardada.
+    """
+    usuario = sancion.usuario
+    if usuario is None or usuario.estado_cuenta == EstadoCuenta.ELIMINADA:
+        return
+    if levantada:
+        asunto = "Ya podés volver a iniciar sesión en Huella Urbana"
+        plantilla = "cuentas/correo_sancion_levantada.txt"
+    else:
+        asunto = "Tu cuenta en Huella Urbana fue suspendida"
+        plantilla = "cuentas/correo_sancion.txt"
+    contexto = {"usuario": usuario, "sancion": sancion}
+    try:
+        send_mail(asunto, render_to_string(plantilla, contexto), None, [usuario.email])
+    except OSError:
+        logger.exception("No se pudo enviar el correo de sanción (sanción %s)", sancion.pk)
 
 
 def crear_token_confirmacion(usuario):
