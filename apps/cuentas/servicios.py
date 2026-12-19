@@ -77,7 +77,7 @@ def sancion_vigente(usuario):
 
 
 def esta_suspendido(usuario):
-    """True si la cuenta tiene una sanción vigente: queda con permisos de visitante."""
+    """True si la cuenta tiene una sanción vigente: no puede iniciar sesión."""
     return sancion_vigente(usuario) is not None
 
 
