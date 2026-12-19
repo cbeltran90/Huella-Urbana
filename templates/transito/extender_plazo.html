@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Extender plazo · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Extender el plazo de {{ ficha.nombre|default:"la mascota" }}</h1>
+    <p class="mt-2 text-sm text-suave">
+      Hoy el tránsito termina el {{ alojamiento.fecha_fin_prevista|date:"d/m/Y" }}.
+      {% if ficha.estado == "en_adopcion" %}
+        Si lo extendés, la mascota vuelve a estar en tránsito con vos y se cancela la búsqueda de relevo.
+      {% endif %}
+    </p>
+    {% if bloqueo %}
+      <p role="alert" class="aviso-alerta mt-4">{{ bloqueo }}</p>
+    {% else %}
+      <form method="post" class="mt-4" novalidate>
+        {% csrf_token %}
+        <label for="{{ form.fecha.id_for_label }}" class="titulo-campo">{{ form.fecha.label }}</label>
+        <input type="date"
+               name="{{ form.fecha.html_name }}"
+               id="{{ form.fecha.id_for_label }}"
+               min="{{ minima|date:'Y-m-d' }}"
+               max="{{ maxima|date:'Y-m-d' }}"
+               value="{{ form.fecha.value|default_if_none:'' }}"
+               class="campo mt-1">
+        <p class="mt-1 text-sm text-suave">Podés elegir hasta el {{ maxima|date:"d/m/Y" }}.</p>
+        {% include "cuentas/_errores.html" with errores=form.fecha.errors %}
+        <button type="submit" class="boton-primario mt-4 w-full">Extender plazo</button>
+      </form>
+    {% endif %}
+    <a href="{% url 'fichas:detalle' ficha.pk %}" class="enlace-volver mt-4">Cancelar</a>
+  </section>
+{% endblock %}
