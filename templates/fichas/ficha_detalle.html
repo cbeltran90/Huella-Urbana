@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% load secuencia caso postulacion solicitar_transito postulacion_adopcion hito_sanitario relevo_transito %}
+{% load secuencia caso postulacion solicitar_transito postulacion_adopcion hito_sanitario relevo_transito extension_transito %}
 {% block titulo %}{{ ficha.nombre|default:"Ficha" }} · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
@@ -99,6 +99,7 @@
     {% elegir_hogar_de_transito ficha %}
     {% hitos_sanitarios ficha %}
     {% buscar_relevo ficha %}
+    {% extender_plazo ficha %}
     {% postulacion_de_adopcion ficha %}
     {% postulantes_de_adopcion ficha %}
     {% aviso_de_adopcion ficha %}

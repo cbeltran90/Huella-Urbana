@@ -1,0 +1,7 @@
+{% if extendido %}
+  <p role="status" class="aviso-ok mt-4">Extendiste el plazo hasta el {{ fin|date:"d/m/Y" }}.</p>
+{% endif %}
+{% if puede %}
+  <a href="{% url 'transito:extender_plazo' ficha.pk %}"
+     class="boton-secundario mt-4">Extender plazo</a>
+{% endif %}
