@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Reporte {{ reporte.pk }} · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Reporte {{ reporte.pk }}</h1>
+    <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+      <dt class="text-suave">Motivo</dt>
+      <dd>
+        {{ reporte.get_motivo_display }}
+      </dd>
+      {% if reporte.comentario %}
+        <dt class="text-suave">Comentario</dt>
+        <dd>
+          {{ reporte.comentario }}
+        </dd>
+      {% endif %}
+      <dt class="text-suave">Reportó</dt>
+      <dd>
+        {{ reporte.reportante.nombre_usuario|default:"cuenta eliminada" }}
+      </dd>
+      <dt class="text-suave">Estado</dt>
+      <dd>
+        {{ reporte.get_estado_display }}
+      </dd>
+    </dl>
+    <h2 class="mt-4 text-lg font-semibold">Publicación</h2>
+    <p class="text-sm text-suave">
+      {{ publicacion.get_tipo_display }} · {{ publicacion.fecha|date:"j/n/Y" }}
+      · {{ publicacion.get_estado_display }}
+    </p>
+    {% if publicacion.descripcion %}<p class="mt-1">{{ publicacion.descripcion }}</p>{% endif %}
+    {% for foto in fotos %}
+      <img src="{% get_media_prefix %}{{ foto.archivo }}"
+           alt="Foto de la publicación"
+           class="mt-3 w-full rounded">
+    {% endfor %}
+    <p class="mt-2">
+      <a href="{% url 'publicaciones:detalle' publicacion.pk %}"
+         class="underline">Abrir la publicación</a>
+    </p>
+    <p class="mt-2 text-sm">
+      Autor: {{ autor.nombre_usuario|default:"cuenta eliminada" }}
+      {% if autor %}· sanciones anteriores: {{ sanciones_previas }}{% endif %}
+    </p>
+    {% if reporte.estado == "pendiente" %}
+      <form method="post" class="mt-4 space-y-4">
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}
+          <p role="alert" class="aviso-error">{{ error }}</p>
+        {% endfor %}
+        <label class="flex min-h-11 items-center gap-2">
+          {{ form.eliminar }}
+          <span>{{ form.eliminar.label }}</span>
+        </label>
+        <div>
+          <label for="{{ form.medida.id_for_label }}" class="titulo-campo">{{ form.medida.label }}</label>
+          {{ form.medida }}
+        </div>
+        <div>
+          <label for="{{ form.motivo.id_for_label }}" class="titulo-campo">{{ form.motivo.label }}</label>
+          {{ form.motivo }}
+        </div>
+        <button type="submit" class="boton-primario w-full">Resolver reporte</button>
+        <button type="submit"
+                name="descartar"
+                value="1"
+                class="boton-secundario w-full">Descartar (reporte infundado)</button>
+      </form>
+    {% else %}
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error mt-4">{{ error }}</p>
+      {% endfor %}
+      <p class="mt-4 text-sm">
+        {{ reporte.get_estado_display }} por {{ reporte.resuelto_por.nombre_usuario|default:"un moderador" }}
+        el {{ reporte.fecha_resolucion|date:"j/n/Y H:i" }}.
+        {% if reporte.resolucion %}{{ reporte.resolucion }}{% endif %}
+      </p>
+    {% endif %}
+    <a href="{% url 'moderacion:cola' %}"
+       class="mt-4 inline-block min-h-11 py-2 underline">Volver a la cola</a>
+  </section>
+{% endblock %}

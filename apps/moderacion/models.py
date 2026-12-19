@@ -41,6 +41,15 @@ class ReporteModeracion(models.Model):
     estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE)
     fecha = models.DateTimeField(default=timezone.now)
     fecha_resolucion = models.DateTimeField(null=True, blank=True)
+    # Qué decidió el moderador y, si suspendió al autor, la sanción que salió de este reporte.
+    resolucion = models.CharField(max_length=500, blank=True)
+    sancion = models.ForeignKey(
+        "cuentas.Sancion",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reportes",
+    )
 
     class Meta:
         ordering = ["fecha"]

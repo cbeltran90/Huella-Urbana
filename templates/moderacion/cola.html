@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes de publicaciones · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Reportes de publicaciones</h1>
+    <nav class="mt-3 flex flex-wrap gap-4" aria-label="Filtrar por estado">
+      {% for valor, nombre in estados %}
+        <a href="?estado={{ valor }}"
+           class="inline-block min-h-11 py-2 {% if valor == estado %}font-semibold underline{% endif %}">{{ nombre }}</a>
+      {% endfor %}
+    </nav>
+    {% if reportes %}
+      <ul class="mt-4 space-y-3">
+        {% for r in reportes %}
+          <li class="panel p-4">
+            <a href="{% url 'moderacion:reporte' r.pk %}" class="block min-h-11">
+              <span class="font-semibold">{{ r.get_motivo_display }}</span>
+              <span class="block text-sm text-suave">
+                {{ r.publicacion.get_tipo_display }} · {{ r.fecha|date:"j/n/Y H:i" }}
+                · {{ r.get_estado_display }}
+              </span>
+              {% if r.comentario %}<span class="block text-sm">{{ r.comentario|truncatechars:120 }}</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay reportes.</p>
+    {% endif %}
+  </section>
+{% endblock %}
