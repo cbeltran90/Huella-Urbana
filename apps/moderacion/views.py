@@ -1,12 +1,13 @@
 from django.http import Http404
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.fichas.permisos import es_moderador
 from apps.publicaciones.models import Publicacion
 
-from . import reportes
-from .forms import ReportarForm
+from . import reportes, resolucion
+from .forms import ReportarForm, ResolverReporteForm
+from .models import ReporteModeracion
 
 
 @cuenta_habilitada
@@ -33,3 +34,59 @@ def reportar_publicacion(request, pk):
     else:
         form = ReportarForm()
     return render(request, "moderacion/reportar.html", {"form": form, "publicacion": publicacion})
+
+
+@cuenta_habilitada
+def cola(request):
+    """La cola de reportes para moderadores: por defecto, los pendientes (CU-45, paso 1)."""
+    if not es_moderador(request.user):
+        raise Http404
+    estado = request.GET.get("estado", ReporteModeracion.Estado.PENDIENTE)
+    reportes_ = ReporteModeracion.objects.select_related("publicacion", "reportante")
+    if estado in ReporteModeracion.Estado.values:
+        reportes_ = reportes_.filter(estado=estado)
+    contexto = {
+        "reportes": reportes_,
+        "estado": estado,
+        "estados": ReporteModeracion.Estado.choices,
+    }
+    return render(request, "moderacion/cola.html", contexto)
+
+
+@cuenta_habilitada
+def reporte(request, pk):
+    """Un reporte con su publicación, motivo y autor; el moderador lo resuelve (CU-45)."""
+    if not es_moderador(request.user):
+        raise Http404
+    reporte = get_object_or_404(
+        ReporteModeracion.objects.select_related("publicacion__autor", "reportante"), pk=pk
+    )
+    publicacion = reporte.publicacion
+    form = ResolverReporteForm()
+    if request.method == "POST":
+        form = ResolverReporteForm(request.POST)
+        try:
+            if "descartar" in request.POST:
+                resolucion.descartar_reporte(reporte, request.user, request.POST.get("motivo", ""))
+                return redirect("moderacion:cola")
+            if form.is_valid():
+                resolucion.resolver_reporte(
+                    reporte,
+                    request.user,
+                    eliminar=form.cleaned_data["eliminar"],
+                    medida=form.cleaned_data["medida"],
+                    motivo=form.cleaned_data["motivo"],
+                )
+                return redirect("moderacion:cola")
+        except resolucion.ResolucionNoPermitida as error:
+            form.add_error(None, str(error))
+    autor = publicacion.autor
+    contexto = {
+        "reporte": reporte,
+        "publicacion": publicacion,
+        "autor": autor,
+        "fotos": (publicacion.ficha or publicacion).fotografias.all(),
+        "sanciones_previas": autor.sanciones.count() if autor else 0,
+        "form": form,
+    }
+    return render(request, "moderacion/reporte.html", contexto)

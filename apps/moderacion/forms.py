@@ -24,3 +24,23 @@ class ReportarForm(forms.Form):
         if datos.get("motivo") == ReporteModeracion.Motivo.OTRO and not datos.get("comentario"):
             self.add_error("comentario", "Contanos brevemente el motivo.")
         return datos
+
+
+class ResolverReporteForm(forms.Form):
+    """Lo que decide el moderador sobre un reporte (CU-45, paso 4)."""
+
+    MEDIDAS = [
+        ("", "Ninguna"),
+        ("advertencia", "Advertencia al autor"),
+        ("suspension", "Suspensión (7 días la primera vez; permanente si ya tuvo una)"),
+        ("permanente", "Suspensión permanente"),
+    ]
+
+    eliminar = forms.BooleanField(label="Eliminar la publicación", required=False)
+    medida = forms.ChoiceField(label="Medida sobre el autor", choices=MEDIDAS, required=False)
+    motivo = forms.CharField(
+        label="Motivo y registro de la resolución",
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "class": "campo"}),
+    )
