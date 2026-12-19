@@ -164,16 +164,43 @@ def publicar_silvestre(usuario, *, archivo, punto, cantidad=1, estado_aparente="
 TIPOS_DERIVABLES = (Publicacion.Tipo.PELIGROSO, Publicacion.Tipo.SILVESTRE)
 
 
+def puede_derivar(publicacion, usuario):
+    """Solo el autor puede derivar al CAV su avistamiento vigente."""
+    return (
+        usuario.is_authenticated
+        and publicacion.autor_id == usuario.pk
+        and publicacion.tipo in TIPOS_DERIVABLES
+        and publicacion.estado == Publicacion.Estado.VIGENTE
+    )
+
+
+def texto_para_el_cav(publicacion):
+    """El mensaje que se precarga en WhatsApp o se copia al formulario del CAV."""
+    es_peligroso = publicacion.tipo == Publicacion.Tipo.PELIGROSO
+    titulo = "Avistamiento de animal peligroso"
+    if not es_peligroso:
+        titulo = "Avistamiento de fauna silvestre"
+    partes = [f"{titulo}: {publicacion.cantidad_estimada} animal(es)"]
+    if publicacion.especie:
+        partes[0] += f", {publicacion.get_especie_display().lower()}"
+    if publicacion.estado_aparente:
+        partes.append(f"Situación: {publicacion.estado_aparente}")
+    punto = publicacion.ubicacion
+    partes.append(
+        f"Ubicación: https://www.openstreetmap.org/?mlat={punto.y:.6f}&mlon={punto.x:.6f}"
+        f"#map=18/{punto.y:.6f}/{punto.x:.6f}"
+    )
+    if publicacion.descripcion:
+        partes.append(publicacion.descripcion)
+    return ". ".join(partes)
+
+
 def marcar_derivado(publicacion, usuario):
     """El autor declara que envió el avistamiento al CAV.
 
     Devuelve True si quedó marcado. Solo el autor, y solo un avistamiento vigente.
     """
-    if (
-        publicacion.autor_id != usuario.pk
-        or publicacion.tipo not in TIPOS_DERIVABLES
-        or publicacion.estado != Publicacion.Estado.VIGENTE
-    ):
+    if not puede_derivar(publicacion, usuario):
         return False
     if not publicacion.derivado_al_cav:
         publicacion.derivado_al_cav = True

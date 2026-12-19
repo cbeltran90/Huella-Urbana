@@ -89,6 +89,9 @@ def detalle(request, pk):
         "puede_crear_ficha": vinculacion.puede_crear_ficha(publicacion, request.user),
         "ficha_visible": bool(publicacion.ficha and puede_ver(request.user, publicacion.ficha)),
     }
+    if servicios.puede_derivar(publicacion, request.user):
+        contexto["puede_derivar"] = True
+        contexto["texto_cav"] = servicios.texto_para_el_cav(publicacion)
     return render(request, "publicaciones/detalle.html", contexto)
 
 

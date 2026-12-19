@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static contacto %}
+{% load static contacto canales_cav %}
 {% block titulo %}{{ publicacion.get_tipo_display }} · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
@@ -89,6 +89,14 @@
     {% if puede_desvincular %}
       <a href="{% url 'publicaciones:desvincular' publicacion.pk %}"
          class="boton-secundario mt-4">Desvincular de la ficha</a>
+    {% endif %}
+    {% if puede_derivar %}
+      {% url 'publicaciones:marcar_derivado' publicacion.pk as url_enviado %}
+      {% if publicacion.derivado_al_cav %}
+        {% canales_cav texto_cav %}
+      {% else %}
+        {% canales_cav texto_cav url_enviado %}
+      {% endif %}
     {% endif %}
     {% if puede_urgente %}
       <form method="post"
