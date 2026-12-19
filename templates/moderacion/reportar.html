@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar publicación · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Reportar publicación</h1>
+    <p class="mt-1 text-sm text-suave">
+      {{ publicacion.get_tipo_display }} del {{ publicacion.fecha|date:"j/n/Y" }}.
+      Los moderadores van a revisarla.
+    </p>
+    <form method="post" novalidate class="mt-4 space-y-4">
+      {% csrf_token %}
+      <fieldset>
+        <legend class="titulo-campo">{{ form.motivo.label }}</legend>
+        {% for opcion in form.motivo %}
+          <label class="flex min-h-11 items-center gap-2">
+            {{ opcion.tag }}
+            <span>{{ opcion.choice_label }}</span>
+          </label>
+        {% endfor %}
+        {% include "cuentas/_errores.html" with errores=form.motivo.errors %}
+      </fieldset>
+      <div>
+        <label for="{{ form.comentario.id_for_label }}" class="titulo-campo">{{ form.comentario.label }}</label>
+        {{ form.comentario }}
+        {% include "cuentas/_errores.html" with errores=form.comentario.errors %}
+      </div>
+      <button type="submit" class="boton-primario w-full">Enviar reporte</button>
+      <a href="{% url 'publicaciones:detalle' publicacion.pk %}"
+         class="block min-h-11 py-2 text-center underline">Cancelar</a>
+    </form>
+  </section>
+{% endblock %}

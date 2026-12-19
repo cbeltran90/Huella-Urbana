@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Reporte enviado · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg text-center">
+    <h1 class="text-2xl font-bold">Reporte enviado</h1>
+    <p class="mt-2">Gracias. Un moderador va a revisar la publicación.</p>
+    <a href="{% url 'publicaciones:detalle' publicacion.pk %}"
+       class="mt-4 inline-block min-h-11 py-2 underline">Volver a la publicación</a>
+  </section>
+{% endblock %}
