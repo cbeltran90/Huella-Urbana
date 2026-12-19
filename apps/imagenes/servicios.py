@@ -58,7 +58,7 @@ def registrar_fotografia(*, archivo, autor=None, ficha=None) -> Fotografia:
 
     Lanza ImagenInvalida si el archivo no es una imagen: la vista decide qué mostrar.
     Una foto repetida o sin animal no se rechaza: se guarda con marca de revisión.
-    Si la verificación falla, se guarda igual y sin marca.
+    Si la verificación falla, se guarda igual y sin marca. "autor" queda como quien la subió.
     """
     img = abrir_y_limpiar(archivo)
     contenido = a_jpeg_bytes(img)
@@ -82,4 +82,5 @@ def registrar_fotografia(*, archivo, autor=None, ficha=None) -> Fotografia:
         tiene_animal=hay_animal,
         motivo_revision=motivo,
         ficha=ficha,
+        subida_por=autor,
     )
