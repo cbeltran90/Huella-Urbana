@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Comparar fichas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-4xl">
+    <h1 class="text-2xl font-bold">Comparar fichas</h1>
+    {% for error in form.non_field_errors %}
+      <p role="alert" class="aviso-error mt-3">{{ error }}</p>
+    {% endfor %}
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {% include "moderacion/_ficha_comparada.html" with r=izquierda titulo="Izquierda" %}
+      {% include "moderacion/_ficha_comparada.html" with r=derecha titulo="Derecha" %}
+    </div>
+    {% if sugerencia.estado == "pendiente" %}
+      <form method="post" class="panel mt-4 space-y-3">
+        {% csrf_token %}
+        <fieldset>
+          <legend class="titulo-campo">{{ form.principal.label }}</legend>
+          {% for opcion in form.principal %}
+            <label class="flex min-h-11 items-center gap-2">
+              {{ opcion.tag }}
+              <span>{{ opcion.choice_label }}</span>
+            </label>
+          {% endfor %}
+          {% include "cuentas/_errores.html" with errores=form.principal.errors %}
+        </fieldset>
+        <button type="submit" class="boton-primario w-full">Fusionar</button>
+        <button type="submit"
+                name="descartar"
+                value="1"
+                class="boton-secundario w-full">No son duplicadas</button>
+      </form>
+    {% else %}
+      <p class="mt-4 text-sm">{{ sugerencia.get_estado_display }}.</p>
+    {% endif %}
+    <a href="{% url 'moderacion:fusiones' %}"
+       class="mt-4 inline-block min-h-11 py-2 underline">Volver a la cola</a>
+  </section>
+{% endblock %}

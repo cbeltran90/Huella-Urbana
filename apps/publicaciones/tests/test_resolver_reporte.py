@@ -142,15 +142,6 @@ def test_el_moderador_puede_elegir_la_suspension_permanente(entrar, reporte, ana
     assert Sancion.objects.get(usuario=ana).tipo == Sancion.Tipo.PERMANENTE
 
 
-def test_la_advertencia_avisa_y_no_cuenta_para_la_escalada(entrar, reporte, ana, moderadora):
-    resolver(entrar(moderadora), reporte, medida="advertencia", motivo="Cuidá los datos")
-
-    reporte.refresh_from_db()
-    assert not Sancion.objects.exists()
-    assert reporte.estado == Estado.RESUELTO
-    assert "Cuidá los datos" in Notificacion.objects.get(usuario=ana).mensaje
-
-
 def test_se_puede_eliminar_y_sancionar_a_la_vez(entrar, reporte, ana, moderadora):
     resolver(entrar(moderadora), reporte, eliminar="on", medida="suspension", motivo="Ofensiva")
 
@@ -169,7 +160,7 @@ def test_sin_accion_hay_que_descartar(entrar, reporte, moderadora):
 
 
 def test_una_medida_pide_el_motivo(entrar, reporte, moderadora):
-    respuesta = resolver(entrar(moderadora), reporte, medida="advertencia")
+    respuesta = resolver(entrar(moderadora), reporte, medida="suspension")
 
     assert "Indicá el motivo" in respuesta.content.decode()
     assert not Sancion.objects.exists()

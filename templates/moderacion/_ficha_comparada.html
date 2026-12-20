@@ -1,0 +1,49 @@
+{% load static %}
+<article class="panel p-4">
+  <h2 class="text-lg font-semibold">{{ titulo }}: {{ r.ficha.nombre|default:"Sin nombre" }}</h2>
+  {% for foto in r.fotos %}
+    <img src="{% get_media_prefix %}{{ foto.archivo }}"
+         alt="Foto de la ficha"
+         class="mt-2 w-full rounded">
+  {% endfor %}
+  <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+    <dt class="text-suave">Especie</dt>
+    <dd>
+      {{ r.ficha.get_especie_display }}
+    </dd>
+    <dt class="text-suave">Tamaño</dt>
+    <dd>
+      {{ r.ficha.get_tamano_display|default:"—" }}
+    </dd>
+    <dt class="text-suave">Raza</dt>
+    <dd>
+      {{ r.ficha.raza|default:"—" }}
+    </dd>
+    <dt class="text-suave">Color</dt>
+    <dd>
+      {{ r.ficha.color|default:"—" }}
+    </dd>
+    <dt class="text-suave">Estado</dt>
+    <dd>
+      {{ r.ficha.get_estado_display }}
+    </dd>
+    <dt class="text-suave">Responsable</dt>
+    <dd>
+      {{ r.ficha.responsable.nombre_usuario|default:"—" }}
+    </dd>
+    <dt class="text-suave">A cargo</dt>
+    <dd>
+      {{ r.ficha.cuidador.nombre_usuario|default:"—" }}
+    </dd>
+    <dt class="text-suave">Publicaciones vigentes</dt>
+    <dd>
+      {{ r.publicaciones }}
+    </dd>
+    <dt class="text-suave">Trámite en curso</dt>
+    <dd>
+      {% if r.tramite %}Sí{% else %}No{% endif %}
+    </dd>
+  </dl>
+  <a href="{% url 'fichas:detalle' r.ficha.pk %}"
+     class="mt-2 inline-block min-h-11 py-2 underline">Abrir la ficha</a>
+</article>
