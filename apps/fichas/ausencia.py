@@ -31,12 +31,13 @@ def declarar_ausencia(ficha, actor=None, *, punto=None, contacto=""):
       la tiene a cargo o si quien la tiene no registró domicilio.
     Todo ocurre en una transacción: si algo falla, la ficha queda como estaba. Devuelve la ficha.
     """
+    from apps.publicaciones import avisos, ubicacion
     from apps.publicaciones import servicios as publicaciones
-    from apps.publicaciones import ubicacion
     from apps.transito import solicitud
 
     if actor is not None:
         solicitud.solicitar_transito(ficha, actor, contacto=contacto, punto=punto)
+        avisos.avisar_busquedas(ficha)
         return ficha
 
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
@@ -51,6 +52,7 @@ def declarar_ausencia(ficha, actor=None, *, punto=None, contacto=""):
         actual, FichaAnimal.Estado.EN_ADOPCION, actor=None, cambios={"es_privada": False}
     )
     publicacion = publicaciones.publicar_adopcion_de_ficha(actual, cuidador)
+    avisos.avisar_busquedas(actual)
     notificar(
         cuidador,
         Notificacion.Tipo.SISTEMA,

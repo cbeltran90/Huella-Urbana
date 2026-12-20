@@ -164,3 +164,52 @@ def test_en_el_admin_el_estado_solo_se_edita_al_crear(ana):
 
     assert administrador.get_readonly_fields(None) == ()
     assert administrador.get_readonly_fields(None, hacer_ficha(responsable=ana)) == ("estado",)
+
+
+# --- huecos de la auditoría (H3 y H8) ---
+
+
+def test_editar_con_texto_ofensivo_no_cambia_nada(entrar, ana):
+    ficha = hacer_ficha(responsable=ana, nombre="Viejo")
+    datos = {
+        "especie": "perro",
+        "nombre": "mierda",
+        "tamano": "mediano",
+        "edad_estimada": "3",
+        "color": "marrón",
+        "raza": "mestizo",
+    }
+
+    respuesta = entrar(ana).post(reverse("fichas:editar", args=[ficha.pk]), datos)
+
+    assert respuesta.status_code == 200
+    assert "Texto ofensivo" in respuesta.content.decode()
+    ficha.refresh_from_db()
+    assert ficha.nombre == "Viejo"
+
+
+def test_la_fusion_sigue_andando_sin_modelo_de_favoritos(ana):
+    principal = hacer_ficha(responsable=ana)
+    sobrante = hacer_ficha(responsable=ana)
+
+    assert fusionar_fichas(principal, sobrante) == principal
+
+
+def test_los_favoritos_de_la_sobrante_pasan_a_la_principal_sin_repetirse(ana, beto, monkeypatch):
+    from apps.fichas import fusion
+    from apps.notificaciones.models import Notificacion
+
+    # Notificacion tiene "usuario" y "ficha", como Favorito: sirve para probar el movimiento.
+    monkeypatch.setattr(fusion, "_modelo_de_favoritos", lambda: Notificacion)
+    principal = hacer_ficha(responsable=ana)
+    sobrante = hacer_ficha(responsable=ana)
+    baker.make(Notificacion, usuario=ana, ficha=principal)
+    baker.make(Notificacion, usuario=ana, ficha=sobrante)
+    baker.make(Notificacion, usuario=beto, ficha=sobrante)
+
+    fusion._mover_favoritos(principal, sobrante)
+
+    assert Notificacion.objects.filter(ficha=sobrante).count() == 0
+    assert sorted(
+        Notificacion.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
+    ) == sorted([ana.pk, beto.pk])

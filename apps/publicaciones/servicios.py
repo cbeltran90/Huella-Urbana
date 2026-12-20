@@ -255,6 +255,7 @@ def alta_en_adopcion(usuario, *, animal, archivos, punto=None, descripcion="", t
         punto=punto,
     )
     avisos.avisar_hogares_compatibles(publicacion)
+    avisos.avisar_busquedas(publicacion.ficha)
     return publicacion
 
 
