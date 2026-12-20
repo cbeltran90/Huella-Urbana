@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static canales_cav %}
+{% block titulo %}Denuncia de maltrato · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Denuncia de maltrato</h1>
+    <p class="mt-1 text-sm text-suave">
+      {{ denuncia.fecha|date:"d/m/Y H:i" }} ·
+      {% if denuncia.envio_declarado %}
+        Enviada al CAV
+      {% else %}
+        Sin enviar
+      {% endif %}
+    </p>
+    <p class="mt-1 text-sm text-suave">Solo la ven su autor y los moderadores.</p>
+    {% if denuncia.descripcion %}<p class="mt-4">{{ denuncia.descripcion }}</p>{% endif %}
+    {% if denuncia.ubicacion %}
+      <p class="mt-2 text-sm">
+        <a href="https://www.openstreetmap.org/?mlat={{ denuncia.ubicacion.y|stringformat:'.6f' }}&mlon={{ denuncia.ubicacion.x|stringformat:'.6f' }}#map=18/{{ denuncia.ubicacion.y|stringformat:'.6f' }}/{{ denuncia.ubicacion.x|stringformat:'.6f' }}"
+           target="_blank"
+           rel="noopener"
+           class="underline">Ver la ubicación en el mapa</a>
+      </p>
+    {% endif %}
+    {% for foto in fotos %}
+      <img src="{% get_media_prefix %}{{ foto.archivo }}"
+           alt="Foto de la denuncia"
+           class="mt-4 w-full rounded">
+    {% endfor %}
+    {% if es_autor %}
+      <p role="status" class="aviso-alerta mt-6">
+        Las fotos no se envían solas: adjuntalas a mano en WhatsApp o en el formulario del CAV.
+      </p>
+      {% canales_cav texto_cav %}
+    {% endif %}
+  </section>
+{% endblock %}

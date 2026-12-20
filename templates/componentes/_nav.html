@@ -49,6 +49,9 @@
                 <a href="{% url 'publicaciones:publicar_silvestre' %}"
                    class="menu-enlace">Reportar fauna silvestre</a>
               </li>
+              <li>
+                <a href="{% url 'denuncias:denunciar' %}" class="menu-enlace">Denunciar maltrato</a>
+              </li>
               {% if user.is_staff %}
                 <li>
                   <a href="{% url 'publicaciones:silvestres' %}" class="menu-enlace">Fauna silvestre reportada</a>

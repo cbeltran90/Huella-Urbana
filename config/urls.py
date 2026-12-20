@@ -13,6 +13,7 @@ urlpatterns = [
     path("publicaciones/", include("apps.publicaciones.urls")),
     path("moderacion/", include("apps.moderacion.urls")),
     path("imagenes/", include("apps.imagenes.urls")),
+    path("denuncias/", include("apps.denuncias.urls")),
     path("", include("apps.core.urls")),
     path("transito/", include("apps.transito.urls")),
     path("adopcion/", include("apps.adopcion.urls")),
