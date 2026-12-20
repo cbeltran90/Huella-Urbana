@@ -105,3 +105,45 @@ def retirar_de_adopcion(ficha, actor):
         )
     ficha.refresh_from_db()
     return len(pendientes)
+
+
+MENSAJE_PUBLICACION_ELIMINADA = (
+    "La publicación de esta mascota fue eliminada por moderación. Gracias por tu interés."
+)
+
+
+@transaction.atomic
+def al_eliminar_la_publicacion(ficha, moderador):
+    """Un moderador eliminó la publicación de adopción de la ficha.
+
+    Se descartan las postulaciones pendientes, avisando a cada postulante. La ficha vuelve a
+    "registrado" solo en el caso simple: tiene responsable, no hay una estadía abierta en un
+    hogar y no hay una postulación elegida. En los demás casos no cambia de estado: decide
+    después quien la tiene a cargo o un moderador (devolución o retiro de adopción).
+    Devuelve None si la ficha ya no estaba en adopción; si no, (descartadas, volvio_a_registrado).
+    """
+    actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
+    if actual.estado != FichaAnimal.Estado.EN_ADOPCION:
+        return None
+    pendientes = list(
+        actual.postulaciones.filter(estado=Postulacion.Estado.PENDIENTE).select_related("usuario")
+    )
+    Postulacion.objects.filter(pk__in=[p.pk for p in pendientes]).update(
+        estado=Postulacion.Estado.DESCARTADA
+    )
+    estadia_abierta = Alojamiento.objects.filter(ficha=actual, fecha_fin_real__isnull=True).exists()
+    hay_elegida = actual.postulaciones.filter(estado=Postulacion.Estado.ELEGIDA).exists()
+    vuelve = actual.responsable_id is not None and not estadia_abierta and not hay_elegida
+    if vuelve:
+        cambiar_estado(actual, FichaAnimal.Estado.REGISTRADO, actor=moderador)
+    nombre = actual.nombre or "La mascota"
+    for postulacion in pendientes:
+        notificar(
+            postulacion.usuario,
+            Notificacion.Tipo.RESULTADO_POSTULACION,
+            f"{nombre} ya no está en adopción",
+            MENSAJE_PUBLICACION_ELIMINADA,
+            ficha=actual,
+        )
+    ficha.refresh_from_db()
+    return len(pendientes), vuelve
