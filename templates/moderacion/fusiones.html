@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Fichas duplicadas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Fichas posiblemente duplicadas</h1>
+    {% if sugerencias %}
+      <ul class="mt-4 space-y-3">
+        {% for s in sugerencias %}
+          <li class="panel p-4">
+            <a href="{% url 'moderacion:fusion' s.pk %}" class="block min-h-11">
+              <span class="font-semibold">
+                {{ s.ficha_a.nombre|default:"Sin nombre" }} y {{ s.ficha_b.nombre|default:"Sin nombre" }}
+              </span>
+              <span class="block text-sm text-suave">
+                {{ s.ficha_a.get_especie_display }} · {{ s.atributos }} atributos en común
+                {% if s.similitud %}· parecido visual {{ s.similitud|floatformat:2 }}{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay sugerencias pendientes.</p>
+    {% endif %}
+  </section>
+{% endblock %}

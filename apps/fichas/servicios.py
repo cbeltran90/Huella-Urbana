@@ -99,14 +99,24 @@ CAMPOS_EDITABLES = (
 )
 
 
+def _buscar_duplicados(ficha):
+    """Al crear o editar una ficha, deja en la cola del moderador las que se le parecen."""
+    from apps.moderacion.duplicados import detectar_duplicados
+
+    detectar_duplicados(ficha)
+    return ficha
+
+
 def crear_ficha(usuario, datos):
     """Alta preventiva: ficha registrada, privada y con el usuario como responsable."""
     datos = {campo: datos[campo] for campo in CAMPOS_EDITABLES if campo in datos}
-    return FichaAnimal.objects.create(
-        responsable=usuario,
-        estado=FichaAnimal.Estado.REGISTRADO,
-        es_privada=True,
-        **datos,
+    return _buscar_duplicados(
+        FichaAnimal.objects.create(
+            responsable=usuario,
+            estado=FichaAnimal.Estado.REGISTRADO,
+            es_privada=True,
+            **datos,
+        )
     )
 
 
@@ -116,12 +126,16 @@ def editar_ficha(ficha, datos):
     for campo in campos:
         setattr(ficha, campo, datos[campo])
     ficha.save(update_fields=campos)
-    return ficha
+    return _buscar_duplicados(ficha)
 
 
 def agregar_fotografias(ficha, autor, archivos):
     """Guarda las fotos de la ficha. 'ImagenInvalida' si alguna no sirve (la vista decide)."""
-    return [registrar_fotografia(archivo=archivo, autor=autor, ficha=ficha) for archivo in archivos]
+    fotos = [
+        registrar_fotografia(archivo=archivo, autor=autor, ficha=ficha) for archivo in archivos
+    ]
+    _buscar_duplicados(ficha)  # con fotos nuevas puede aparecer un parecido visual
+    return fotos
 
 
 class FotoNecesaria(Exception):

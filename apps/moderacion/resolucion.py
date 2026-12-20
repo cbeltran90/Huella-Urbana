@@ -10,7 +10,6 @@ from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 from apps.publicaciones import moderacion
 
-from .auditoria import registrar_accion
 from .models import ReporteModeracion
 
 
@@ -19,7 +18,6 @@ class ResolucionNoPermitida(Exception):
 
 
 class Medida:
-    ADVERTENCIA = "advertencia"
     SUSPENSION = "suspension"  # temporal la primera vez, permanente después (escalada de CU-59)
     PERMANENTE = "permanente"
 
@@ -76,9 +74,6 @@ def resolver_reporte(reporte, moderador, *, eliminar=False, medida="", motivo=""
             sancion = sancionar(autor, tipo, motivo, moderador)
         except SancionNoPermitida as error:
             raise ResolucionNoPermitida(str(error)) from error
-    elif medida == Medida.ADVERTENCIA:
-        notificar(autor, Notificacion.Tipo.SISTEMA, "Advertencia de moderación", motivo)
-        registrar_accion(moderador, publicacion, f"Advertencia al autor: {motivo}")
 
     if eliminar and moderacion.eliminar_publicacion(publicacion, moderador) and autor:
         notificar(

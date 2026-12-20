@@ -5,9 +5,9 @@ from apps.cuentas.decoradores import cuenta_habilitada
 from apps.fichas.permisos import es_moderador
 from apps.publicaciones.models import Publicacion
 
-from . import reportes, resolucion
-from .forms import ReportarForm, ResolverReporteForm
-from .models import ReporteModeracion
+from . import duplicados, reportes, resolucion
+from .forms import FusionarForm, ReportarForm, ResolverReporteForm
+from .models import ReporteModeracion, SugerenciaFusion
 
 
 @cuenta_habilitada
@@ -90,3 +90,56 @@ def reporte(request, pk):
         "form": form,
     }
     return render(request, "moderacion/reporte.html", contexto)
+
+
+@cuenta_habilitada
+def fusiones(request):
+    """La cola de fichas posiblemente duplicadas."""
+    if not es_moderador(request.user):
+        raise Http404
+    sugerencias = SugerenciaFusion.objects.filter(
+        estado=SugerenciaFusion.Estado.PENDIENTE
+    ).select_related("ficha_a", "ficha_b")
+    return render(request, "moderacion/fusiones.html", {"sugerencias": sugerencias})
+
+
+def _resumen(ficha):
+    publicaciones = ficha.publicaciones.filter(estado="vigente").count()
+    return {
+        "ficha": ficha,
+        "fotos": ficha.fotografias.all()[:2],
+        "publicaciones": publicaciones,
+        "tramite": duplicados.tiene_tramite(ficha),
+    }
+
+
+@cuenta_habilitada
+def fusion(request, pk):
+    """Compara las dos fichas; el moderador fusiona o descarta."""
+    if not es_moderador(request.user):
+        raise Http404
+    sugerencia = get_object_or_404(
+        SugerenciaFusion.objects.select_related("ficha_a", "ficha_b"), pk=pk
+    )
+    form = FusionarForm(sugerencia=sugerencia)
+    if request.method == "POST":
+        form = FusionarForm(request.POST, sugerencia=sugerencia)
+        try:
+            if "descartar" in request.POST:
+                duplicados.descartar(sugerencia, request.user)
+                return redirect("moderacion:fusiones")
+            if form.is_valid():
+                principal = sugerencia.ficha_a
+                if form.cleaned_data["principal"] == str(sugerencia.ficha_b_id):
+                    principal = sugerencia.ficha_b
+                duplicados.fusionar(sugerencia, request.user, principal)
+                return redirect("moderacion:fusiones")
+        except duplicados.SugerenciaNoResoluble as error:
+            form.add_error(None, str(error))
+    contexto = {
+        "sugerencia": sugerencia,
+        "izquierda": _resumen(sugerencia.ficha_a),
+        "derecha": _resumen(sugerencia.ficha_b),
+        "form": form,
+    }
+    return render(request, "moderacion/fusion.html", contexto)
