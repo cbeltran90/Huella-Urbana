@@ -1,5 +1,6 @@
 """Fusión de dos fichas que son el mismo animal (confirmación de coincidencia)."""
 
+from django.apps import apps as django_apps
 from django.db import transaction
 
 from apps.imagenes.models import Fotografia
@@ -61,6 +62,7 @@ def fusionar_fichas(principal, sobrante):
     Fotografia.objects.filter(ficha=sobrante).update(ficha=principal)
     Publicacion.objects.filter(ficha=sobrante).update(ficha=principal)
     Notificacion.objects.filter(ficha=sobrante).update(ficha=principal)
+    _mover_favoritos(principal, sobrante)
     # Los hitos pasan, salvo los de un tipo que la principal ya tiene (queda el suyo y el repetido
     # se queda con la sobrante como rastro). Las estadías cerradas pasan con sus hitos, para que
     # hito y estadía apunten a la misma ficha; una estadía con un hito repetido se queda.
@@ -87,3 +89,28 @@ def fusionar_fichas(principal, sobrante):
         update_fields=["fusionada_en", "cuidador", "cuidador_contacto", "sin_responsable_desde"]
     )
     return principal
+
+
+def _modelo_de_favoritos():
+    """El modelo `Favorito`, o None mientras no exista."""
+    for modelo in django_apps.get_models():
+        if modelo.__name__ == "Favorito":
+            return modelo
+    return None
+
+
+def _mover_favoritos(principal, sobrante):
+    """Los favoritos de la sobrante pasan a la principal, sin repetir a quien ya la tenía."""
+    modelo = _modelo_de_favoritos()
+    if modelo is None:
+        return
+    campos = {campo.name for campo in modelo._meta.get_fields()}
+    if "ficha" not in campos:
+        return
+    favoritos = modelo.objects.filter(ficha=sobrante)
+    if "usuario" in campos:
+        ya_la_tienen = list(
+            modelo.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
+        )
+        favoritos.filter(usuario_id__in=ya_la_tienen).delete()
+    favoritos.update(ficha=principal)

@@ -56,8 +56,8 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
     Lanza OfertaNoPermitida si no puede o falta la ubicación, y
     DomicilioInvalido (de cuentas) si el punto está fuera de la zona; no queda nada a medias.
     """
+    from apps.publicaciones import avisos, ubicacion
     from apps.publicaciones import servicios as publicaciones
-    from apps.publicaciones import ubicacion
 
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
     if not puede_ofrecer(actor, actual):
@@ -73,6 +73,7 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
     publicacion = publicaciones.publicar_adopcion_de_ficha(
         actual, actor, punto=punto, descripcion=descripcion, telefono_visible=telefono_visible
     )
+    avisos.avisar_busquedas(actual)
     ficha.refresh_from_db()
     return publicacion
 
