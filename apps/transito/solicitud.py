@@ -7,8 +7,8 @@ from apps.cuentas import geo
 from apps.fichas.models import FichaAnimal
 from apps.fichas.permisos import es_cuidador, es_moderador
 from apps.fichas.servicios import cambiar_estado
+from apps.publicaciones import avisos, ubicacion
 from apps.publicaciones import servicios as publicaciones
-from apps.publicaciones import ubicacion
 
 # Largo de FichaAnimal.cuidador_contacto.
 CONTACTO_MAXIMO = 100
@@ -69,7 +69,8 @@ def solicitar_transito(ficha, actor, *, contacto="", punto=None):
     - 'punto' (longitud, latitud en 4326) solo hace falta si 'necesita_punto(ficha)'; si no, se
       ignora y se usa el domicilio de quien la tiene a cargo.
     Todo ocurre en una transacción: si algo falla, la ficha queda como estaba. Después de
-    guardar, el módulo de publicaciones avisa a los hogares compatibles.
+    guardar, el módulo de publicaciones avisa a los hogares compatibles y a quienes tienen una
+    búsqueda guardada de un animal así.
     Lanza 'SolicitudNoPermitida', 'ContactoInvalido' o 'UbicacionInvalida'.
     """
     # Se bloquea la ficha y se relee: si otra persona la cambió mientras tanto, se valida
@@ -91,4 +92,5 @@ def solicitar_transito(ficha, actor, *, contacto="", punto=None):
 
     cambiar_estado(ficha, FichaAnimal.Estado.EN_ADOPCION, actor=actor, cambios=cambios)
     publicaciones.publicar_adopcion_de_ficha(ficha, actor, punto=punto)
+    avisos.avisar_busquedas(ficha)
     return ficha

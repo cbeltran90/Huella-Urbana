@@ -36,8 +36,8 @@ def declarar_ausencia(ficha, actor=None, *, punto=None, contacto=""):
     from apps.transito import solicitud
 
     if actor is not None:
+        # solicitar_transito ya avisa a las búsquedas.
         solicitud.solicitar_transito(ficha, actor, contacto=contacto, punto=punto)
-        avisos.avisar_busquedas(ficha)
         return ficha
 
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
