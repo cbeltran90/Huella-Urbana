@@ -3,6 +3,8 @@
 from django.contrib.gis.geos import Point
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.imagenes.procesamiento import ImagenInvalida
@@ -47,5 +49,17 @@ def detalle(request, pk):
         "fotos": denuncia.fotografias.all(),
         "es_autor": denuncia.usuario_id == request.user.pk,
         "texto_cav": servicios.texto_para_el_cav(denuncia),
+        "url_canal": reverse("denuncias:elegir_canal", args=[denuncia.pk]),
     }
     return render(request, "denuncias/detalle.html", contexto)
+
+
+@require_POST
+@cuenta_habilitada
+def elegir_canal(request, pk):
+    """El autor elige WhatsApp o el formulario: se guarda el canal y se abre."""
+    denuncia = get_object_or_404(DenunciaMaltrato, pk=pk, usuario=request.user)
+    destino = servicios.elegir_canal(denuncia, request.POST.get("canal"))
+    if destino is None:
+        return redirect("denuncias:detalle", pk=denuncia.pk)
+    return redirect(destino)

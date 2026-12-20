@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.fichas.permisos import es_moderador
 from apps.imagenes.servicios import registrar_fotografia
 
+from . import canales
 from .models import DenunciaMaltrato
 
 
@@ -45,3 +46,23 @@ def texto_para_el_cav(denuncia):
     if denuncia.descripcion:
         partes.append(denuncia.descripcion)
     return ". ".join(partes)
+
+
+def elegir_canal(denuncia, canal):
+    """Guarda el canal que eligió el autor y devuelve la dirección para abrirlo.
+
+    Devuelve None (y no guarda nada) si el canal no existe o no está disponible porque falta
+    cargar su dato en el panel. Si elige otro después, queda el último.
+    """
+    if canal == DenunciaMaltrato.Canal.WHATSAPP:
+        destino = canales.enlace_whatsapp(texto_para_el_cav(denuncia))
+    elif canal == DenunciaMaltrato.Canal.FORMULARIO:
+        destino = canales.enlace_formulario()
+    else:
+        return None
+    if destino is None:
+        return None
+    if denuncia.canal != canal:
+        denuncia.canal = canal
+        denuncia.save(update_fields=["canal"])
+    return destino

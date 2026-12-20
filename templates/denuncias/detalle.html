@@ -12,6 +12,9 @@
         Sin enviar
       {% endif %}
     </p>
+    {% if denuncia.canal %}
+      <p class="mt-1 text-sm text-suave">Canal elegido: {{ denuncia.get_canal_display }}</p>
+    {% endif %}
     <p class="mt-1 text-sm text-suave">Solo la ven su autor y los moderadores.</p>
     {% if denuncia.descripcion %}<p class="mt-4">{{ denuncia.descripcion }}</p>{% endif %}
     {% if denuncia.ubicacion %}
@@ -31,7 +34,7 @@
       <p role="status" class="aviso-alerta mt-6">
         Las fotos no se envían solas: adjuntalas a mano en WhatsApp o en el formulario del CAV.
       </p>
-      {% canales_cav texto_cav %}
+      {% canales_cav texto_cav url_canal=url_canal %}
     {% endif %}
   </section>
 {% endblock %}

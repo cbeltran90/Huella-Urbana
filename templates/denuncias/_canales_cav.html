@@ -3,10 +3,20 @@
   {% if whatsapp or formulario %}
     <p class="mt-1 text-suave">El envío lo hacés vos, desde tu dispositivo. Elegí el canal:</p>
     {% if whatsapp %}
-      <a href="{{ whatsapp }}"
-         target="_blank"
-         rel="noopener"
-         class="boton-primario mt-3 w-full">Enviar por WhatsApp</a>
+      {% if url_canal %}
+        <form method="post" action="{{ url_canal }}" target="_blank" class="mt-3">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+          <button type="submit"
+                  name="canal"
+                  value="whatsapp"
+                  class="boton-primario w-full">Enviar por WhatsApp</button>
+        </form>
+      {% else %}
+        <a href="{{ whatsapp }}"
+           target="_blank"
+           rel="noopener"
+           class="boton-primario mt-3 w-full">Enviar por WhatsApp</a>
+      {% endif %}
     {% endif %}
     {% if formulario %}
       <div class="mt-3" x-data="{ copiado: false }">
@@ -22,10 +32,20 @@
           <span x-show="!copiado">Copiar el texto</span>
           <span x-show="copiado" x-cloak>Copiado</span>
         </button>
-        <a href="{{ formulario }}"
-           target="_blank"
-           rel="noopener"
-           class="boton-secundario mt-2 w-full">Ir al formulario del CAV</a>
+        {% if url_canal %}
+          <form method="post" action="{{ url_canal }}" target="_blank" class="mt-2">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <button type="submit"
+                    name="canal"
+                    value="formulario"
+                    class="boton-secundario w-full">Ir al formulario del CAV</button>
+          </form>
+        {% else %}
+          <a href="{{ formulario }}"
+             target="_blank"
+             rel="noopener"
+             class="boton-secundario mt-2 w-full">Ir al formulario del CAV</a>
+        {% endif %}
       </div>
     {% endif %}
     {% if url_enviado %}
