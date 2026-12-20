@@ -50,6 +50,14 @@ class Fotografia(models.Model):
         on_delete=models.CASCADE,
         related_name="fotografias",
     )
+    # La foto de una denuncia de maltrato: es privada y no se muestra en publicaciones.
+    denuncia = models.ForeignKey(
+        "denuncias.DenunciaMaltrato",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="fotografias",
+    )
 
     class Meta:
         verbose_name = "fotografía"

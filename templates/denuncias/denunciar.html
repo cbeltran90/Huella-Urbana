@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Denunciar maltrato · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg"
+           x-data="{ sinConexion: !navigator.onLine }"
+           @online.window="sinConexion = false"
+           @offline.window="sinConexion = true">
+    <h1 class="text-2xl font-bold">Denunciar maltrato</h1>
+    <p class="mt-1 text-sm text-suave">
+      La denuncia solo la ven vos y los moderadores. Después la enviás al Centro de Atención Vecinal desde tu dispositivo.
+    </p>
+    <p x-show="sinConexion" x-cloak role="alert" class="aviso-error mt-4">
+      Sin conexión a internet, conéctese a una red para denunciar
+    </p>
+    <form method="post"
+          enctype="multipart/form-data"
+          novalidate
+          class="mt-4 space-y-4">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error">{{ error }}</p>
+      {% endfor %}
+      <div>
+        <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
+        {{ form.descripcion }}
+        {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+      </div>
+      <div>
+        <p class="titulo-campo">¿Dónde pasa?</p>
+        {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+      </div>
+      <div>
+        <label for="{{ form.fotos.id_for_label }}" class="titulo-campo">{{ form.fotos.label }}</label>
+        <p class="text-sm text-suave">Subí entre 1 y 5 fotos. No te pongas en riesgo para sacarlas.</p>
+        {{ form.fotos }}
+        {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
+      </div>
+      <button type="submit" class="boton-primario w-full" :disabled="sinConexion">Guardar denuncia</button>
+    </form>
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
+{% endblock %}

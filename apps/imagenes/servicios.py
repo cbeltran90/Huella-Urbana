@@ -26,8 +26,9 @@ def _guardar_en_media(contenido: bytes) -> str:
 
 
 def _fotos_de_otros(autor, ficha):
-    """Fotos con las que se compara: se ignoran las de la misma ficha y las del mismo autor."""
-    otras = Fotografia.objects.all()
+    """Fotos con las que se compara: se ignoran las de la misma ficha, las del mismo autor y
+    las de denuncias, que son privadas."""
+    otras = Fotografia.objects.filter(denuncia__isnull=True)
     if ficha is not None:
         otras = otras.exclude(ficha=ficha)
     if autor is not None:
@@ -53,26 +54,28 @@ def _verificar(img):
     return vision.a_bytes(vector), hay_animal
 
 
-def registrar_fotografia(*, archivo, autor=None, ficha=None) -> Fotografia:
+def registrar_fotografia(*, archivo, autor=None, ficha=None, verificar=True) -> Fotografia:
     """Valida, limpia, calcula hashes y guarda la foto.
 
     Lanza ImagenInvalida si el archivo no es una imagen: la vista decide qué mostrar.
     Una foto repetida o sin animal no se rechaza: se guarda con marca de revisión.
     Si la verificación falla, se guarda igual y sin marca. "autor" queda como quien la subió.
+    Con "verificar" en False (las fotos de una denuncia, que no se publican) solo se valida,
+    se limpia y se recodifica: no se busca si es repetida ni si tiene un animal.
     """
     img = abrir_y_limpiar(archivo)
     contenido = a_jpeg_bytes(img)
     sha256 = hashing.sha256_hex(contenido)
     phash = hashing.phash_hex(img)
 
-    repetida = _es_repetida(_fotos_de_otros(autor, ficha), sha256, phash)
-    embedding, hay_animal = _verificar(img)
-
-    motivo = ""
-    if repetida:
-        motivo = Fotografia.MotivoRevision.DUPLICADA
-    elif hay_animal is False:
-        motivo = Fotografia.MotivoRevision.SIN_ANIMAL
+    embedding, hay_animal, motivo = None, None, ""
+    if verificar:
+        repetida = _es_repetida(_fotos_de_otros(autor, ficha), sha256, phash)
+        embedding, hay_animal = _verificar(img)
+        if repetida:
+            motivo = Fotografia.MotivoRevision.DUPLICADA
+        elif hay_animal is False:
+            motivo = Fotografia.MotivoRevision.SIN_ANIMAL
 
     return Fotografia.objects.create(
         archivo=_guardar_en_media(contenido),
