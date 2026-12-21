@@ -1,5 +1,8 @@
-"""Páginas del panel de moderación sobre cuentas: búsqueda, historial, suspender, levantar y
-fichas a cargo de cuentas suspendidas. Sus direcciones están en apps.panel.urls."""
+"""Páginas del panel de moderación sobre cuentas: búsqueda, historial, suspender, levantar,
+sanciones vigentes y fichas a cargo de cuentas suspendidas.
+
+Sus direcciones están en apps.panel.urls.
+"""
 
 from constance import config
 from django.shortcuts import get_object_or_404, redirect, render
@@ -112,6 +115,13 @@ def levantar(request, pk):
             request, PLANTILLA_CUENTA, _contexto_cuenta(request, cuenta, error=str(error))
         )
     return _volver(cuenta, "levantada")
+
+
+@panel_requerido
+def sanciones(request):
+    """Sanciones vigentes, con la cuenta sancionada y hasta cuándo rigen."""
+    contexto = {"sanciones": moderacion.sanciones_vigentes()}
+    return render(request, "cuentas/moderacion_sanciones.html", contexto)
 
 
 @panel_requerido

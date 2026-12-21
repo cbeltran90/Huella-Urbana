@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Sanciones · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <h1 class="text-2xl font-bold">Sanciones</h1>
+  <p class="mt-1 text-sm text-suave">
+    Suspensiones que rigen hoy. Para levantar una o ver el historial, entrá a la cuenta.
+  </p>
+  {% if sanciones %}
+    <ul class="mt-4 space-y-3">
+      {% for sancion in sanciones %}
+        <li class="panel p-4">
+          {% if sancion.usuario %}
+            <a href="{% url 'panel:usuario' sancion.usuario_id %}"
+               class="font-semibold underline">{{ sancion.usuario.nombre_usuario }}</a>
+          {% else %}
+            <span class="font-semibold">Cuenta eliminada</span>
+          {% endif %}
+          <span class="insignia ml-1">{{ sancion.get_tipo_display }}</span>
+          <p class="mt-1 text-sm">Motivo: {{ sancion.motivo }}</p>
+          <p class="mt-1 text-sm text-suave">
+            Desde el {{ sancion.inicio|date:"d/m/Y H:i" }}
+            {% if sancion.fin %}
+              hasta el {{ sancion.fin|date:"d/m/Y H:i" }}
+            {% else %}
+              sin fecha de fin
+            {% endif %}
+            · La aplicó {{ sancion.aplicada_por.nombre_usuario|default:"una cuenta que ya no existe" }}
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="panel mt-6 text-center text-suave">No hay sanciones vigentes.</p>
+  {% endif %}
+{% endblock %}

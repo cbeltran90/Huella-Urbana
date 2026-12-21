@@ -1,6 +1,6 @@
 """Búsqueda de cuentas e historial de sanciones para el panel de moderación."""
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, F, OuterRef, Q
 
 from .models import EstadoCuenta, Rol, Sancion, Usuario, normalizar_email
 
@@ -62,6 +62,16 @@ def historial(usuario):
         Sancion.objects.filter(Q(usuario=usuario) | Q(email_hash=usuario.email_hash))
         .select_related("usuario", "aplicada_por", "revocada_por")
         .order_by("-inicio")
+    )
+
+
+def sanciones_vigentes():
+    """Las sanciones que rigen hoy: primero las temporales que vencen antes, al final las
+    permanentes. Incluye las de cuentas eliminadas, que siguen frenando un nuevo registro."""
+    return (
+        Sancion.objects.vigentes()
+        .select_related("usuario", "aplicada_por")
+        .order_by(F("fin").asc(nulls_last=True), "-inicio")
     )
 
 

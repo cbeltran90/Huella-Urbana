@@ -12,6 +12,7 @@ SECCIONES = [
     ("Fusiones de fichas", "moderacion:fusiones"),
     ("Imágenes para revisar", "imagenes:revision"),
     ("Usuarios", "panel:usuarios"),
+    ("Sanciones", "panel:sanciones"),
     ("Fichas de cuentas suspendidas", "panel:fichas_suspendidas"),
     ("Fauna silvestre", "publicaciones:silvestres"),
 ]

@@ -38,7 +38,7 @@ def contadores():
         {
             "titulo": "Sanciones vigentes",
             "cantidad": Sancion.objects.vigentes().count(),
-            "url": reverse("panel:usuarios"),
+            "url": reverse("panel:sanciones"),
         },
         {
             "titulo": "Fichas de cuentas suspendidas",

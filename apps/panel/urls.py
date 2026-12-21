@@ -12,5 +12,6 @@ urlpatterns = [
     path("usuarios/<int:pk>/", cuentas.usuario, name="usuario"),
     path("usuarios/<int:pk>/suspender/", cuentas.suspender, name="suspender"),
     path("usuarios/<int:pk>/levantar/", cuentas.levantar, name="levantar"),
+    path("sanciones/", cuentas.sanciones, name="sanciones"),
     path("fichas-suspendidas/", cuentas.fichas_suspendidas, name="fichas_suspendidas"),
 ]
