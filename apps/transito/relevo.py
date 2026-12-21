@@ -7,6 +7,7 @@ from django.db import transaction
 
 from apps.cuentas.servicios import esta_suspendido
 from apps.fichas.models import FichaAnimal
+from apps.fichas.permisos import es_moderador
 from apps.fichas.servicios import cambiar_estado
 from apps.publicaciones import servicios as publicaciones
 from apps.publicaciones import ubicacion
@@ -16,7 +17,10 @@ from .models import Alojamiento
 
 logger = logging.getLogger(__name__)
 
-MENSAJE_NO_PUEDE = "Solo el hogar de tránsito que tiene a la mascota puede buscarle relevo."
+MENSAJE_NO_PUEDE = (
+    "Solo el hogar de tránsito que tiene a la mascota puede buscarle relevo "
+    "(o un moderador, si el hogar está suspendido)."
+)
 MENSAJE_SIN_DOMICILIO = "Para publicar la mascota, quien la tiene a cargo necesita un domicilio."
 
 # Provisorio: las búsquedas guardadas son de C y todavía no existen. Si el módulo o la función
@@ -37,14 +41,22 @@ def alojamiento_abierto(ficha):
     )
 
 
+def _actua_por_el_hogar(usuario, hogar):
+    """El hogar mismo; si el hogar está suspendido, un moderador hace sus pasos."""
+    if esta_suspendido(hogar):
+        return es_moderador(usuario)
+    return usuario.pk == hogar.pk
+
+
 def puede_buscar_relevo(usuario, ficha):
-    """True si es el hogar que tiene hoy a la mascota en tránsito y no está suspendido."""
+    """True si es el hogar que tiene hoy a la mascota en tránsito o, si ese hogar está
+    suspendido, un moderador."""
     if not usuario.is_authenticated or ficha.estado != FichaAnimal.Estado.EN_TRANSITO:
         return False
     alojamiento = alojamiento_abierto(ficha)
-    if alojamiento is None or alojamiento.hogar.usuario_id != usuario.pk:
+    if alojamiento is None:
         return False
-    return not esta_suspendido(usuario)
+    return _actua_por_el_hogar(usuario, alojamiento.hogar.usuario)
 
 
 def avisar_busquedas(ficha):
@@ -73,10 +85,10 @@ def avisar_busquedas(ficha):
 def buscar_relevo(ficha, actor, *, urgente=False):
     """La ficha "en tránsito" pasa a "en adopción" y se publica; el animal sigue en el hogar.
 
-    'actor' es el hogar que la tiene, o None si lo hace el sistema (vencimiento del plazo):
-    en ese caso publica a nombre del hogar y no marca urgente. Después de guardar, avisa a las
-    búsquedas guardadas. Lanza RelevoNoPermitido si no corresponde; no cambia nada.
-    Devuelve la publicación nueva.
+    'actor' es el hogar que la tiene (o un moderador, si el hogar está suspendido), o None si
+    lo hace el sistema (vencimiento del plazo): en ese caso publica a nombre del hogar y no
+    marca urgente. Después de guardar, avisa a las búsquedas guardadas. Lanza
+    RelevoNoPermitido si no corresponde; no cambia nada. Devuelve la publicación nueva.
     """
     with transaction.atomic():
         actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
@@ -84,7 +96,7 @@ def buscar_relevo(ficha, actor, *, urgente=False):
         if actual.estado != FichaAnimal.Estado.EN_TRANSITO or alojamiento is None:
             raise RelevoNoPermitido(MENSAJE_NO_PUEDE)
         hogar = alojamiento.hogar.usuario
-        if actor is not None and (actor.pk != hogar.pk or esta_suspendido(actor)):
+        if actor is not None and not _actua_por_el_hogar(actor, hogar):
             raise RelevoNoPermitido(MENSAJE_NO_PUEDE)
         if actual.cuidador is None or ubicacion.punto_de_domicilio(actual.cuidador) is None:
             raise RelevoNoPermitido(MENSAJE_SIN_DOMICILIO)
