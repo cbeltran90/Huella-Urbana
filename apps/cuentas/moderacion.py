@@ -1,4 +1,4 @@
-"""Búsqueda de cuentas e historial de sanciones para la sección de moderación."""
+"""Búsqueda de cuentas e historial de sanciones para el panel de moderación."""
 
 from django.db.models import Exists, OuterRef, Q
 
@@ -27,21 +27,33 @@ def cuentas_moderables():
     return Usuario.objects.exclude(estado_cuenta=EstadoCuenta.ELIMINADA)
 
 
-def buscar_usuarios(texto):
-    """Cuentas cuyo correo o nombre de usuario contiene el texto, marcadas si están suspendidas.
+def buscar_usuarios(texto="", *, rol="", estado="", hogar=False, suspendidas=False):
+    """Cuentas que coinciden con los filtros, marcadas si están suspendidas o son hogar.
 
-    Sin texto no devuelve nada.
+    "texto" busca en el correo y en el nombre de usuario, sin importar mayúsculas. Sin ningún
+    filtro devuelve todas (menos las eliminadas), por nombre.
     """
-    texto = (texto or "").strip()
-    if not texto:
-        return Usuario.objects.none()
+    from apps.transito.models import PerfilTransito
+
     vigente = Sancion.objects.vigentes().filter(usuario=OuterRef("pk"))
-    return (
-        cuentas_moderables()
-        .filter(Q(email__icontains=normalizar_email(texto)) | Q(nombre_usuario__icontains=texto))
-        .annotate(suspendida=Exists(vigente))
-        .order_by("nombre_usuario")
+    perfil_activo = PerfilTransito.objects.filter(usuario=OuterRef("pk"), activo=True)
+    cuentas = cuentas_moderables().annotate(
+        suspendida=Exists(vigente), es_hogar=Exists(perfil_activo)
     )
+    texto = (texto or "").strip()
+    if texto:
+        cuentas = cuentas.filter(
+            Q(email__icontains=normalizar_email(texto)) | Q(nombre_usuario__icontains=texto)
+        )
+    if rol:
+        cuentas = cuentas.filter(rol=rol)
+    if estado:
+        cuentas = cuentas.filter(estado_cuenta=estado)
+    if hogar:
+        cuentas = cuentas.filter(es_hogar=True)
+    if suspendidas:
+        cuentas = cuentas.filter(suspendida=True)
+    return cuentas.order_by("nombre_usuario", "pk")
 
 
 def historial(usuario):

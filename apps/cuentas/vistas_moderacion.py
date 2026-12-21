@@ -8,9 +8,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.panel.acceso import panel_requerido
+from apps.transito.servicios import es_hogar_de_transito
 
 from . import moderacion, servicios
-from .forms import MAX_MOTIVO_SANCION, SuspenderCuentaForm
+from .forms import MAX_MOTIVO_SANCION, FiltroUsuariosForm, SuspenderCuentaForm
 
 PLANTILLA_CUENTA = "cuentas/moderacion_usuario.html"
 
@@ -27,6 +28,7 @@ def _contexto_cuenta(request, cuenta, *, form=None, error=None):
         form = SuspenderCuentaForm(initial={"tipo": sugerido})
     return {
         "cuenta": cuenta,
+        "es_hogar": es_hogar_de_transito(cuenta),
         "sanciones": moderacion.historial(cuenta),
         "vigente": vigente,
         "fichas": moderacion.fichas_de_cuentas_suspendidas(cuenta) if vigente else [],
@@ -47,12 +49,24 @@ def _volver(cuenta, hecho):
 
 @panel_requerido
 def usuarios(request):
-    """Busca cuentas por correo o nombre de usuario."""
-    texto = request.GET.get("q", "").strip()
+    """Listado de cuentas con filtros (texto, rol, estado, hogar de tránsito, suspendidas).
+
+    Si algún filtro trae un valor que no existe, se muestran todas las cuentas.
+    """
+    form = FiltroUsuariosForm(request.GET)
+    filtros = form.cleaned_data if form.is_valid() else {}
     limite = moderacion.LIMITE_RESULTADOS
-    encontrados = list(moderacion.buscar_usuarios(texto)[: limite + 1])
+    encontrados = list(
+        moderacion.buscar_usuarios(
+            filtros.get("q", ""),
+            rol=filtros.get("rol", ""),
+            estado=filtros.get("estado", ""),
+            hogar=filtros.get("hogar", False),
+            suspendidas=filtros.get("suspendidas", False),
+        )[: limite + 1]
+    )
     contexto = {
-        "texto": texto,
+        "form": form,
         "usuarios": encontrados[:limite],
         "hay_mas": len(encontrados) > limite,
     }

@@ -92,15 +92,17 @@ def test_busca_por_nombre_sin_importar_mayusculas(client, moderador, ana, beto):
     assert "ana.perez@example.com" not in contenido
 
 
-def test_sin_texto_no_lista_cuentas(client, moderador, ana):
+def test_sin_filtros_lista_todas_las_cuentas(client, moderador, ana, beto):
     contenido = client.get(reverse("panel:usuarios")).content.decode()
 
-    assert "ana.perez@example.com" not in contenido
-    assert "No encontramos cuentas" not in contenido
+    assert "ana.perez@example.com" in contenido
+    assert "beto@example.com" in contenido
 
 
 def test_avisa_si_no_hay_resultados(client, moderador, ana):
-    assert "No encontramos cuentas para «zzz»" in buscar(client, "zzz").content.decode()
+    contenido = buscar(client, "zzz").content.decode()
+
+    assert "No hay cuentas que coincidan con la búsqueda." in contenido
 
 
 def test_marca_las_cuentas_suspendidas(client, moderador, ana, beto):
