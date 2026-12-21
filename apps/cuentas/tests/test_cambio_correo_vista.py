@@ -53,8 +53,11 @@ def test_una_cuenta_suspendida_recibe_403_y_no_se_envia_nada(client, ana, mailou
     )
     servicios.sancionar(ana, Sancion.Tipo.PERMANENTE, "Motivo", moderadora)
 
+    # Cada pedido cierra la sesión de la cuenta suspendida: se vuelve a entrar antes del otro.
     assert client.get(url()).status_code == 403
+    client.force_login(ana, backend=BACKEND_MODELO)
     assert pedir(client).status_code == 403
+    client.force_login(ana, backend=BACKEND_MODELO)
     assert client.get(reverse("cuentas:cambiar_correo_enviado")).status_code == 403
     assert mailoutbox == []
 

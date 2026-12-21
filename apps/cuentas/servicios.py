@@ -431,7 +431,7 @@ def puede_postularse_a_adoptar(usuario):
     """True si la persona puede postularse para adoptar (CU-28).
 
     Hace falta tener el perfil de hogar y familia guardado, los datos del hogar completos y
-    una cuenta activa sin sanción vigente: con una sanción queda con permisos de visitante.
+    una cuenta activa sin sanción vigente (una cuenta suspendida no puede iniciar sesión).
     """
     if not usuario.is_authenticated or usuario.estado_cuenta != EstadoCuenta.ACTIVA:
         return False

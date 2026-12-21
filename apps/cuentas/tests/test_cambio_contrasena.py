@@ -53,7 +53,9 @@ def test_una_cuenta_suspendida_recibe_403_y_no_cambia_la_clave(client, ana):
     )
     servicios.sancionar(ana, Sancion.Tipo.PERMANENTE, "Motivo", moderadora)
 
+    # Cada pedido cierra la sesión de la cuenta suspendida: se vuelve a entrar antes del otro.
     assert client.get(url()).status_code == 403
+    client.force_login(ana, backend=BACKEND_MODELO)
     assert cambiar(client).status_code == 403
     ana.refresh_from_db()
     assert ana.check_password(CLAVE)
