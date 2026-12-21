@@ -2,4 +2,16 @@
 {% block titulo %}Panel de moderación · Huella Urbana{% endblock %}
 {% block panel %}
   <h1 class="text-2xl font-bold">Panel de moderación</h1>
+  <p class="mt-1 text-sm text-suave">Lo que hay pendiente en cada sección.</p>
+  <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for contador in contadores %}
+      <li>
+        <a href="{{ contador.url }}"
+           class="panel block min-h-11 p-4 hover:bg-fondo">
+          <span class="block text-3xl font-bold {% if contador.cantidad %}text-primario{% else %}text-suave{% endif %}">{{ contador.cantidad }}</span>
+          <span class="mt-1 block text-sm">{{ contador.titulo }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
 {% endblock %}
