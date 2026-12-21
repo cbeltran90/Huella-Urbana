@@ -86,3 +86,10 @@ def declarar_envio(request, pk):
     servicios.declarar_envio(denuncia, form.cleaned_data["codigo_seguimiento"])
     hecho = "codigo" if ya_enviada else "enviada"
     return redirect(f"{reverse('denuncias:detalle', args=[denuncia.pk])}?hecho={hecho}")
+
+
+@cuenta_habilitada
+def mis_denuncias(request):
+    """Las denuncias del usuario, de la más nueva a la más vieja."""
+    denuncias = DenunciaMaltrato.objects.filter(usuario=request.user).order_by("-fecha")
+    return render(request, "denuncias/mis_denuncias.html", {"denuncias": denuncias})

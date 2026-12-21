@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Mis denuncias · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Mis denuncias</h1>
+    <p class="mt-1 text-sm text-suave">Las denuncias de maltrato que preparaste. Solo las ven vos y los moderadores.</p>
+    {% if denuncias %}
+      <ul class="mt-4 space-y-3">
+        {% for denuncia in denuncias %}
+          <li class="panel p-4">
+            <a href="{% url 'denuncias:detalle' denuncia.pk %}"
+               class="block min-h-11">
+              <span class="font-semibold">{{ denuncia.fecha|date:"d/m/Y" }}</span>
+              {% if denuncia.envio_declarado %}
+                <span class="insignia ml-1">Enviada</span>
+              {% else %}
+                <span class="insignia ml-1">Sin enviar</span>
+              {% endif %}
+              <span class="block text-sm">{{ denuncia.descripcion|truncatechars:80 }}</span>
+              {% if denuncia.codigo_seguimiento %}
+                <span class="block text-sm text-suave">Código: {{ denuncia.codigo_seguimiento }}</span>
+              {% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">Todavía no hiciste ninguna denuncia.</p>
+    {% endif %}
+    <a href="{% url 'denuncias:denunciar' %}"
+       class="boton-primario mt-4 w-full">Denunciar maltrato</a>
+  </section>
+{% endblock %}
