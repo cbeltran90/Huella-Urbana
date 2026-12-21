@@ -41,3 +41,20 @@ class DenunciaForm(forms.Form):
         if sin_punto and "latitud" not in self.errors:
             self.add_error("latitud", MENSAJE_UBICACION)
         return datos
+
+
+MAX_CODIGO = 50
+
+
+class EnvioForm(forms.Form):
+    """El código de seguimiento que dio el CAV; es opcional."""
+
+    codigo_seguimiento = forms.CharField(
+        label="Código de seguimiento del CAV",
+        max_length=MAX_CODIGO,
+        required=False,
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["codigo_seguimiento"].widget.attrs["class"] = CLASE_CAMPO

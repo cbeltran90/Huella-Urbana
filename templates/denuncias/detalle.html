@@ -8,10 +8,16 @@
       {{ denuncia.fecha|date:"d/m/Y H:i" }} ·
       {% if denuncia.envio_declarado %}
         Enviada al CAV
+        {% if denuncia.codigo_seguimiento %}· código {{ denuncia.codigo_seguimiento }}{% endif %}
       {% else %}
         Sin enviar
       {% endif %}
     </p>
+    {% if hecho == "enviada" %}
+      <p role="status" class="aviso-ok mt-4">Quedó registrada como enviada.</p>
+    {% elif hecho == "codigo" %}
+      <p role="status" class="aviso-ok mt-4">Se guardó el código de seguimiento.</p>
+    {% endif %}
     {% if denuncia.canal %}
       <p class="mt-1 text-sm text-suave">Canal elegido: {{ denuncia.get_canal_display }}</p>
     {% endif %}
@@ -35,6 +41,35 @@
         Las fotos no se envían solas: adjuntalas a mano en WhatsApp o en el formulario del CAV.
       </p>
       {% canales_cav texto_cav url_canal=url_canal %}
+      <form method="post"
+            action="{% url 'denuncias:declarar_envio' denuncia.pk %}"
+            class="mt-6 space-y-3 rounded border border-borde p-3 text-sm"
+            novalidate>
+        {% csrf_token %}
+        {% if denuncia.envio_declarado %}
+          <h2 class="font-semibold">Código de seguimiento</h2>
+          <p class="text-suave">Si el CAV te dio un código, cargalo o corregilo acá.</p>
+        {% else %}
+          <h2 class="font-semibold">¿Ya la enviaste?</h2>
+          <p class="text-suave">
+            Si el CAV te dio un código de seguimiento, cargalo. Si todavía no lo tenés, podés agregarlo después.
+          </p>
+        {% endif %}
+        <div>
+          <label for="{{ form_envio.codigo_seguimiento.id_for_label }}"
+                 class="titulo-campo">{{ form_envio.codigo_seguimiento.label }} (opcional)</label>
+          {{ form_envio.codigo_seguimiento }}
+          {% include "cuentas/_errores.html" with errores=form_envio.codigo_seguimiento.errors %}
+        </div>
+        <button type="submit" class="boton-secundario w-full">
+          {% if denuncia.envio_declarado %}
+            Guardar el código
+          {% else %}
+            Ya la envié
+          {% endif %}
+        </button>
+      </form>
+      <a href="{% url 'denuncias:mis_denuncias' %}" class="enlace-volver mt-4">Volver a mis denuncias</a>
     {% endif %}
   </section>
 {% endblock %}
