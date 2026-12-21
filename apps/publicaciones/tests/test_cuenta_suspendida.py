@@ -41,10 +41,9 @@ def test_una_cuenta_suspendida_no_puede_publicar_un_hallazgo(entrar, suspendida)
 
 
 def test_una_cuenta_suspendida_ni_siquiera_ve_los_asistentes(entrar, suspendida):
-    cliente = entrar(suspendida)
-
-    assert cliente.get(reverse("publicaciones:publicar_extravio")).status_code == 403
-    assert cliente.get(reverse("publicaciones:publicar_hallazgo")).status_code == 403
+    # Cada pedido cierra la sesión de la cuenta suspendida: se vuelve a entrar antes del otro.
+    assert entrar(suspendida).get(reverse("publicaciones:publicar_extravio")).status_code == 403
+    assert entrar(suspendida).get(reverse("publicaciones:publicar_hallazgo")).status_code == 403
 
 
 def test_una_cuenta_suspendida_sigue_viendo_las_publicaciones(entrar, suspendida, beto):

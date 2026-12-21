@@ -20,10 +20,10 @@ def suspendida(ana):
 
 
 def test_una_cuenta_suspendida_no_puede_crear_fichas(entrar, suspendida):
-    cliente = entrar(suspendida)
-
-    assert cliente.get(reverse("fichas:nueva")).status_code == 403
-    assert cliente.post(reverse("fichas:nueva"), {"especie": "perro"}).status_code == 403
+    # Cada pedido cierra la sesión de la cuenta suspendida: se vuelve a entrar antes del otro.
+    assert entrar(suspendida).get(reverse("fichas:nueva")).status_code == 403
+    respuesta = entrar(suspendida).post(reverse("fichas:nueva"), {"especie": "perro"})
+    assert respuesta.status_code == 403
     assert not FichaAnimal.objects.exists()
 
 

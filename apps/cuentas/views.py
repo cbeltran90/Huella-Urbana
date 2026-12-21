@@ -34,6 +34,17 @@ CLAVE_SESION_ELIMINACION = "eliminacion_cuenta_suspendida"
 MINUTOS_PARA_ELIMINAR_SUSPENDIDA = 15
 
 
+def recordar_para_eliminar(request, usuario_id):
+    """Recuerda unos minutos la cuenta con suspensión permanente, sin abrirle la sesión.
+
+    Lo único que puede hacer con eso es eliminarla.
+    """
+    request.session[CLAVE_SESION_ELIMINACION] = {
+        "usuario": usuario_id,
+        "hasta": time.time() + MINUTOS_PARA_ELIMINAR_SUSPENDIDA * 60,
+    }
+
+
 class IngresoView(auth_views.LoginView):
     """Inicio de sesión. Recuerda la cuenta con suspensión permanente.
 
@@ -44,10 +55,7 @@ class IngresoView(auth_views.LoginView):
     def form_invalid(self, form):
         sancion = form.sancion
         if sancion is not None and sancion.tipo == Sancion.Tipo.PERMANENTE:
-            self.request.session[CLAVE_SESION_ELIMINACION] = {
-                "usuario": sancion.usuario_id,
-                "hasta": time.time() + MINUTOS_PARA_ELIMINAR_SUSPENDIDA * 60,
-            }
+            recordar_para_eliminar(self.request, sancion.usuario_id)
         return super().form_invalid(form)
 
     def form_valid(self, form):

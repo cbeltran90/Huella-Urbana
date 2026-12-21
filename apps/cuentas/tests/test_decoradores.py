@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
+from django.contrib.sessions.middleware import SessionMiddleware
 from django.http import HttpResponse
 from django.test import RequestFactory
 from django.utils import timezone
@@ -33,6 +34,7 @@ def ana():
 
 def abrir(usuario):
     pedido = RequestFactory().get("/prueba/")
+    SessionMiddleware(lambda pedido: None).process_request(pedido)
     pedido.user = usuario
     return vista_de_prueba(pedido)
 
