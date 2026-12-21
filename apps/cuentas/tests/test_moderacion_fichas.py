@@ -51,7 +51,7 @@ def beto():
 
 
 def listado(client):
-    return client.get(reverse("cuentas:moderacion_fichas")).content.decode()
+    return client.get(reverse("panel:fichas_suspendidas")).content.decode()
 
 
 def test_lista_las_fichas_en_curso_de_cuentas_suspendidas(client, moderador, ana, beto):
@@ -85,20 +85,20 @@ def test_sin_fichas_lo_dice(client, moderador):
 def test_un_registrado_no_ve_el_listado(client, ana):
     client.force_login(ana, backend=BACKEND_MODELO)
 
-    assert client.get(reverse("cuentas:moderacion_fichas")).status_code == 404
+    assert client.get(reverse("panel:fichas_suspendidas")).status_code == 404
 
 
 def test_la_busqueda_enlaza_al_listado(client, moderador):
-    contenido = client.get(reverse("cuentas:moderacion_usuarios")).content.decode()
+    contenido = client.get(reverse("panel:usuarios")).content.decode()
 
-    assert reverse("cuentas:moderacion_fichas") in contenido
+    assert reverse("panel:fichas_suspendidas") in contenido
 
 
 def test_la_pagina_de_la_cuenta_suspendida_muestra_sus_fichas(client, moderador, ana):
     suspender(ana)
     ficha("Bruno", cuidador=ana)
 
-    contenido = client.get(reverse("cuentas:moderacion_usuario", args=[ana.pk])).content.decode()
+    contenido = client.get(reverse("panel:usuario", args=[ana.pk])).content.decode()
 
     assert "Fichas que atiende un moderador" in contenido
     assert "Bruno" in contenido

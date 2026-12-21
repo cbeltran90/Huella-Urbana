@@ -1,9 +1,16 @@
 from django.urls import path
 
+from apps.cuentas import vistas_moderacion as cuentas
+
 from . import views
 
 app_name = "panel"
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
+    path("usuarios/", cuentas.usuarios, name="usuarios"),
+    path("usuarios/<int:pk>/", cuentas.usuario, name="usuario"),
+    path("usuarios/<int:pk>/suspender/", cuentas.suspender, name="suspender"),
+    path("usuarios/<int:pk>/levantar/", cuentas.levantar, name="levantar"),
+    path("fichas-suspendidas/", cuentas.fichas_suspendidas, name="fichas_suspendidas"),
 ]

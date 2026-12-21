@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "panel/base.html" %}
 {% block titulo %}{{ cuenta.nombre_usuario }} · Sanciones · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-2xl">
@@ -63,7 +63,7 @@
     {% if puede_sancionar %}
       {% if vigente %}
         <form method="post"
-              action="{% url 'cuentas:moderacion_levantar' cuenta.pk %}"
+              action="{% url 'panel:levantar' cuenta.pk %}"
               class="mt-6"
               x-data
               @submit="if (!confirm('¿Levantar la suspensión? La cuenta va a poder volver a iniciar sesión.')) $event.preventDefault()">
@@ -72,7 +72,7 @@
         </form>
       {% elif form %}
         <form method="post"
-              action="{% url 'cuentas:moderacion_suspender' cuenta.pk %}"
+              action="{% url 'panel:suspender' cuenta.pk %}"
               class="mt-6 space-y-4"
               novalidate
               x-data
@@ -118,7 +118,6 @@
         </form>
       {% endif %}
     {% endif %}
-    <a href="{% url 'cuentas:moderacion_usuarios' %}"
-       class="enlace-volver mt-4">Volver a la búsqueda</a>
+    <a href="{% url 'panel:usuarios' %}" class="enlace-volver mt-4">Volver a la búsqueda</a>
   </section>
 {% endblock %}
