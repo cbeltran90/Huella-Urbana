@@ -66,3 +66,22 @@ def elegir_canal(denuncia, canal):
         denuncia.canal = canal
         denuncia.save(update_fields=["canal"])
     return destino
+
+
+def declarar_envio(denuncia, codigo=""):
+    """El autor declara que la envió al CAV y, si lo tiene, carga el código de seguimiento.
+
+    Sirve también para agregar o corregir el código después: la marca de enviada no se
+    deshace y un código vacío no borra el que ya había. Devuelve la denuncia.
+    """
+    codigo = (codigo or "").strip()
+    campos = []
+    if not denuncia.envio_declarado:
+        denuncia.envio_declarado = True
+        campos.append("envio_declarado")
+    if codigo and codigo != denuncia.codigo_seguimiento:
+        denuncia.codigo_seguimiento = codigo
+        campos.append("codigo_seguimiento")
+    if campos:
+        denuncia.save(update_fields=campos)
+    return denuncia
