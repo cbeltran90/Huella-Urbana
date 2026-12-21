@@ -1,0 +1,32 @@
+"""Secciones del menú del panel de moderación.
+
+Una línea por sección: (título, nombre de la URL). Para sumar una sección nueva alcanza con
+agregar su línea; el orden de la lista es el del menú.
+"""
+
+from django.urls import reverse
+
+SECCIONES = [
+    ("Inicio", "panel:inicio"),
+    ("Reportes", "moderacion:cola"),
+    ("Fusiones de fichas", "moderacion:fusiones"),
+    ("Imágenes para revisar", "imagenes:revision"),
+    ("Sanciones", "cuentas:moderacion_usuarios"),
+    ("Fichas de cuentas suspendidas", "cuentas:moderacion_fichas"),
+    ("Fauna silvestre", "publicaciones:silvestres"),
+]
+
+
+def entradas(ruta_actual):
+    """Las secciones con su dirección y si es la que se está viendo.
+
+    Una sección está activa si la página actual es la suya o una de sus páginas internas
+    (por ejemplo, un reporte dentro de "Reportes"). El inicio, solo si es exactamente él.
+    """
+    inicio = reverse("panel:inicio")
+    lista = []
+    for titulo, nombre_url in SECCIONES:
+        url = reverse(nombre_url)
+        activa = ruta_actual == url if url == inicio else ruta_actual.startswith(url)
+        lista.append({"titulo": titulo, "url": url, "activa": activa})
+    return lista

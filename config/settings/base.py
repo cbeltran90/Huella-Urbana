@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "apps.notificaciones",
     "apps.imagenes",
     "apps.mapa",
+    "apps.panel",
 ]
 
 MIDDLEWARE = [

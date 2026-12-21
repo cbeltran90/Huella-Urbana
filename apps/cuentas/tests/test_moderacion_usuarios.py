@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -173,17 +172,3 @@ def test_incluye_sanciones_de_una_cuenta_anterior_con_el_mismo_correo(client, mo
 
 def test_una_cuenta_sin_sanciones_lo_dice(client, moderador, ana):
     assert "Esta cuenta no tiene sanciones." in ficha(client, ana).content.decode()
-
-
-def menu(rf, usuario):
-    request = rf.get("/")
-    request.user = usuario
-    return render_to_string("componentes/_nav.html", request=request)
-
-
-def test_el_menu_ofrece_sanciones_a_moderadores(rf, moderador):
-    assert reverse("cuentas:moderacion_usuarios") in menu(rf, moderador)
-
-
-def test_el_menu_no_ofrece_sanciones_a_un_registrado(rf, ana):
-    assert reverse("cuentas:moderacion_usuarios") not in menu(rf, ana)

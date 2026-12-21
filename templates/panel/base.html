@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load panel %}
+{% block contenido %}
+  <div class="md:grid md:grid-cols-[13rem_1fr] md:items-start md:gap-6">
+    {% menu_panel %}
+    <div class="min-w-0">
+      {% block panel %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

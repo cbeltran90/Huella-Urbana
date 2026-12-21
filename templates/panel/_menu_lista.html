@@ -1,0 +1,9 @@
+<ul class="space-y-1 text-sm">
+  {% for entrada in entradas %}
+    <li>
+      <a href="{{ entrada.url }}"
+         class="flex min-h-11 items-center rounded px-2 {% if entrada.activa %}bg-primario font-semibold text-sobre-primario{% else %}hover:bg-fondo{% endif %}"
+         {% if entrada.activa %}aria-current="page"{% endif %}>{{ entrada.titulo }}</a>
+    </li>
+  {% endfor %}
+</ul>

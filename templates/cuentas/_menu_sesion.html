@@ -10,15 +10,14 @@
       <li>
         <a href="{% url 'cuentas:perfil_adoptante' %}" class="menu-enlace">Hogar y familia</a>
       </li>
+      {% if user.rol == "moderador" or user.rol == "administrador" %}
+        <li>
+          <a href="{% url 'panel:inicio' %}" class="menu-enlace">Panel de moderación</a>
+        </li>
+      {% endif %}
       {% if user.is_staff %}
         <li>
-          <a href="{% url 'admin:index' %}" class="menu-enlace">Moderación</a>
-        </li>
-        <li>
-          <a href="{% url 'cuentas:moderacion_usuarios' %}" class="menu-enlace">Sanciones</a>
-        </li>
-        <li>
-          <a href="{% url 'imagenes:revision' %}" class="menu-enlace">Imágenes para revisar</a>
+          <a href="{% url 'admin:index' %}" class="menu-enlace">Administración</a>
         </li>
       {% endif %}
       <li>

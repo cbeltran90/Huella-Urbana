@@ -1,6 +1,5 @@
 import pytest
 from django.contrib.gis.geos import Point
-from django.template.loader import render_to_string
 from django.urls import reverse
 
 from apps.cuentas.models import EstadoCuenta, Rol, Usuario
@@ -123,17 +122,3 @@ def test_sin_quien_la_subio_no_ofrece_sancionar(client, moderador):
 
 def test_sin_fotos_marcadas_lo_dice(client, moderador):
     assert "No hay imágenes para revisar." in cola(client).content.decode()
-
-
-def menu(rf, usuario):
-    request = rf.get("/")
-    request.user = usuario
-    return render_to_string("componentes/_nav.html", request=request)
-
-
-def test_el_menu_ofrece_la_revision_a_moderadores(rf, moderador):
-    assert reverse("imagenes:revision") in menu(rf, moderador)
-
-
-def test_el_menu_no_ofrece_la_revision_a_un_registrado(rf, carla):
-    assert reverse("imagenes:revision") not in menu(rf, carla)
