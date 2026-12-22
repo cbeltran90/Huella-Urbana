@@ -16,6 +16,7 @@ SECCIONES = [
     ("Fichas de cuentas suspendidas", "panel:fichas_suspendidas"),
     ("Hogares de tránsito", "panel:hogares"),
     ("Alojamientos", "panel:alojamientos"),
+    ("Postulaciones", "panel:postulaciones"),
     ("Fauna silvestre", "publicaciones:silvestres"),
 ]
 

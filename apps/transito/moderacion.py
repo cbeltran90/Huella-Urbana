@@ -1,11 +1,12 @@
-"""Consulta de los hogares de tránsito y sus alojamientos para el panel de moderación."""
+"""Consulta de los hogares de tránsito, sus alojamientos y las postulaciones para el panel
+de moderación."""
 
 from django.db.models import Count, Q
 
 from apps.cuentas.models import EstadoCuenta
 from apps.fichas.models import FichaAnimal
 
-from .models import Alojamiento, PerfilTransito
+from .models import Alojamiento, PerfilTransito, Postulacion
 
 LIMITE_RESULTADOS = 50
 CON_ROL = "con_rol"
@@ -71,6 +72,27 @@ def buscar_alojamientos(texto="", *, estado="", motivo=""):
     if motivo:
         alojamientos = alojamientos.filter(motivo_fin=motivo)
     return alojamientos.order_by("-fecha_ingreso", "-pk")
+
+
+def buscar_postulaciones(texto="", *, tipo="", estado=""):
+    """Postulaciones que coinciden con los filtros, de la más nueva a la más vieja.
+
+    "texto" busca en el nombre del animal y en el correo o nombre de usuario de quien se
+    postuló. "tipo" y "estado" son valores de Postulacion.Tipo y Postulacion.Estado.
+    """
+    postulaciones = Postulacion.objects.select_related("ficha", "usuario")
+    texto = (texto or "").strip()
+    if texto:
+        postulaciones = postulaciones.filter(
+            Q(ficha__nombre__icontains=texto)
+            | Q(usuario__email__icontains=texto)
+            | Q(usuario__nombre_usuario__icontains=texto)
+        )
+    if tipo:
+        postulaciones = postulaciones.filter(tipo=tipo)
+    if estado:
+        postulaciones = postulaciones.filter(estado=estado)
+    return postulaciones.order_by("-fecha", "-pk")
 
 
 def especies_legibles(perfil):

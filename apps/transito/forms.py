@@ -4,7 +4,7 @@ from django.contrib.gis.geos import Point
 from apps.fichas.models import FichaAnimal
 
 from . import servicios
-from .models import Alojamiento
+from .models import Alojamiento, Postulacion
 from .moderacion import ABIERTOS, CERRADOS, CON_ROL, SIN_ROL
 
 
@@ -112,4 +112,18 @@ class FiltroAlojamientosForm(forms.Form):
         label="Motivo de cierre",
         required=False,
         choices=[("", "Todos los motivos"), *Alojamiento.MotivoFin.choices],
+    )
+
+
+class FiltroPostulacionesForm(forms.Form):
+    """Filtros del listado de postulaciones del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Animal o postulante", required=False, max_length=150)
+    tipo = forms.ChoiceField(
+        label="Tipo", required=False, choices=[("", "Todos los tipos"), *Postulacion.Tipo.choices]
+    )
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos los estados"), *Postulacion.Estado.choices],
     )

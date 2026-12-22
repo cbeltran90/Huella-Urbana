@@ -1,5 +1,5 @@
-"""Páginas del panel de moderación sobre los hogares de tránsito y sus alojamientos.
-
+"""Páginas del panel de moderación sobre los hogares de tránsito, sus alojamientos y las
+postulaciones.
 Sus direcciones están en apps.panel.urls.
 """
 
@@ -9,7 +9,7 @@ from django.urls import reverse
 from apps.panel.acceso import panel_requerido
 
 from . import moderacion, niveles, servicios
-from .forms import FiltroAlojamientosForm, FiltroHogaresForm
+from .forms import FiltroAlojamientosForm, FiltroHogaresForm, FiltroPostulacionesForm
 
 PLANTILLA_HOGAR = "transito/panel_hogar.html"
 
@@ -97,3 +97,25 @@ def alojamientos(request):
         "hay_mas": len(encontrados) > limite,
     }
     return render(request, "transito/panel_alojamientos.html", contexto)
+
+
+@panel_requerido
+def postulaciones(request):
+    """Listado de postulaciones de tránsito y de adopción. Es solo de consulta y no muestra
+    el canal de contacto, que solo ve quien elige entre los postulantes."""
+    form = FiltroPostulacionesForm(request.GET)
+    filtros = form.cleaned_data if form.is_valid() else {}
+    limite = moderacion.LIMITE_RESULTADOS
+    encontradas = list(
+        moderacion.buscar_postulaciones(
+            filtros.get("q", ""),
+            tipo=filtros.get("tipo", ""),
+            estado=filtros.get("estado", ""),
+        )[: limite + 1]
+    )
+    contexto = {
+        "form": form,
+        "postulaciones": encontradas[:limite],
+        "hay_mas": len(encontradas) > limite,
+    }
+    return render(request, "transito/panel_postulaciones.html", contexto)
