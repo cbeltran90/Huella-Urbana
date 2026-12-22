@@ -33,7 +33,7 @@ def contadores():
         {
             "titulo": "Imágenes para revisar",
             "cantidad": imagenes_pendientes().count(),
-            "url": reverse("imagenes:revision"),
+            "url": reverse("panel:imagenes"),
         },
         {
             "titulo": "Sanciones vigentes",
