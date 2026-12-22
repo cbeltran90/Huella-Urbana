@@ -28,7 +28,8 @@
       <dt class="text-suave">Hogar de tránsito</dt>
       <dd>
         {% if es_hogar %}
-          Sí
+          Sí ·
+          <a href="{% url 'panel:hogar' cuenta.pk %}" class="underline">Ver el hogar</a>
         {% else %}
           No
         {% endif %}

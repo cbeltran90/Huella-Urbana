@@ -4,6 +4,8 @@ from django.contrib.gis.geos import Point
 from apps.fichas.models import FichaAnimal
 
 from . import servicios
+from .models import Alojamiento, Postulacion
+from .moderacion import ABIERTOS, CERRADOS, CON_ROL, SIN_ROL
 
 
 class PerfilTransitoForm(forms.Form):
@@ -80,3 +82,48 @@ class SolicitudTransitoForm(forms.Form):
         if latitud is None or longitud is None:
             return None
         return Point(longitud, latitud, srid=4326)
+
+
+class FiltroHogaresForm(forms.Form):
+    """Filtros del listado de hogares de tránsito del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Correo o nombre de usuario", required=False, max_length=150)
+    estado = forms.ChoiceField(
+        label="Rol de hogar",
+        required=False,
+        choices=[
+            ("", "Todos"),
+            (CON_ROL, "Con el rol de hogar"),
+            (SIN_ROL, "Sin el rol (perfil desactivado)"),
+        ],
+    )
+
+
+class FiltroAlojamientosForm(forms.Form):
+    """Filtros del listado de alojamientos del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Animal u hogar", required=False, max_length=150)
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos"), (ABIERTOS, "Abiertos"), (CERRADOS, "Cerrados")],
+    )
+    motivo = forms.ChoiceField(
+        label="Motivo de cierre",
+        required=False,
+        choices=[("", "Todos los motivos"), *Alojamiento.MotivoFin.choices],
+    )
+
+
+class FiltroPostulacionesForm(forms.Form):
+    """Filtros del listado de postulaciones del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Animal o postulante", required=False, max_length=150)
+    tipo = forms.ChoiceField(
+        label="Tipo", required=False, choices=[("", "Todos los tipos"), *Postulacion.Tipo.choices]
+    )
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos los estados"), *Postulacion.Estado.choices],
+    )
