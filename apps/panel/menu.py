@@ -11,8 +11,9 @@ SECCIONES = [
     ("Reportes", "moderacion:cola"),
     ("Fusiones de fichas", "moderacion:fusiones"),
     ("Imágenes para revisar", "imagenes:revision"),
-    ("Sanciones", "cuentas:moderacion_usuarios"),
-    ("Fichas de cuentas suspendidas", "cuentas:moderacion_fichas"),
+    ("Usuarios", "panel:usuarios"),
+    ("Sanciones", "panel:sanciones"),
+    ("Fichas de cuentas suspendidas", "panel:fichas_suspendidas"),
     ("Fauna silvestre", "publicaciones:silvestres"),
 ]
 

@@ -34,18 +34,18 @@ def ana():
 
 
 def ficha(client, usuario):
-    return client.get(reverse("cuentas:moderacion_usuario", args=[usuario.pk]))
+    return client.get(reverse("panel:usuario", args=[usuario.pk]))
 
 
 def suspender(client, usuario, tipo="temporal", motivo=MOTIVO):
     return client.post(
-        reverse("cuentas:moderacion_suspender", args=[usuario.pk]),
+        reverse("panel:suspender", args=[usuario.pk]),
         {"tipo": tipo, "motivo": motivo},
     )
 
 
 def levantar(client, usuario):
-    return client.post(reverse("cuentas:moderacion_levantar", args=[usuario.pk]))
+    return client.post(reverse("panel:levantar", args=[usuario.pk]))
 
 
 def test_sin_suspensiones_previas_sugiere_la_temporal(client, moderador, ana):
@@ -177,5 +177,5 @@ def test_un_registrado_no_puede_suspender_ni_levantar(client, ana):
 
 
 def test_suspender_y_levantar_solo_aceptan_post(client, moderador, ana):
-    assert client.get(reverse("cuentas:moderacion_suspender", args=[ana.pk])).status_code == 405
-    assert client.get(reverse("cuentas:moderacion_levantar", args=[ana.pk])).status_code == 405
+    assert client.get(reverse("panel:suspender", args=[ana.pk])).status_code == 405
+    assert client.get(reverse("panel:levantar", args=[ana.pk])).status_code == 405

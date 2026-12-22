@@ -16,6 +16,7 @@ from .models import (
     CAMPOS_HOGAR,
     Domicilio,
     EstadoCuenta,
+    Rol,
     Sancion,
     TipoVivienda,
     Usuario,
@@ -392,3 +393,23 @@ class SuspenderCuentaForm(forms.Form):
     motivo = forms.CharField(
         max_length=MAX_MOTIVO_SANCION, error_messages={"required": MENSAJE_SANCION_MOTIVO}
     )
+
+
+class FiltroUsuariosForm(forms.Form):
+    """Filtros del listado de usuarios del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Correo o nombre de usuario", required=False, max_length=150)
+    rol = forms.ChoiceField(
+        label="Rol", required=False, choices=[("", "Todos los roles"), *Rol.choices]
+    )
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[
+            ("", "Todos los estados"),
+            (EstadoCuenta.ACTIVA, EstadoCuenta.ACTIVA.label),
+            (EstadoCuenta.PENDIENTE, EstadoCuenta.PENDIENTE.label),
+        ],
+    )
+    hogar = forms.BooleanField(label="Solo hogares de tránsito", required=False)
+    suspendidas = forms.BooleanField(label="Solo cuentas suspendidas", required=False)

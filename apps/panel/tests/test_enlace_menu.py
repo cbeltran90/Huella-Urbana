@@ -39,7 +39,7 @@ def test_sin_sesion_no_ve_el_panel(rf):
 def test_las_secciones_ya_no_estan_sueltas_en_el_menu_de_la_cuenta(rf):
     html = menu(rf, cuenta(Rol.MODERADOR))
 
-    assert reverse("cuentas:moderacion_usuarios") not in html
+    assert reverse("panel:usuarios") not in html
     assert reverse("imagenes:revision") not in html
 
 

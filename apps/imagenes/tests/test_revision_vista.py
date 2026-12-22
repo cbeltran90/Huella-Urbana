@@ -111,7 +111,7 @@ def test_enlaza_a_quien_la_subio_para_sancionarlo(client, moderador, carla):
 
     contenido = cola(client).content.decode()
 
-    assert reverse("cuentas:moderacion_usuario", args=[carla.pk]) in contenido
+    assert reverse("panel:usuario", args=[carla.pk]) in contenido
 
 
 def test_sin_quien_la_subio_no_ofrece_sancionar(client, moderador):

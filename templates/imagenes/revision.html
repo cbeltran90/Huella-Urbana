@@ -51,7 +51,7 @@
               <p class="mt-1 text-sm">
                 {% if foto.subida_por and foto.subida_por.estado_cuenta != "eliminada" %}
                   Subida por
-                  <a href="{% url 'cuentas:moderacion_usuario' foto.subida_por.pk %}"
+                  <a href="{% url 'panel:usuario' foto.subida_por.pk %}"
                      class="underline">{{ foto.subida_por.nombre_usuario }}</a>
                   <span class="text-suave">(desde ahí se la puede sancionar)</span>
                 {% else %}

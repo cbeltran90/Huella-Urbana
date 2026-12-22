@@ -38,12 +38,12 @@ def contadores():
         {
             "titulo": "Sanciones vigentes",
             "cantidad": Sancion.objects.vigentes().count(),
-            "url": reverse("cuentas:moderacion_usuarios"),
+            "url": reverse("panel:sanciones"),
         },
         {
             "titulo": "Fichas de cuentas suspendidas",
             "cantidad": fichas_de_cuentas_suspendidas().count(),
-            "url": reverse("cuentas:moderacion_fichas"),
+            "url": reverse("panel:fichas_suspendidas"),
         },
         {
             "titulo": "Avistamientos de fauna silvestre",

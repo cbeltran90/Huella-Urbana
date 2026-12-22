@@ -1,5 +1,5 @@
-{% extends "base.html" %}
-{% block titulo %}{{ cuenta.nombre_usuario }} · Sanciones · Huella Urbana{% endblock %}
+{% extends "panel/base.html" %}
+{% block titulo %}{{ cuenta.nombre_usuario }} · Usuarios · Panel de moderación · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-2xl">
     <h1 class="text-2xl font-bold">{{ cuenta.nombre_usuario }}</h1>
@@ -19,6 +19,39 @@
         {% endif %}
       </p>
     {% endif %}
+    <h2 class="mt-6 text-lg font-semibold">Datos de la cuenta</h2>
+    <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dt class="text-suave">Estado</dt>
+      <dd>
+        {{ cuenta.get_estado_cuenta_display }}
+      </dd>
+      <dt class="text-suave">Hogar de tránsito</dt>
+      <dd>
+        {% if es_hogar %}
+          Sí
+        {% else %}
+          No
+        {% endif %}
+      </dd>
+      <dt class="text-suave">Organización</dt>
+      <dd>
+        {% if cuenta.es_zoonosis %}
+          Zoonosis
+        {% elif cuenta.es_organizacion %}
+          Sí
+        {% else %}
+          No
+        {% endif %}
+      </dd>
+      <dt class="text-suave">Registrada el</dt>
+      <dd>
+        {{ cuenta.fecha_registro|date:"d/m/Y" }}
+      </dd>
+      <dt class="text-suave">Último ingreso</dt>
+      <dd>
+        {{ cuenta.last_login|date:"d/m/Y H:i"|default:"Nunca" }}
+      </dd>
+    </dl>
     {% if fichas %}
       <h2 class="mt-6 text-lg font-semibold">Fichas que atiende un moderador</h2>
       <p class="mt-1 text-sm text-suave">Mientras dure la suspensión, las decisiones sobre estas fichas las toma un moderador.</p>
@@ -63,7 +96,7 @@
     {% if puede_sancionar %}
       {% if vigente %}
         <form method="post"
-              action="{% url 'cuentas:moderacion_levantar' cuenta.pk %}"
+              action="{% url 'panel:levantar' cuenta.pk %}"
               class="mt-6"
               x-data
               @submit="if (!confirm('¿Levantar la suspensión? La cuenta va a poder volver a iniciar sesión.')) $event.preventDefault()">
@@ -72,7 +105,7 @@
         </form>
       {% elif form %}
         <form method="post"
-              action="{% url 'cuentas:moderacion_suspender' cuenta.pk %}"
+              action="{% url 'panel:suspender' cuenta.pk %}"
               class="mt-6 space-y-4"
               novalidate
               x-data
@@ -118,7 +151,6 @@
         </form>
       {% endif %}
     {% endif %}
-    <a href="{% url 'cuentas:moderacion_usuarios' %}"
-       class="enlace-volver mt-4">Volver a la búsqueda</a>
+    <a href="{% url 'panel:usuarios' %}" class="enlace-volver mt-4">Volver a Usuarios</a>
   </section>
 {% endblock %}

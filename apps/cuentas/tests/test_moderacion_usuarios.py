@@ -50,15 +50,15 @@ def sancion(usuario, aplicada_por, **campos):
 
 
 def buscar(client, texto):
-    return client.get(reverse("cuentas:moderacion_usuarios"), {"q": texto})
+    return client.get(reverse("panel:usuarios"), {"q": texto})
 
 
 def ficha(client, usuario):
-    return client.get(reverse("cuentas:moderacion_usuario", args=[usuario.pk]))
+    return client.get(reverse("panel:usuario", args=[usuario.pk]))
 
 
 def test_un_visitante_va_al_ingreso(client, ana):
-    respuesta = client.get(reverse("cuentas:moderacion_usuarios"))
+    respuesta = client.get(reverse("panel:usuarios"))
 
     assert respuesta.status_code == 302
     assert reverse("cuentas:login") in respuesta["Location"]
@@ -67,7 +67,7 @@ def test_un_visitante_va_al_ingreso(client, ana):
 def test_un_registrado_no_entra(client, ana, beto):
     client.force_login(ana, backend=BACKEND_MODELO)
 
-    assert client.get(reverse("cuentas:moderacion_usuarios")).status_code == 404
+    assert client.get(reverse("panel:usuarios")).status_code == 404
     assert ficha(client, beto).status_code == 404
 
 
@@ -92,15 +92,17 @@ def test_busca_por_nombre_sin_importar_mayusculas(client, moderador, ana, beto):
     assert "ana.perez@example.com" not in contenido
 
 
-def test_sin_texto_no_lista_cuentas(client, moderador, ana):
-    contenido = client.get(reverse("cuentas:moderacion_usuarios")).content.decode()
+def test_sin_filtros_lista_todas_las_cuentas(client, moderador, ana, beto):
+    contenido = client.get(reverse("panel:usuarios")).content.decode()
 
-    assert "ana.perez@example.com" not in contenido
-    assert "No encontramos cuentas" not in contenido
+    assert "ana.perez@example.com" in contenido
+    assert "beto@example.com" in contenido
 
 
 def test_avisa_si_no_hay_resultados(client, moderador, ana):
-    assert "No encontramos cuentas para «zzz»" in buscar(client, "zzz").content.decode()
+    contenido = buscar(client, "zzz").content.decode()
+
+    assert "No hay cuentas que coincidan con la búsqueda." in contenido
 
 
 def test_marca_las_cuentas_suspendidas(client, moderador, ana, beto):
