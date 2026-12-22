@@ -40,7 +40,7 @@ def test_las_secciones_ya_no_estan_sueltas_en_el_menu_de_la_cuenta(rf):
     html = menu(rf, cuenta(Rol.MODERADOR))
 
     assert reverse("panel:usuarios") not in html
-    assert reverse("imagenes:revision") not in html
+    assert reverse("panel:imagenes") not in html
 
 
 def test_el_admin_de_django_se_llama_administracion(rf):

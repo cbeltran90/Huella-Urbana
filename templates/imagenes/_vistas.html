@@ -1,0 +1,8 @@
+<nav aria-label="Qué fotos ver" class="mt-4 flex flex-wrap gap-2 text-sm">
+  <a href="{% url 'panel:imagenes' %}"
+     class="inline-flex min-h-11 items-center rounded px-3 {% if actual == 'pendientes' %}bg-primario font-semibold text-sobre-primario{% else %}underline hover:bg-fondo{% endif %}"
+     {% if actual == 'pendientes' %}aria-current="page"{% endif %}>Para revisar</a>
+  <a href="{% url 'panel:imagenes' %}?ver=revisadas"
+     class="inline-flex min-h-11 items-center rounded px-3 {% if actual == 'revisadas' %}bg-primario font-semibold text-sobre-primario{% else %}underline hover:bg-fondo{% endif %}"
+     {% if actual == 'revisadas' %}aria-current="page"{% endif %}>Ya revisadas</a>
+</nav>

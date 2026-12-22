@@ -37,6 +37,18 @@ def pendientes():
     )
 
 
+def revisadas():
+    """Fotos que un moderador ya revisó y aprobó, de la más nueva a la más vieja.
+
+    Las que se quitaron se borraron, así que no aparecen.
+    """
+    return (
+        Fotografia.objects.filter(motivo_revision="", revisada_por__isnull=False)
+        .select_related("ficha", "publicacion", "subida_por", "revisada_por")
+        .order_by("-pk")
+    )
+
+
 def publicaciones_vigentes(fotografia):
     """Las publicaciones vigentes donde aparece la foto.
 

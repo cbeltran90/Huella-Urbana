@@ -50,7 +50,11 @@ def ficha():
 
 
 def cola(client):
-    return client.get(reverse("imagenes:revision"))
+    return client.get(reverse("panel:imagenes"))
+
+
+def test_la_cola_esta_en_el_panel():
+    assert reverse("panel:imagenes") == "/panel/imagenes/"
 
 
 def test_un_visitante_va_al_ingreso(client):

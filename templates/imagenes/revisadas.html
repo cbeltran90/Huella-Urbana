@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block titulo %}Fotos ya revisadas · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Imágenes para revisar</h1>
+    <p class="mt-1 text-sm text-suave">
+      Fotos marcadas que un moderador ya aprobó, de la más nueva a la más vieja. Las que se quitaron ya no existen y no aparecen acá.
+    </p>
+    {% include "imagenes/_vistas.html" with actual="revisadas" %}
+    {% if revisadas %}
+      <ul class="mt-4 space-y-4">
+        {% for foto in revisadas %}
+          <li class="panel p-4" id="foto-{{ foto.pk }}">
+            <img src="{% get_media_prefix %}{{ foto.archivo }}"
+                 alt="Foto ya revisada"
+                 class="w-full rounded">
+            <p class="mt-3 text-sm">Aprobada por {{ foto.revisada_por.nombre_usuario }}</p>
+            <p class="mt-1 text-sm">
+              {% if foto.ficha %}
+                Ficha:
+                <a href="{% url 'fichas:detalle' foto.ficha.pk %}" class="underline">{{ foto.ficha }}</a>
+              {% elif foto.publicacion %}
+                Foto propia de la
+                <a href="{% url 'publicaciones:detalle' foto.publicacion.pk %}"
+                   class="underline">publicación</a>
+              {% else %}
+                Sin ficha ni publicación
+              {% endif %}
+            </p>
+            <p class="mt-1 text-sm">
+              {% if foto.subida_por and foto.subida_por.estado_cuenta != "eliminada" %}
+                Subida por
+                <a href="{% url 'panel:usuario' foto.subida_por.pk %}"
+                   class="underline">{{ foto.subida_por.nombre_usuario }}</a>
+              {% else %}
+                <span class="text-suave">No se sabe quién la subió.</span>
+              {% endif %}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if hay_mas %}<p class="mt-4 text-sm text-suave">Se muestran solo las más recientes.</p>{% endif %}
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">Todavía no hay fotos revisadas.</p>
+    {% endif %}
+  </section>
+{% endblock %}

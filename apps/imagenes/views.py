@@ -1,22 +1,19 @@
-"""Revisión de las fotos marcadas por moderadores y administradores."""
+"""Revisión de las fotos marcadas, dentro del panel de moderación.
 
-from django.http import Http404
+Sus direcciones están en apps.panel.urls.
+"""
+
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from apps.cuentas.decoradores import cuenta_habilitada
-from apps.fichas.permisos import es_moderador
+from apps.panel.acceso import panel_requerido
 
 from . import moderacion
 from .models import Fotografia
 
 ACCIONES = ("aprobar", "quitar", "eliminar")
-
-
-def _solo_moderadores(request):
-    if not es_moderador(request.user):
-        raise Http404
+LIMITE_REVISADAS = 50
 
 
 def _cola(request, error=None):
@@ -28,21 +25,33 @@ def _cola(request, error=None):
     return render(request, "imagenes/revision.html", contexto)
 
 
-@cuenta_habilitada
+def _revisadas(request):
+    encontradas = list(moderacion.revisadas()[: LIMITE_REVISADAS + 1])
+    contexto = {
+        "revisadas": encontradas[:LIMITE_REVISADAS],
+        "hay_mas": len(encontradas) > LIMITE_REVISADAS,
+    }
+    return render(request, "imagenes/revisadas.html", contexto)
+
+
+@panel_requerido
 def revision(request):
-    """La cola de fotos marcadas, cada una con dónde aparece y quién la subió."""
-    _solo_moderadores(request)
+    """La cola de fotos marcadas, cada una con dónde aparece y quién la subió.
+
+    Con "?ver=revisadas" muestra, en cambio, las que ya se aprobaron.
+    """
+    if request.GET.get("ver") == "revisadas":
+        return _revisadas(request)
     return _cola(request)
 
 
 @require_POST
-@cuenta_habilitada
+@panel_requerido
 def resolver(request, pk):
     """Aprueba la foto, la quita o elimina las publicaciones donde aparece."""
-    _solo_moderadores(request)
     accion = request.POST.get("accion")
     if accion not in ACCIONES:
-        return redirect("imagenes:revision")
+        return redirect("panel:imagenes")
     fotografia = get_object_or_404(Fotografia, pk=pk)
     try:
         if accion == "aprobar":
@@ -54,4 +63,4 @@ def resolver(request, pk):
             moderacion.eliminar_publicaciones(fotografia, request.user)
     except moderacion.RevisionNoPermitida as error:
         return _cola(request, error=str(error))
-    return redirect(f"{reverse('imagenes:revision')}?hecho={accion}")
+    return redirect(f"{reverse('panel:imagenes')}?hecho={accion}")

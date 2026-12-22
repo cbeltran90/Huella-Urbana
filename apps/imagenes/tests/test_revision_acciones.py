@@ -53,7 +53,7 @@ def ficha():
 
 
 def resolver(client, fotografia, accion):
-    return client.post(reverse("imagenes:resolver", args=[fotografia.pk]), {"accion": accion})
+    return client.post(reverse("panel:resolver_imagen", args=[fotografia.pk]), {"accion": accion})
 
 
 def test_aprobar_la_deja_visible_y_anota_quien_la_reviso(client, moderador):
@@ -164,7 +164,7 @@ def test_un_registrado_no_puede_resolver(client, carla):
 def test_solo_acepta_post(client, moderador):
     marcada = foto()
 
-    assert client.get(reverse("imagenes:resolver", args=[marcada.pk])).status_code == 405
+    assert client.get(reverse("panel:resolver_imagen", args=[marcada.pk])).status_code == 405
 
 
 def test_los_servicios_exigen_un_moderador(carla, ficha):
