@@ -1,4 +1,4 @@
-"""Consulta de los hogares de tránsito para el panel de moderación."""
+"""Consulta de los hogares de tránsito y sus alojamientos para el panel de moderación."""
 
 from django.db.models import Count, Q
 
@@ -10,6 +10,8 @@ from .models import Alojamiento, PerfilTransito
 LIMITE_RESULTADOS = 50
 CON_ROL = "con_rol"
 SIN_ROL = "sin_rol"
+ABIERTOS = "abiertos"
+CERRADOS = "cerrados"
 
 
 def buscar_hogares(texto="", *, estado=""):
@@ -45,6 +47,30 @@ def alojamientos_abiertos(perfil):
         .select_related("ficha")
         .order_by("-fecha_ingreso", "-pk")
     )
+
+
+def buscar_alojamientos(texto="", *, estado="", motivo=""):
+    """Alojamientos que coinciden con los filtros, del ingreso más reciente al más viejo.
+
+    "texto" busca en el nombre del animal y en el correo o nombre de usuario del hogar.
+    "estado" es ABIERTOS (el animal sigue en el hogar) o CERRADOS. "motivo" es uno de
+    Alojamiento.MotivoFin y deja solo los cerrados por ese motivo.
+    """
+    alojamientos = Alojamiento.objects.select_related("ficha", "hogar__usuario")
+    texto = (texto or "").strip()
+    if texto:
+        alojamientos = alojamientos.filter(
+            Q(ficha__nombre__icontains=texto)
+            | Q(hogar__usuario__email__icontains=texto)
+            | Q(hogar__usuario__nombre_usuario__icontains=texto)
+        )
+    if estado == ABIERTOS:
+        alojamientos = alojamientos.filter(fecha_fin_real__isnull=True)
+    elif estado == CERRADOS:
+        alojamientos = alojamientos.filter(fecha_fin_real__isnull=False)
+    if motivo:
+        alojamientos = alojamientos.filter(motivo_fin=motivo)
+    return alojamientos.order_by("-fecha_ingreso", "-pk")
 
 
 def especies_legibles(perfil):

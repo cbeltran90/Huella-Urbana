@@ -71,6 +71,8 @@
     {% else %}
       <p class="mt-2 text-suave">No aloja animales en este momento.</p>
     {% endif %}
+    <a href="{% url 'panel:alojamientos' %}?q={{ perfil.usuario.email|urlencode }}"
+       class="mt-2 inline-flex min-h-11 items-center text-sm underline">Ver todos sus alojamientos</a>
     {% if perfil.activo %}
       <h2 class="mt-6 text-lg font-semibold">Retirar el rol</h2>
       {% if alojamientos %}

@@ -1,4 +1,4 @@
-"""Páginas del panel de moderación sobre los hogares de tránsito.
+"""Páginas del panel de moderación sobre los hogares de tránsito y sus alojamientos.
 
 Sus direcciones están en apps.panel.urls.
 """
@@ -9,7 +9,7 @@ from django.urls import reverse
 from apps.panel.acceso import panel_requerido
 
 from . import moderacion, niveles, servicios
-from .forms import FiltroHogaresForm
+from .forms import FiltroAlojamientosForm, FiltroHogaresForm
 
 PLANTILLA_HOGAR = "transito/panel_hogar.html"
 
@@ -76,3 +76,24 @@ def retirar_rol(request, pk):
     except (servicios.RetiroNoPermitido, servicios.SinPerfilActivo) as error:
         return render(request, PLANTILLA_HOGAR, _contexto_hogar(perfil, error=str(error)))
     return redirect(f"{reverse('panel:hogar', args=[perfil.pk])}?hecho=retirado")
+
+
+@panel_requerido
+def alojamientos(request):
+    """Listado de alojamientos, abiertos y cerrados. Es solo de consulta."""
+    form = FiltroAlojamientosForm(request.GET)
+    filtros = form.cleaned_data if form.is_valid() else {}
+    limite = moderacion.LIMITE_RESULTADOS
+    encontrados = list(
+        moderacion.buscar_alojamientos(
+            filtros.get("q", ""),
+            estado=filtros.get("estado", ""),
+            motivo=filtros.get("motivo", ""),
+        )[: limite + 1]
+    )
+    contexto = {
+        "form": form,
+        "alojamientos": encontrados[:limite],
+        "hay_mas": len(encontrados) > limite,
+    }
+    return render(request, "transito/panel_alojamientos.html", contexto)

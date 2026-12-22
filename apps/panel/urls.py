@@ -21,4 +21,5 @@ urlpatterns = [
     path("hogares/", transito.hogares, name="hogares"),
     path("hogares/<int:pk>/", transito.hogar, name="hogar"),
     path("hogares/<int:pk>/retirar/", transito.retirar_rol, name="retirar_rol"),
+    path("alojamientos/", transito.alojamientos, name="alojamientos"),
 ]

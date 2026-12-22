@@ -4,7 +4,8 @@ from django.contrib.gis.geos import Point
 from apps.fichas.models import FichaAnimal
 
 from . import servicios
-from .moderacion import CON_ROL, SIN_ROL
+from .models import Alojamiento
+from .moderacion import ABIERTOS, CERRADOS, CON_ROL, SIN_ROL
 
 
 class PerfilTransitoForm(forms.Form):
@@ -95,4 +96,20 @@ class FiltroHogaresForm(forms.Form):
             (CON_ROL, "Con el rol de hogar"),
             (SIN_ROL, "Sin el rol (perfil desactivado)"),
         ],
+    )
+
+
+class FiltroAlojamientosForm(forms.Form):
+    """Filtros del listado de alojamientos del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Animal u hogar", required=False, max_length=150)
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos"), (ABIERTOS, "Abiertos"), (CERRADOS, "Cerrados")],
+    )
+    motivo = forms.ChoiceField(
+        label="Motivo de cierre",
+        required=False,
+        choices=[("", "Todos los motivos"), *Alojamiento.MotivoFin.choices],
     )
