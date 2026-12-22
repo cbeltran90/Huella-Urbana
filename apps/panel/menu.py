@@ -17,7 +17,7 @@ SECCIONES = [
     ("Hogares de tránsito", "panel:hogares"),
     ("Alojamientos", "panel:alojamientos"),
     ("Postulaciones", "panel:postulaciones"),
-    ("Fauna silvestre", "publicaciones:silvestres"),
+    ("Fauna silvestre", "panel:silvestres"),
 ]
 
 

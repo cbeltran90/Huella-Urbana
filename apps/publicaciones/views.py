@@ -14,6 +14,7 @@ from apps.fichas.fusion import FusionNoPermitida
 from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
+from apps.panel.acceso import panel_requerido
 
 from . import avistamientos, listados, resolucion, servicios, ubicacion, urgente, vinculacion
 from .forms import (
@@ -182,11 +183,9 @@ def publicar_silvestre(request):
     return render(request, "publicaciones/publicar_silvestre.html", {"form": form})
 
 
-@cuenta_habilitada
+@panel_requerido
 def silvestres(request):
-    """Los avistamientos de fauna silvestre vigentes, solo para moderadores."""
-    if not es_moderador(request.user):
-        raise Http404
+    """Los avistamientos de fauna silvestre vigentes, en el panel de moderación."""
     publicaciones = Publicacion.objects.filter(
         tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
     ).order_by("-fecha")

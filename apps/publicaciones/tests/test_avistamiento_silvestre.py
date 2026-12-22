@@ -110,7 +110,7 @@ def test_solo_lo_ven_el_autor_y_los_moderadores(client, entrar, ana, beto, djang
 
 def test_el_listado_de_silvestres_es_solo_de_moderadores(entrar, ana, django_user_model):
     publicar(ana)
-    url = reverse("publicaciones:silvestres")
+    url = reverse("panel:silvestres")
 
     assert entrar(ana).get(url).status_code == 404
     respuesta = entrar(moderador(django_user_model)).get(url)

@@ -50,6 +50,6 @@ def contadores():
             "cantidad": Publicacion.objects.filter(
                 tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
             ).count(),
-            "url": reverse("publicaciones:silvestres"),
+            "url": reverse("panel:silvestres"),
         },
     ]
