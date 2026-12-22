@@ -1,8 +1,15 @@
+"""Reportar una publicación (para cualquier usuario) y, dentro del panel de moderación, la
+cola de reportes y las fusiones de fichas.
+
+Las direcciones del panel están en apps.panel.urls.
+"""
+
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.fichas.permisos import es_moderador
+from apps.panel.acceso import panel_requerido
 from apps.publicaciones.models import Publicacion
 
 from . import duplicados, reportes, resolucion
@@ -36,15 +43,21 @@ def reportar_publicacion(request, pk):
     return render(request, "moderacion/reportar.html", {"form": form, "publicacion": publicacion})
 
 
-@cuenta_habilitada
+@panel_requerido
 def cola(request):
-    """La cola de reportes para moderadores: por defecto, los pendientes (CU-45, paso 1)."""
-    if not es_moderador(request.user):
-        raise Http404
+    """La cola de reportes para moderadores: por defecto, los pendientes (CU-45, paso 1).
+
+    Los pendientes van del más viejo al más nuevo, para atenderlos en orden. Los resueltos y
+    los descartados son el historial: del resuelto más recientemente al más viejo.
+    """
     estado = request.GET.get("estado", ReporteModeracion.Estado.PENDIENTE)
-    reportes_ = ReporteModeracion.objects.select_related("publicacion", "reportante")
+    reportes_ = ReporteModeracion.objects.select_related(
+        "publicacion", "reportante", "resuelto_por"
+    )
     if estado in ReporteModeracion.Estado.values:
         reportes_ = reportes_.filter(estado=estado)
+    if estado in (ReporteModeracion.Estado.RESUELTO, ReporteModeracion.Estado.DESCARTADO):
+        reportes_ = reportes_.order_by("-fecha_resolucion", "-pk")
     contexto = {
         "reportes": reportes_,
         "estado": estado,
@@ -53,11 +66,9 @@ def cola(request):
     return render(request, "moderacion/cola.html", contexto)
 
 
-@cuenta_habilitada
+@panel_requerido
 def reporte(request, pk):
     """Un reporte con su publicación, motivo y autor; el moderador lo resuelve (CU-45)."""
-    if not es_moderador(request.user):
-        raise Http404
     reporte = get_object_or_404(
         ReporteModeracion.objects.select_related("publicacion__autor", "reportante"), pk=pk
     )
@@ -68,7 +79,7 @@ def reporte(request, pk):
         try:
             if "descartar" in request.POST:
                 resolucion.descartar_reporte(reporte, request.user, request.POST.get("motivo", ""))
-                return redirect("moderacion:cola")
+                return redirect("panel:reportes")
             if form.is_valid():
                 resolucion.resolver_reporte(
                     reporte,
@@ -77,7 +88,7 @@ def reporte(request, pk):
                     medida=form.cleaned_data["medida"],
                     motivo=form.cleaned_data["motivo"],
                 )
-                return redirect("moderacion:cola")
+                return redirect("panel:reportes")
         except resolucion.ResolucionNoPermitida as error:
             form.add_error(None, str(error))
     autor = publicacion.autor
@@ -92,11 +103,9 @@ def reporte(request, pk):
     return render(request, "moderacion/reporte.html", contexto)
 
 
-@cuenta_habilitada
+@panel_requerido
 def fusiones(request):
     """La cola de fichas posiblemente duplicadas."""
-    if not es_moderador(request.user):
-        raise Http404
     sugerencias = SugerenciaFusion.objects.filter(
         estado=SugerenciaFusion.Estado.PENDIENTE
     ).select_related("ficha_a", "ficha_b")
@@ -113,11 +122,9 @@ def _resumen(ficha):
     }
 
 
-@cuenta_habilitada
+@panel_requerido
 def fusion(request, pk):
     """Compara las dos fichas; el moderador fusiona o descarta."""
-    if not es_moderador(request.user):
-        raise Http404
     sugerencia = get_object_or_404(
         SugerenciaFusion.objects.select_related("ficha_a", "ficha_b"), pk=pk
     )
@@ -127,13 +134,13 @@ def fusion(request, pk):
         try:
             if "descartar" in request.POST:
                 duplicados.descartar(sugerencia, request.user)
-                return redirect("moderacion:fusiones")
+                return redirect("panel:fusiones")
             if form.is_valid():
                 principal = sugerencia.ficha_a
                 if form.cleaned_data["principal"] == str(sugerencia.ficha_b_id):
                     principal = sugerencia.ficha_b
                 duplicados.fusionar(sugerencia, request.user, principal)
-                return redirect("moderacion:fusiones")
+                return redirect("panel:fusiones")
         except duplicados.SugerenciaNoResoluble as error:
             form.add_error(None, str(error))
     contexto = {

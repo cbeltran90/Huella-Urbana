@@ -53,11 +53,11 @@ def sugerencia(ana, beto):
 
 
 def abrir(cliente, sugerencia):
-    return cliente.get(reverse("moderacion:fusion", args=[sugerencia.pk]))
+    return cliente.get(reverse("panel:fusion", args=[sugerencia.pk]))
 
 
 def resolver(cliente, sugerencia, **datos):
-    return cliente.post(reverse("moderacion:fusion", args=[sugerencia.pk]), datos)
+    return cliente.post(reverse("panel:fusion", args=[sugerencia.pk]), datos)
 
 
 def test_dos_fichas_muy_parecidas_quedan_sugeridas_una_sola_vez(ana, beto):
@@ -95,7 +95,7 @@ def test_al_crear_una_ficha_se_buscan_duplicados(ana, beto):
 
 
 def test_la_cola_es_solo_de_moderadores(entrar, sugerencia, ana, moderadora):
-    url = reverse("moderacion:fusiones")
+    url = reverse("panel:fusiones")
 
     assert entrar(ana).get(url).status_code == 404
     assert entrar(moderadora).get(url).status_code == 200
@@ -215,7 +215,7 @@ def test_la_resolucion_de_reportes_muestra_los_dias_del_parametro_y_no_la_advert
     reporte = reportes.reportar(
         beto, hacer_publicacion(ana, tipo=Tipo.PELIGROSO), ReporteModeracion.Motivo.FALSO
     )
-    url = reverse("moderacion:reporte", args=[reporte.pk])
+    url = reverse("panel:reporte", args=[reporte.pk])
 
     with override_config(DIAS_PRIMERA_SUSPENSION=10):
         contenido = entrar(moderadora).get(url).content.decode()

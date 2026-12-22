@@ -347,3 +347,17 @@ class SilvestreForm(PeligrosoForm):
         super().__init__(*args, **kwargs)
         del self.fields["especie"]  # no es perro ni gato: lo cuenta en la descripción
         self.fields["descripcion"].label = "Descripción (qué animal creés que es)"
+
+
+class FiltroPublicacionesForm(forms.Form):
+    """Filtros del listado de publicaciones del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Descripción, animal o autor", required=False, max_length=150)
+    tipo = forms.ChoiceField(
+        label="Tipo", required=False, choices=[("", "Todos los tipos"), *Publicacion.Tipo.choices]
+    )
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos los estados"), *Publicacion.Estado.choices],
+    )

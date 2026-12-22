@@ -1,13 +1,13 @@
-{% extends "base.html" %}
-{% block titulo %}Fichas duplicadas · Huella Urbana{% endblock %}
-{% block contenido %}
+{% extends "panel/base.html" %}
+{% block titulo %}Fusiones de fichas · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
   <section class="mx-auto max-w-2xl">
     <h1 class="text-2xl font-bold">Fichas posiblemente duplicadas</h1>
     {% if sugerencias %}
       <ul class="mt-4 space-y-3">
         {% for s in sugerencias %}
           <li class="panel p-4">
-            <a href="{% url 'moderacion:fusion' s.pk %}" class="block min-h-11">
+            <a href="{% url 'panel:fusion' s.pk %}" class="block min-h-11">
               <span class="font-semibold">
                 {{ s.ficha_a.nombre|default:"Sin nombre" }} y {{ s.ficha_b.nombre|default:"Sin nombre" }}
               </span>

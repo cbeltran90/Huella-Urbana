@@ -23,7 +23,7 @@ def test_en_el_inicio_solo_el_inicio_esta_activo():
 
 
 def test_una_pagina_interna_marca_su_seccion():
-    assert activas(reverse("moderacion:reporte", args=[5])) == ["Reportes"]
+    assert activas(reverse("panel:reporte", args=[5])) == ["Reportes"]
 
 
 def test_fuera_del_panel_no_hay_ninguna_activa():

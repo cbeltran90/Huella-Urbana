@@ -52,17 +52,6 @@
               <li>
                 <a href="{% url 'denuncias:denunciar' %}" class="menu-enlace">Denunciar maltrato</a>
               </li>
-              {% if user.is_staff %}
-                <li>
-                  <a href="{% url 'publicaciones:silvestres' %}" class="menu-enlace">Fauna silvestre reportada</a>
-                </li>
-                <li>
-                  <a href="{% url 'moderacion:cola' %}" class="menu-enlace">Reportes de publicaciones</a>
-                </li>
-                <li>
-                  <a href="{% url 'moderacion:fusiones' %}" class="menu-enlace">Fichas duplicadas</a>
-                </li>
-              {% endif %}
             </ul>
           </details>
         </li>
