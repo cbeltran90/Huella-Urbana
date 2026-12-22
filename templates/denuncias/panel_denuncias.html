@@ -1,0 +1,101 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block titulo %}Denuncias · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <h1 class="text-2xl font-bold">Denuncias</h1>
+  <p class="mt-1 text-sm text-suave">Denuncias de maltrato preparadas para el CAV, de la más nueva a la más vieja. Es solo de consulta.</p>
+  <form method="get"
+        class="panel mt-4 grid gap-3 p-4 sm:grid-cols-3"
+        novalidate>
+    {% if form.non_field_errors %}
+      <div role="alert" class="sm:col-span-3">{% include "cuentas/_errores.html" with errores=form.non_field_errors %}</div>
+    {% endif %}
+    <div>
+      <label for="{{ form.desde.id_for_label }}" class="titulo-campo">{{ form.desde.label }}</label>
+      <input type="date"
+             name="desde"
+             id="{{ form.desde.id_for_label }}"
+             value="{{ form.desde.value|default_if_none:'' }}"
+             class="campo mt-1">
+    </div>
+    <div>
+      <label for="{{ form.hasta.id_for_label }}" class="titulo-campo">{{ form.hasta.label }}</label>
+      <input type="date"
+             name="hasta"
+             id="{{ form.hasta.id_for_label }}"
+             value="{{ form.hasta.value|default_if_none:'' }}"
+             class="campo mt-1">
+    </div>
+    <div>
+      <label for="{{ form.envio.id_for_label }}" class="titulo-campo">{{ form.envio.label }}</label>
+      <select name="envio" id="{{ form.envio.id_for_label }}" class="campo mt-1">
+        {% for valor, texto in form.fields.envio.choices %}
+          <option value="{{ valor }}"
+                  {% if form.envio.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex flex-wrap gap-3 sm:col-span-3">
+      <button type="submit" class="boton-secundario">Filtrar</button>
+      <a href="{% url 'panel:denuncias' %}"
+         class="inline-flex min-h-11 items-center underline">Limpiar filtros</a>
+    </div>
+  </form>
+  {% if denuncias %}
+    <ul class="mt-4 space-y-3">
+      {% for denuncia in denuncias %}
+        <li class="panel p-4 text-sm">
+          <p>
+            <a href="{% url 'denuncias:detalle' denuncia.pk %}"
+               class="font-semibold underline">Denuncia del {{ denuncia.fecha|date:"d/m/Y H:i" }}</a>
+            {% if denuncia.envio_declarado %}
+              <span class="insignia ml-1">Enviada al CAV</span>
+            {% else %}
+              <span class="insignia ml-1">Sin declarar</span>
+            {% endif %}
+          </p>
+          <p class="mt-1 text-suave">
+            Canal: {{ denuncia.get_canal_display|default:"sin elegir" }}
+            · Código de seguimiento: {{ denuncia.codigo_seguimiento|default:"no informado" }}
+          </p>
+          {% if denuncia.descripcion %}
+            <p class="mt-2">{{ denuncia.descripcion|truncatechars:200 }}</p>
+          {% elif not denuncia.usuario_id %}
+            <p class="mt-2 text-suave">La cuenta del autor se eliminó: solo se conservan la fecha, el canal y el envío.</p>
+          {% endif %}
+          {% if denuncia.ubicacion %}
+            <p class="mt-1">
+              <a href="https://www.openstreetmap.org/?mlat={{ denuncia.ubicacion.y|stringformat:'.6f' }}&mlon={{ denuncia.ubicacion.x|stringformat:'.6f' }}#map=18/{{ denuncia.ubicacion.y|stringformat:'.6f' }}/{{ denuncia.ubicacion.x|stringformat:'.6f' }}"
+                 target="_blank"
+                 rel="noopener"
+                 class="underline">Ver en el mapa</a>
+            </p>
+          {% endif %}
+          {% with fotos=denuncia.fotografias.all %}
+            {% if fotos %}
+              <div class="mt-2 flex flex-wrap gap-2">
+                {% for foto in fotos|slice:":3" %}
+                  <a href="{% get_media_prefix %}{{ foto.archivo }}"
+                     target="_blank"
+                     rel="noopener">
+                    <img src="{% get_media_prefix %}{{ foto.archivo }}"
+                         alt="Foto {{ forloop.counter }} de la denuncia"
+                         class="size-20 rounded object-cover">
+                  </a>
+                {% endfor %}
+                {% if fotos|length > 3 %}<span class="self-center text-suave">y {{ fotos|length|add:"-3" }} más</span>{% endif %}
+              </div>
+            {% endif %}
+          {% endwith %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if hay_mas %}
+      <p class="mt-4 text-sm text-suave">Hay más resultados. Usá los filtros para acotarlos.</p>
+    {% endif %}
+  {% elif hay_filtros %}
+    <p class="panel mt-6 text-center text-suave">No hay denuncias que coincidan con los filtros.</p>
+  {% else %}
+    <p class="panel mt-6 text-center text-suave">No hay denuncias.</p>
+  {% endif %}
+{% endblock %}
