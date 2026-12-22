@@ -1,0 +1,86 @@
+{% extends "panel/base.html" %}
+{% block titulo %}{{ perfil.usuario.nombre_usuario }} · Hogares de tránsito · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">{{ perfil.usuario.nombre_usuario }}</h1>
+    <p class="mt-1 text-sm text-suave">
+      {{ perfil.usuario.email }} ·
+      <a href="{% url 'panel:usuario' perfil.pk %}" class="underline">Ver la cuenta</a>
+    </p>
+    {% if hecho == "retirado" %}
+      <p role="status"
+         class="aviso-ok mt-4">Se retiró el rol de hogar de tránsito. Los datos del perfil quedan guardados.</p>
+    {% endif %}
+    {% if error %}<p role="alert" class="aviso-error mt-4">{{ error }}</p>{% endif %}
+    <h2 class="mt-6 text-lg font-semibold">Perfil de tránsito</h2>
+    <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dt class="text-suave">Rol de hogar</dt>
+      <dd>{% if perfil.activo %}Sí{% else %}No (perfil desactivado){% endif %}</dd>
+      <dt class="text-suave">Disponibilidad</dt>
+      <dd>
+        {% if not perfil.activo %}
+          —
+        {% elif disponible %}
+          Disponible
+        {% else %}
+          En pausa{% if perfil.pausa_hasta %} hasta el {{ perfil.pausa_hasta|date:"d/m/Y" }}{% endif %}
+        {% endif %}
+      </dd>
+      <dt class="text-suave">Especies que acepta</dt>
+      <dd>
+        {{ especies|default:"—" }}
+      </dd>
+      <dt class="text-suave">Tamaño máximo</dt>
+      <dd>
+        {{ perfil.get_tamano_maximo_display|default:"—" }}
+      </dd>
+      <dt class="text-suave">Duración máxima</dt>
+      <dd>
+        {{ perfil.duracion_maxima_dias }} días
+      </dd>
+      <dt class="text-suave">Acepta medicación</dt>
+      <dd>{% if perfil.acepta_medicacion %}Sí{% else %}No{% endif %}</dd>
+      <dt class="text-suave">Acepta problemas de conducta</dt>
+      <dd>{% if perfil.acepta_conducta %}Sí{% else %}No{% endif %}</dd>
+      <dt class="text-suave">Cupo declarado</dt>
+      <dd>
+        {{ perfil.cupo_declarado }}
+      </dd>
+      <dt class="text-suave">Aloja hoy</dt>
+      <dd>
+        {{ perfil.alojados }}
+      </dd>
+      <dt class="text-suave">Nivel</dt>
+      <dd>
+        {{ nivel }} ({{ puntos }} puntos)
+      </dd>
+    </dl>
+    <h2 class="mt-6 text-lg font-semibold">Animales que aloja hoy</h2>
+    {% if alojamientos %}
+      <ul class="mt-2 divide-y divide-borde">
+        {% for alojamiento in alojamientos %}
+          <li class="py-3 text-sm">
+            <a href="{% url 'fichas:detalle' alojamiento.ficha.pk %}"
+               class="font-medium underline">{{ alojamiento.ficha }}</a>
+            <span class="block text-suave">
+              Desde el {{ alojamiento.fecha_ingreso|date:"d/m/Y" }} · Fin previsto el {{ alojamiento.fecha_fin_prevista|date:"d/m/Y" }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-suave">No aloja animales en este momento.</p>
+    {% endif %}
+    {% if perfil.activo %}
+      <h2 class="mt-6 text-lg font-semibold">Retirar el rol</h2>
+      {% if alojamientos %}
+        <p class="mt-2 text-sm text-suave">No se puede retirar el rol mientras tenga animales a su cargo.</p>
+      {% else %}
+        <p class="mt-2 text-sm text-suave">El perfil se desactiva y sus datos quedan guardados.</p>
+        <a href="{% url 'panel:retirar_rol' perfil.pk %}"
+           class="boton-peligro mt-3">Retirar el rol de hogar de tránsito</a>
+      {% endif %}
+    {% endif %}
+    <a href="{% url 'panel:hogares' %}" class="enlace-volver mt-6">Volver a Hogares de tránsito</a>
+  </section>
+{% endblock %}

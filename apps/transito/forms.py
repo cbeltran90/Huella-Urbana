@@ -4,6 +4,7 @@ from django.contrib.gis.geos import Point
 from apps.fichas.models import FichaAnimal
 
 from . import servicios
+from .moderacion import CON_ROL, SIN_ROL
 
 
 class PerfilTransitoForm(forms.Form):
@@ -80,3 +81,18 @@ class SolicitudTransitoForm(forms.Form):
         if latitud is None or longitud is None:
             return None
         return Point(longitud, latitud, srid=4326)
+
+
+class FiltroHogaresForm(forms.Form):
+    """Filtros del listado de hogares de tránsito del panel. Todos son opcionales."""
+
+    q = forms.CharField(label="Correo o nombre de usuario", required=False, max_length=150)
+    estado = forms.ChoiceField(
+        label="Rol de hogar",
+        required=False,
+        choices=[
+            ("", "Todos"),
+            (CON_ROL, "Con el rol de hogar"),
+            (SIN_ROL, "Sin el rol (perfil desactivado)"),
+        ],
+    )
