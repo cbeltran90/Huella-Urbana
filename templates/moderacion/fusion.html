@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "panel/base.html" %}
 {% load static %}
-{% block titulo %}Comparar fichas · Huella Urbana{% endblock %}
-{% block contenido %}
+{% block titulo %}Comparar fichas · Fusiones de fichas · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
   <section class="mx-auto max-w-4xl">
     <h1 class="text-2xl font-bold">Comparar fichas</h1>
     {% for error in form.non_field_errors %}
@@ -33,7 +33,7 @@
     {% else %}
       <p class="mt-4 text-sm">{{ sugerencia.get_estado_display }}.</p>
     {% endif %}
-    <a href="{% url 'moderacion:fusiones' %}"
+    <a href="{% url 'panel:fusiones' %}"
        class="mt-4 inline-block min-h-11 py-2 underline">Volver a la cola</a>
   </section>
 {% endblock %}

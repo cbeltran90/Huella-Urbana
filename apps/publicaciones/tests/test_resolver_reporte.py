@@ -37,11 +37,11 @@ def reporte(ana, beto):
 
 
 def resolver(cliente, reporte, **datos):
-    return cliente.post(reverse("moderacion:reporte", args=[reporte.pk]), datos)
+    return cliente.post(reverse("panel:reporte", args=[reporte.pk]), datos)
 
 
 def test_la_cola_es_solo_de_moderadores_y_lista_los_pendientes(entrar, reporte, ana, moderadora):
-    url = reverse("moderacion:cola")
+    url = reverse("panel:reportes")
 
     assert entrar(ana).get(url).status_code == 404
     respuesta = entrar(moderadora).get(url)
@@ -53,8 +53,8 @@ def test_la_cola_filtra_por_estado(entrar, reporte, moderadora):
     cliente = entrar(moderadora)
     resolver(cliente, reporte, descartar="1")
 
-    pendientes = cliente.get(reverse("moderacion:cola")).content.decode()
-    descartados = cliente.get(reverse("moderacion:cola") + "?estado=descartado").content.decode()
+    pendientes = cliente.get(reverse("panel:reportes")).content.decode()
+    descartados = cliente.get(reverse("panel:reportes") + "?estado=descartado").content.decode()
 
     assert "Datos falsos" not in pendientes
     assert "Datos falsos" in descartados

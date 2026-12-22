@@ -2,6 +2,7 @@ from django.urls import path
 
 from apps.cuentas import vistas_moderacion as cuentas
 from apps.imagenes import views as imagenes
+from apps.moderacion import views as moderacion
 from apps.transito import vistas_panel as transito
 
 from . import views
@@ -10,6 +11,10 @@ app_name = "panel"
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
+    path("reportes/", moderacion.cola, name="reportes"),
+    path("reportes/<int:pk>/", moderacion.reporte, name="reporte"),
+    path("fusiones/", moderacion.fusiones, name="fusiones"),
+    path("fusiones/<int:pk>/", moderacion.fusion, name="fusion"),
     path("usuarios/", cuentas.usuarios, name="usuarios"),
     path("usuarios/<int:pk>/", cuentas.usuario, name="usuario"),
     path("usuarios/<int:pk>/suspender/", cuentas.suspender, name="suspender"),

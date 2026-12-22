@@ -21,14 +21,14 @@ def contadores():
             "cantidad": ReporteModeracion.objects.filter(
                 estado=ReporteModeracion.Estado.PENDIENTE
             ).count(),
-            "url": reverse("moderacion:cola"),
+            "url": reverse("panel:reportes"),
         },
         {
             "titulo": "Fusiones sugeridas",
             "cantidad": SugerenciaFusion.objects.filter(
                 estado=SugerenciaFusion.Estado.PENDIENTE
             ).count(),
-            "url": reverse("moderacion:fusiones"),
+            "url": reverse("panel:fusiones"),
         },
         {
             "titulo": "Imágenes para revisar",

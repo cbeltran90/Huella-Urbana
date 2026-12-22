@@ -41,6 +41,8 @@ def test_las_secciones_ya_no_estan_sueltas_en_el_menu_de_la_cuenta(rf):
 
     assert reverse("panel:usuarios") not in html
     assert reverse("panel:imagenes") not in html
+    assert reverse("panel:reportes") not in html
+    assert reverse("panel:fusiones") not in html
 
 
 def test_el_admin_de_django_se_llama_administracion(rf):

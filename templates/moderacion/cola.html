@@ -1,6 +1,6 @@
-{% extends "base.html" %}
-{% block titulo %}Reportes de publicaciones · Huella Urbana{% endblock %}
-{% block contenido %}
+{% extends "panel/base.html" %}
+{% block titulo %}Reportes · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
   <section class="mx-auto max-w-2xl">
     <h1 class="text-2xl font-bold">Reportes de publicaciones</h1>
     <nav class="mt-3 flex flex-wrap gap-4" aria-label="Filtrar por estado">
@@ -13,7 +13,7 @@
       <ul class="mt-4 space-y-3">
         {% for r in reportes %}
           <li class="panel p-4">
-            <a href="{% url 'moderacion:reporte' r.pk %}" class="block min-h-11">
+            <a href="{% url 'panel:reporte' r.pk %}" class="block min-h-11">
               <span class="font-semibold">{{ r.get_motivo_display }}</span>
               <span class="block text-sm text-suave">
                 {{ r.publicacion.get_tipo_display }} · {{ r.fecha|date:"j/n/Y H:i" }}
