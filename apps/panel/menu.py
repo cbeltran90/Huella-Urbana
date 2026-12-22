@@ -9,6 +9,7 @@ from django.urls import reverse
 SECCIONES = [
     ("Inicio", "panel:inicio"),
     ("Reportes", "panel:reportes"),
+    ("Publicaciones", "panel:publicaciones"),
     ("Fusiones de fichas", "panel:fusiones"),
     ("Imágenes para revisar", "panel:imagenes"),
     ("Usuarios", "panel:usuarios"),

@@ -1,0 +1,80 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Publicaciones · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <h1 class="text-2xl font-bold">Publicaciones</h1>
+  <p class="mt-1 text-sm text-suave">
+    Todas las publicaciones, de la más nueva a la más vieja. Es solo de consulta: si una es indebida, reportala desde su página y resolvela en Reportes.
+  </p>
+  <form method="get" class="panel mt-4 grid gap-3 p-4 sm:grid-cols-3">
+    <div>
+      <label for="{{ form.q.id_for_label }}" class="titulo-campo">{{ form.q.label }}</label>
+      <input type="search"
+             name="q"
+             id="{{ form.q.id_for_label }}"
+             value="{{ form.q.value|default_if_none:'' }}"
+             class="campo mt-1">
+    </div>
+    <div>
+      <label for="{{ form.tipo.id_for_label }}" class="titulo-campo">{{ form.tipo.label }}</label>
+      <select name="tipo" id="{{ form.tipo.id_for_label }}" class="campo mt-1">
+        {% for valor, texto in form.fields.tipo.choices %}
+          <option value="{{ valor }}"
+                  {% if form.tipo.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="{{ form.estado.id_for_label }}" class="titulo-campo">{{ form.estado.label }}</label>
+      <select name="estado" id="{{ form.estado.id_for_label }}" class="campo mt-1">
+        {% for valor, texto in form.fields.estado.choices %}
+          <option value="{{ valor }}"
+                  {% if form.estado.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex flex-wrap gap-3 sm:col-span-3">
+      <button type="submit" class="boton-secundario">Filtrar</button>
+      <a href="{% url 'panel:publicaciones' %}"
+         class="inline-flex min-h-11 items-center underline">Limpiar filtros</a>
+    </div>
+  </form>
+  {% if publicaciones %}
+    <ul class="mt-4 space-y-3">
+      {% for publicacion in publicaciones %}
+        <li class="panel p-4 text-sm">
+          <p>
+            {% if publicacion.estado == "eliminada" %}
+              <span class="font-semibold">{{ publicacion.get_tipo_display }}{% if publicacion.ficha %}: {{ publicacion.ficha }}{% endif %}</span>
+            {% else %}
+              <a href="{% url 'publicaciones:detalle' publicacion.pk %}"
+                 class="font-semibold underline">{{ publicacion.get_tipo_display }}{% if publicacion.ficha %}: {{ publicacion.ficha }}{% endif %}</a>
+            {% endif %}
+            <span class="insignia ml-1">{{ publicacion.get_estado_display }}</span>
+            {% if publicacion.etiqueta_urgente %}<span class="insignia ml-1">Urgente</span>{% endif %}
+          </p>
+          <p class="mt-1 text-suave">
+            {% if publicacion.autor and publicacion.autor.estado_cuenta != "eliminada" %}
+              Publicó <a href="{% url 'panel:usuario' publicacion.autor.pk %}"
+    class="underline">{{ publicacion.autor.nombre_usuario }}</a>
+            {% else %}
+              Publicó una cuenta eliminada
+            {% endif %}
+            el {{ publicacion.fecha|date:"d/m/Y H:i" }}
+            {% if publicacion.fecha_eliminacion %}· Eliminada el {{ publicacion.fecha_eliminacion|date:"d/m/Y H:i" }}{% endif %}
+          </p>
+          {% if publicacion.descripcion %}<p class="mt-1">{{ publicacion.descripcion|truncatechars:120 }}</p>{% endif %}
+          {% if publicacion.reportes_pendientes %}
+            <p class="mt-1">
+              <a href="{% url 'panel:reportes' %}" class="underline">{{ publicacion.reportes_pendientes }} reporte{{ publicacion.reportes_pendientes|pluralize }} pendiente{{ publicacion.reportes_pendientes|pluralize }}</a>
+            </p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if hay_mas %}
+      <p class="mt-4 text-sm text-suave">Hay más resultados. Usá la búsqueda o los filtros para acotarlos.</p>
+    {% endif %}
+  {% else %}
+    <p class="panel mt-6 text-center text-suave">No hay publicaciones que coincidan con la búsqueda.</p>
+  {% endif %}
+{% endblock %}

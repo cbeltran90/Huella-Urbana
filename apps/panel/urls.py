@@ -4,6 +4,7 @@ from apps.cuentas import vistas_moderacion as cuentas
 from apps.imagenes import views as imagenes
 from apps.moderacion import views as moderacion
 from apps.publicaciones import views as publicaciones
+from apps.publicaciones import vistas_panel as publicaciones_panel
 from apps.transito import vistas_panel as transito
 
 from . import views
@@ -16,6 +17,7 @@ urlpatterns = [
     path("reportes/<int:pk>/", moderacion.reporte, name="reporte"),
     path("fusiones/", moderacion.fusiones, name="fusiones"),
     path("fusiones/<int:pk>/", moderacion.fusion, name="fusion"),
+    path("publicaciones/", publicaciones_panel.publicaciones, name="publicaciones"),
     path("silvestres/", publicaciones.silvestres, name="silvestres"),
     path("usuarios/", cuentas.usuarios, name="usuarios"),
     path("usuarios/<int:pk>/", cuentas.usuario, name="usuario"),
