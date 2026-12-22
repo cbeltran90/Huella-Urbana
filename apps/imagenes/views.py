@@ -13,6 +13,7 @@ from . import moderacion
 from .models import Fotografia
 
 ACCIONES = ("aprobar", "quitar", "eliminar")
+LIMITE_REVISADAS = 50
 
 
 def _cola(request, error=None):
@@ -24,9 +25,23 @@ def _cola(request, error=None):
     return render(request, "imagenes/revision.html", contexto)
 
 
+def _revisadas(request):
+    encontradas = list(moderacion.revisadas()[: LIMITE_REVISADAS + 1])
+    contexto = {
+        "revisadas": encontradas[:LIMITE_REVISADAS],
+        "hay_mas": len(encontradas) > LIMITE_REVISADAS,
+    }
+    return render(request, "imagenes/revisadas.html", contexto)
+
+
 @panel_requerido
 def revision(request):
-    """La cola de fotos marcadas, cada una con dónde aparece y quién la subió."""
+    """La cola de fotos marcadas, cada una con dónde aparece y quién la subió.
+
+    Con "?ver=revisadas" muestra, en cambio, las que ya se aprobaron.
+    """
+    if request.GET.get("ver") == "revisadas":
+        return _revisadas(request)
     return _cola(request)
 
 
