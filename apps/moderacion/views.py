@@ -45,11 +45,19 @@ def reportar_publicacion(request, pk):
 
 @panel_requerido
 def cola(request):
-    """La cola de reportes para moderadores: por defecto, los pendientes (CU-45, paso 1)."""
+    """La cola de reportes para moderadores: por defecto, los pendientes (CU-45, paso 1).
+
+    Los pendientes van del más viejo al más nuevo, para atenderlos en orden. Los resueltos y
+    los descartados son el historial: del resuelto más recientemente al más viejo.
+    """
     estado = request.GET.get("estado", ReporteModeracion.Estado.PENDIENTE)
-    reportes_ = ReporteModeracion.objects.select_related("publicacion", "reportante")
+    reportes_ = ReporteModeracion.objects.select_related(
+        "publicacion", "reportante", "resuelto_por"
+    )
     if estado in ReporteModeracion.Estado.values:
         reportes_ = reportes_.filter(estado=estado)
+    if estado in (ReporteModeracion.Estado.RESUELTO, ReporteModeracion.Estado.DESCARTADO):
+        reportes_ = reportes_.order_by("-fecha_resolucion", "-pk")
     contexto = {
         "reportes": reportes_,
         "estado": estado,

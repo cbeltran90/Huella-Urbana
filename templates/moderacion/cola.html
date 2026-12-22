@@ -20,6 +20,12 @@
                 · {{ r.get_estado_display }}
               </span>
               {% if r.comentario %}<span class="block text-sm">{{ r.comentario|truncatechars:120 }}</span>{% endif %}
+              {% if r.estado != "pendiente" %}
+                <span class="block text-sm text-suave">
+                  {{ r.get_estado_display }} por {{ r.resuelto_por.nombre_usuario|default:"un moderador" }}
+                  el {{ r.fecha_resolucion|date:"j/n/Y H:i" }}
+                </span>
+              {% endif %}
             </a>
           </li>
         {% endfor %}
