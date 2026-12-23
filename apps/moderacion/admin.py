@@ -1,24 +1,24 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from apps.cuentas.permisos_admin import es_moderador_o_administrador
+from apps.cuentas.permisos_admin import es_administrador
 
 from .models import ReporteModeracion
 
 
 @admin.register(ReporteModeracion)
 class ReporteModeracionAdmin(ModelAdmin):
-    """Reportes de publicaciones: los ven el moderador y el administrador."""
+    """Reportes de publicaciones, para el administrador (el moderador usa el panel)."""
 
     list_display = ("id", "publicacion", "motivo", "estado", "reportante", "fecha")
     list_filter = ("estado", "motivo")
     search_fields = ("comentario", "reportante__nombre_usuario")
 
     def has_module_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_view_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_add_permission(self, request):
         return False

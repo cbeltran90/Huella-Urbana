@@ -4,7 +4,7 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from unfold.admin import ModelAdmin
 
-from apps.cuentas.permisos_admin import es_moderador_o_administrador
+from apps.cuentas.permisos_admin import es_administrador
 
 from . import servicios
 from .models import Alojamiento, PerfilTransito, Postulacion
@@ -12,7 +12,7 @@ from .models import Alojamiento, PerfilTransito, Postulacion
 
 @admin.register(PerfilTransito)
 class PerfilTransitoAdmin(ModelAdmin):
-    """Perfiles de hogar de tránsito: los ven el moderador y el administrador.
+    """Perfiles de hogar de tránsito, para el administrador (el moderador usa el panel).
 
     Son solo de consulta: los completa cada persona. Lo único que se hace desde
     acá es retirar el rol de hogar de tránsito.
@@ -33,10 +33,10 @@ class PerfilTransitoAdmin(ModelAdmin):
     actions = ["retirar_rol"]
 
     def has_module_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_view_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_add_permission(self, request):
         return False
@@ -48,7 +48,7 @@ class PerfilTransitoAdmin(ModelAdmin):
         return False
 
     def has_retirar_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     @admin.action(description="Retirar el rol de hogar de tránsito", permissions=["retirar"])
     def retirar_rol(self, request, queryset):
@@ -90,16 +90,16 @@ class AlojamientoAdmin(ModelAdmin):
     date_hierarchy = "fecha_ingreso"
 
     def has_module_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_view_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_add_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_change_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -116,10 +116,10 @@ class PostulacionAdmin(ModelAdmin):
     date_hierarchy = "fecha"
 
     def has_module_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_view_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_add_permission(self, request):
         return False

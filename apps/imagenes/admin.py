@@ -3,7 +3,7 @@ from django.core.files.storage import default_storage
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 
-from apps.cuentas.permisos_admin import es_moderador_o_administrador
+from apps.cuentas.permisos_admin import es_administrador
 
 from .models import Fotografia
 
@@ -25,10 +25,10 @@ class RevisionFilter(admin.SimpleListFilter):
 
 @admin.register(Fotografia)
 class FotografiaAdmin(ModelAdmin):
-    """Fotografías: las ven el moderador y el administrador, solo para consultar.
+    """Fotografías, para que el administrador las consulte.
 
     La revisión de las fotos marcadas (aprobar, quitar la foto o eliminar la publicación) se
-    hace en la página "Imágenes para revisar" (apps.imagenes.views).
+    hace en "Imágenes para revisar", dentro del panel de moderación (apps.imagenes.views).
     """
 
     list_display = (
@@ -53,10 +53,10 @@ class FotografiaAdmin(ModelAdmin):
         )
 
     def has_module_permission(self, request):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_view_permission(self, request, obj=None):
-        return es_moderador_o_administrador(request)
+        return es_administrador(request)
 
     def has_add_permission(self, request):
         return False
