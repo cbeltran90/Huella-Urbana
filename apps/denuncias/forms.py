@@ -4,11 +4,14 @@ from apps.core.filtros import NoOfensivo
 from apps.fichas.forms import CLASE_CAMPO, MENSAJE_TEXTO_OFENSIVO
 from apps.imagenes.forms import MAX_FOTOS, TIPOS_DE_IMAGEN, CampoVariosArchivos
 
+from .moderacion import DECLARADAS, SIN_CANAL, SIN_DECLARAR
+
 MAX_DESCRIPCION = 1000
 MENSAJE_DESCRIPCION = "Contá qué pasa"
 MENSAJE_UBICACION = "Marcá en el mapa dónde pasa"
 MENSAJE_FOTOS = "Subí al menos una foto"
 MENSAJE_MUCHAS_FOTOS = f"Podés subir hasta {MAX_FOTOS} fotos"
+MENSAJE_RANGO_INVALIDO = "Rango de fechas inválido"
 
 
 class DenunciaForm(forms.Form):
@@ -58,3 +61,36 @@ class EnvioForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["codigo_seguimiento"].widget.attrs["class"] = CLASE_CAMPO
+
+
+class FiltroDenunciasForm(forms.Form):
+    """Filtros del historial de denuncias del panel. Todos son opcionales.
+
+    Si "desde" es posterior a "hasta" avisa que el rango es inválido y no filtra por fecha.
+    """
+
+    desde = forms.DateField(
+        label="Desde", required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    hasta = forms.DateField(
+        label="Hasta", required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    envio = forms.ChoiceField(
+        label="Estado de envío",
+        required=False,
+        choices=[
+            ("", "Todas"),
+            (DECLARADAS, "Declaradas como enviadas"),
+            (SIN_DECLARAR, "Sin declarar"),
+            (SIN_CANAL, "Sin canal elegido"),
+        ],
+    )
+
+    def clean(self):
+        datos = super().clean()
+        desde, hasta = datos.get("desde"), datos.get("hasta")
+        if desde and hasta and desde > hasta:
+            self.add_error(None, MENSAJE_RANGO_INVALIDO)
+            datos.pop("desde")
+            datos.pop("hasta")
+        return datos

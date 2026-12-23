@@ -19,6 +19,7 @@ SECCIONES = [
     ("Alojamientos", "panel:alojamientos"),
     ("Postulaciones", "panel:postulaciones"),
     ("Fauna silvestre", "panel:silvestres"),
+    ("Denuncias", "panel:denuncias"),
 ]
 
 

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.cuentas import vistas_moderacion as cuentas
+from apps.denuncias import vistas_panel as denuncias
 from apps.imagenes import views as imagenes
 from apps.moderacion import views as moderacion
 from apps.publicaciones import views as publicaciones
@@ -32,4 +33,5 @@ urlpatterns = [
     path("hogares/<int:pk>/retirar/", transito.retirar_rol, name="retirar_rol"),
     path("alojamientos/", transito.alojamientos, name="alojamientos"),
     path("postulaciones/", transito.postulaciones, name="postulaciones"),
+    path("denuncias/", denuncias.denuncias, name="denuncias"),
 ]
