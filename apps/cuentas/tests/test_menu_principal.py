@@ -37,10 +37,10 @@ def test_con_sesion_ofrece_hogar_y_familia_y_hogar_de_transito(rf):
     assert reverse("transito:perfil_transito") in html
 
 
-def test_un_usuario_comun_no_ve_moderacion(rf):
-    assert reverse("admin:index") not in menu(rf, cuenta())
+@pytest.mark.parametrize("rol", [Rol.REGISTRADO, Rol.MODERADOR])
+def test_solo_el_administrador_ve_el_admin_de_django(rf, rol):
+    assert reverse("admin:index") not in menu(rf, cuenta(rol))
 
 
-@pytest.mark.parametrize("rol", [Rol.MODERADOR, Rol.ADMINISTRADOR])
-def test_moderadores_y_administradores_ven_moderacion(rf, rol):
-    assert reverse("admin:index") in menu(rf, cuenta(rol))
+def test_el_administrador_ve_el_admin_de_django(rf):
+    assert reverse("admin:index") in menu(rf, cuenta(Rol.ADMINISTRADOR))

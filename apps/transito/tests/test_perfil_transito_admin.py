@@ -75,7 +75,7 @@ def registros_de(usuario):
 
 
 @pytest.mark.django_db
-def test_el_moderador_ve_la_lista_de_perfiles(client, moderador):
+def test_el_administrador_ve_la_lista_de_perfiles(client, administrador):
     hogar("ana")
 
     respuesta = client.get(lista())
@@ -85,10 +85,13 @@ def test_el_moderador_ve_la_lista_de_perfiles(client, moderador):
 
 
 @pytest.mark.django_db
-def test_el_administrador_ve_la_lista_de_perfiles(client, administrador):
+def test_el_moderador_no_entra_al_admin(client, moderador):
     hogar("ana")
 
-    assert client.get(lista()).status_code == 200
+    respuesta = client.get(lista())
+
+    assert respuesta.status_code == 302
+    assert respuesta["Location"].startswith(reverse("admin:login"))
 
 
 @pytest.mark.django_db
@@ -105,7 +108,7 @@ def test_una_persona_registrada_no_entra_al_panel(client):
 
 
 @pytest.mark.django_db
-def test_se_busca_por_correo_y_por_nombre(client, moderador):
+def test_se_busca_por_correo_y_por_nombre(client, administrador):
     hogar("ana")
     hogar("beto")
 
@@ -119,7 +122,7 @@ def test_se_busca_por_correo_y_por_nombre(client, moderador):
 
 
 @pytest.mark.django_db
-def test_la_lista_se_puede_filtrar_por_activos(client, moderador):
+def test_la_lista_se_puede_filtrar_por_activos(client, administrador):
     hogar("ana")
     hogar("beto", activo=False)
 
@@ -130,9 +133,7 @@ def test_la_lista_se_puede_filtrar_por_activos(client, moderador):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("quien", ["moderador", "administrador"])
-def test_nadie_crea_edita_ni_borra_perfiles_desde_el_panel(client, request, quien):
-    request.getfixturevalue(quien)
+def test_nadie_crea_edita_ni_borra_perfiles_desde_el_panel(client, administrador):
     perfil = hogar("ana")
 
     assert client.get(reverse("admin:transito_perfiltransito_add")).status_code == 403
@@ -145,7 +146,7 @@ def test_nadie_crea_edita_ni_borra_perfiles_desde_el_panel(client, request, quie
 
 
 @pytest.mark.django_db
-def test_la_lista_ofrece_la_accion_de_retirar_el_rol(client, moderador):
+def test_la_lista_ofrece_la_accion_de_retirar_el_rol(client, administrador):
     hogar("ana")
 
     contenido = client.get(lista()).content.decode()
@@ -157,7 +158,7 @@ def test_la_lista_ofrece_la_accion_de_retirar_el_rol(client, moderador):
 
 
 @pytest.mark.django_db
-def test_elegir_la_accion_pide_confirmar_y_no_cambia_nada(client, moderador):
+def test_elegir_la_accion_pide_confirmar_y_no_cambia_nada(client, administrador):
     perfil = hogar("ana")
 
     respuesta = elegir_accion(client, perfil)
@@ -174,7 +175,7 @@ def test_elegir_la_accion_pide_confirmar_y_no_cambia_nada(client, moderador):
 
 
 @pytest.mark.django_db
-def test_confirmar_retira_el_rol_y_deja_constancia(client, moderador):
+def test_confirmar_retira_el_rol_y_deja_constancia(client, administrador):
     perfil = hogar("ana")
 
     respuesta = confirmar_accion(client, perfil)
@@ -184,21 +185,11 @@ def test_confirmar_retira_el_rol_y_deja_constancia(client, moderador):
     assert perfil.activo is False
     assert servicios.es_hogar_de_transito(perfil.usuario) is False
     entrada = registros_de(perfil.usuario).get()
-    assert entrada.user == moderador
+    assert entrada.user == administrador
 
 
 @pytest.mark.django_db
-def test_el_administrador_tambien_confirma_el_retiro(client, administrador):
-    perfil = hogar("ana")
-
-    confirmar_accion(client, perfil)
-
-    perfil.refresh_from_db()
-    assert perfil.activo is False
-
-
-@pytest.mark.django_db
-def test_confirmar_avisa_cuantos_roles_se_retiraron(client, moderador):
+def test_confirmar_avisa_cuantos_roles_se_retiraron(client, administrador):
     ana = hogar("ana")
     beto = hogar("beto")
 
@@ -209,7 +200,7 @@ def test_confirmar_avisa_cuantos_roles_se_retiraron(client, moderador):
 
 
 @pytest.mark.django_db
-def test_con_animales_a_cargo_no_se_retira_y_el_panel_lo_avisa(client, moderador, monkeypatch):
+def test_con_animales_a_cargo_no_se_retira_y_el_panel_lo_avisa(client, administrador, monkeypatch):
     perfil = hogar("ana")
     monkeypatch.setattr(servicios, "tiene_animales_a_cargo", lambda usuario: True)
 
@@ -223,7 +214,7 @@ def test_con_animales_a_cargo_no_se_retira_y_el_panel_lo_avisa(client, moderador
 
 
 @pytest.mark.django_db
-def test_un_perfil_ya_desactivado_se_avisa_y_no_se_registra_de_nuevo(client, moderador):
+def test_un_perfil_ya_desactivado_se_avisa_y_no_se_registra_de_nuevo(client, administrador):
     perfil = hogar("ana", activo=False)
 
     respuesta = confirmar_accion(client, perfil, follow=True)

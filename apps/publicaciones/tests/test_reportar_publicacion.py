@@ -128,16 +128,16 @@ def test_el_detalle_ofrece_reportar_a_los_demas_pero_no_al_autor(entrar, ana, be
     assert url(publicacion) not in entrar(ana).get(detalle).content.decode()
 
 
-def test_el_moderador_ve_los_reportes_en_el_admin(client, ana, beto, django_user_model):
+def test_el_administrador_ve_los_reportes_en_el_admin(client, ana, beto, django_user_model):
     reportes.reportar(beto, publicacion_de(ana), Motivo.FALSO)
-    moderador = django_user_model.objects.create_user(
-        "mod@ejemplo.com",
-        "Moderadora",
+    administrador = django_user_model.objects.create_user(
+        "admin@ejemplo.com",
+        "Administradora",
         "clave-de-prueba-1",
         estado_cuenta="activa",
-        rol=Rol.MODERADOR,
+        rol=Rol.ADMINISTRADOR,
     )
-    client.force_login(moderador)
+    client.force_login(administrador)
 
     respuesta = client.get(reverse("admin:moderacion_reportemoderacion_changelist"))
 

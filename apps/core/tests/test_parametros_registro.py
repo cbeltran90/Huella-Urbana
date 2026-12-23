@@ -130,4 +130,7 @@ def test_el_moderador_no_ve_el_historial(client):
     )
     client.force_login(moderador, backend=BACKEND_MODELO)
 
-    assert client.get(reverse(HISTORIAL)).status_code == 403
+    respuesta = client.get(reverse(HISTORIAL))
+
+    assert respuesta.status_code == 302
+    assert "login" in respuesta["Location"]

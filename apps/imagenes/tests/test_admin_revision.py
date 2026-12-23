@@ -31,16 +31,24 @@ def revisar(client, *fotos):
     return client.post(lista(), {"action": ACCION, "_selected_action": [f.pk for f in fotos]})
 
 
-@pytest.mark.parametrize("rol", [Rol.MODERADOR, Rol.ADMINISTRADOR])
-def test_moderadores_y_administradores_ven_el_listado(client, rol):
-    entrar_como(client, rol)
+def test_el_administrador_ve_el_listado(client):
+    entrar_como(client, Rol.ADMINISTRADOR)
     foto()
 
     assert client.get(lista()).status_code == 200
 
 
-def test_el_filtro_de_pendientes_muestra_solo_las_marcadas(client):
+def test_el_moderador_no_entra_al_admin(client):
     entrar_como(client, Rol.MODERADOR)
+
+    respuesta = client.get(lista())
+
+    assert respuesta.status_code == 302
+    assert respuesta["Location"].startswith(reverse("admin:login"))
+
+
+def test_el_filtro_de_pendientes_muestra_solo_las_marcadas(client):
+    entrar_como(client, Rol.ADMINISTRADOR)
     marcada = foto()
     foto(motivo="")
 
@@ -50,9 +58,9 @@ def test_el_filtro_de_pendientes_muestra_solo_las_marcadas(client):
 
 
 def test_el_filtro_de_revisadas_muestra_solo_las_revisadas(client):
-    moderador = entrar_como(client, Rol.MODERADOR)
+    administrador = entrar_como(client, Rol.ADMINISTRADOR)
     revisada = foto(motivo="")
-    revisada.revisada_por = moderador
+    revisada.revisada_por = administrador
     revisada.save()
     foto()
 
@@ -61,8 +69,8 @@ def test_el_filtro_de_revisadas_muestra_solo_las_revisadas(client):
     assert [f.pk for f in respuesta.context["cl"].result_list] == [revisada.pk]
 
 
-def test_desde_el_panel_ya_no_se_revisan_fotos(client):
-    entrar_como(client, Rol.MODERADOR)
+def test_desde_el_admin_ya_no_se_revisan_fotos(client):
+    entrar_como(client, Rol.ADMINISTRADOR)
     fotografia = foto()
 
     revisar(client, fotografia)
