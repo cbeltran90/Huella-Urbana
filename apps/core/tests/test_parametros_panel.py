@@ -39,19 +39,14 @@ def test_el_administrador_ve_los_parametros_en_el_menu(client):
 
 
 @pytest.mark.django_db
-def test_el_moderador_no_tiene_acceso_a_los_parametros(client):
-    entrar(client, Rol.MODERADOR)
+@pytest.mark.parametrize("rol", [Rol.REGISTRADO, Rol.MODERADOR])
+def test_ni_el_registrado_ni_el_moderador_entran_a_los_parametros(client, rol):
+    entrar(client, rol)
 
-    assert client.get(reverse(PARAMETROS)).status_code == 403
+    respuesta = client.get(reverse(PARAMETROS))
 
-
-@pytest.mark.django_db
-def test_el_moderador_no_ve_los_parametros_en_el_menu(client):
-    entrar(client, Rol.MODERADOR)
-
-    respuesta = client.get(reverse("admin:index"))
-
-    assert reverse(PARAMETROS) not in respuesta.content.decode()
+    assert respuesta.status_code == 302
+    assert "login" in respuesta["Location"]
 
 
 @pytest.mark.django_db
@@ -61,18 +56,8 @@ def test_el_moderador_no_puede_cambiar_un_parametro(client):
 
     respuesta = client.post(reverse(PARAMETROS), {"RADIO_DOMICILIO_METROS": 999})
 
-    assert respuesta.status_code == 403
-    assert config.RADIO_DOMICILIO_METROS == antes
-
-
-@pytest.mark.django_db
-def test_un_registrado_no_entra_a_los_parametros(client):
-    entrar(client, Rol.REGISTRADO)
-
-    respuesta = client.get(reverse(PARAMETROS))
-
     assert respuesta.status_code == 302
-    assert "login" in respuesta["Location"]
+    assert config.RADIO_DOMICILIO_METROS == antes
 
 
 @pytest.mark.django_db

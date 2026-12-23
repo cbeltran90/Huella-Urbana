@@ -74,16 +74,8 @@ def test_al_retirar_el_rol_la_columna_cambia(ana, moderador):
 
 
 @pytest.mark.django_db
-def test_la_lista_de_usuarios_muestra_la_columna(client, moderador, ana):
+def test_la_lista_de_usuarios_muestra_la_columna(client, administrador, ana):
     respuesta = client.get(reverse("admin:cuentas_usuario_changelist"))
-
-    assert respuesta.status_code == 200
-    assert "Hogar de tránsito" in respuesta.content.decode()
-
-
-@pytest.mark.django_db
-def test_el_moderador_ve_el_dato_en_el_detalle_del_usuario(client, moderador, ana):
-    respuesta = client.get(reverse("admin:cuentas_usuario_change", args=[ana.pk]))
 
     assert respuesta.status_code == 200
     assert "Hogar de tránsito" in respuesta.content.decode()

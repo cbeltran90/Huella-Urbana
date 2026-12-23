@@ -54,7 +54,7 @@ def test_el_administrador_cambia_el_rol_de_un_usuario(client, root, ana):
     assert respuesta.status_code == 302
     ana.refresh_from_db()
     assert ana.rol == Rol.MODERADOR
-    assert ana.is_staff
+    assert not ana.is_staff
     assert not ana.is_superuser
 
 
@@ -84,7 +84,8 @@ def test_el_cambio_de_rol_queda_en_el_registro_del_panel(client, root, ana):
 def test_un_moderador_no_puede_cambiar_roles(client, moderador, ana):
     respuesta = cambiar(client, ana, rol=Rol.ADMINISTRADOR)
 
-    assert respuesta.status_code == 403
+    assert respuesta.status_code == 302
+    assert respuesta["Location"].startswith(reverse("admin:login"))
     ana.refresh_from_db()
     assert ana.rol == Rol.REGISTRADO
     assert not LogEntry.objects.exists()
@@ -92,9 +93,9 @@ def test_un_moderador_no_puede_cambiar_roles(client, moderador, ana):
 
 @pytest.mark.django_db
 def test_un_moderador_no_puede_crear_ni_borrar_usuarios(client, moderador, ana):
-    assert client.get(reverse("admin:cuentas_usuario_add")).status_code == 403
+    assert client.get(reverse("admin:cuentas_usuario_add")).status_code == 302
     borrar = reverse("admin:cuentas_usuario_delete", args=[ana.pk])
-    assert client.post(borrar, {"post": "yes"}).status_code == 403
+    assert client.post(borrar, {"post": "yes"}).status_code == 302
     assert Usuario.objects.filter(pk=ana.pk).exists()
 
 

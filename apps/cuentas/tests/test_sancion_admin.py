@@ -101,3 +101,14 @@ def test_la_accion_levanta_la_sancion(client, root, ana, sancion_de_ana):
     sancion_de_ana.refresh_from_db()
     assert sancion_de_ana.revocada_en is not None
     assert sancion_de_ana.revocada_por == root
+
+
+@pytest.mark.django_db
+def test_el_buscador_de_usuarios_de_sanciones_funciona(client, root, ana):
+    respuesta = client.get(
+        reverse("admin:autocomplete"),
+        {"term": "ana", "app_label": "cuentas", "model_name": "sancion", "field_name": "usuario"},
+    )
+
+    assert respuesta.status_code == 200
+    assert "Ana" in respuesta.content.decode()
