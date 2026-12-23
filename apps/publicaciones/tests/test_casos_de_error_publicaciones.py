@@ -222,8 +222,11 @@ def test_el_servicio_tampoco_deja_confirmar_a_quien_no_la_tiene_a_cargo(ana, hal
 # --- administración de publicaciones ---
 
 
-def test_eliminar_publicaciones_ya_eliminadas_avisa(client, ana, moderadora):
-    client.force_login(moderadora, backend="django.contrib.auth.backends.ModelBackend")
+def test_eliminar_publicaciones_ya_eliminadas_avisa(client, ana, django_user_model):
+    administrador = django_user_model.objects.create_superuser(
+        "admin@ejemplo.com", "Administradora", CLAVE
+    )
+    client.force_login(administrador, backend="django.contrib.auth.backends.ModelBackend")
     eliminada = hacer_publicacion(ana, estado=Estado.ELIMINADA)
 
     respuesta = client.post(

@@ -31,16 +31,27 @@ def eliminar(client, *publicaciones):
     )
 
 
-@pytest.mark.parametrize("rol", [Rol.MODERADOR, Rol.ADMINISTRADOR])
-def test_moderadores_y_administradores_ven_el_listado(client, rol):
-    entrar_como(client, rol)
+def test_el_administrador_ve_el_listado(client):
+    entrar_como(client, Rol.ADMINISTRADOR)
 
     assert client.get(lista()).status_code == 200
 
 
-@pytest.mark.parametrize("rol", [Rol.MODERADOR, Rol.ADMINISTRADOR])
-def test_la_accion_elimina_las_publicaciones_elegidas(client, ana, rol):
-    entrar_como(client, rol)
+def test_el_moderador_no_entra_al_admin(client, ana):
+    entrar_como(client, Rol.MODERADOR)
+    publicacion = hacer_publicacion(ana)
+
+    respuesta = client.get(lista())
+    eliminar(client, publicacion)
+
+    assert respuesta.status_code == 302
+    assert respuesta["Location"].startswith(reverse("admin:login"))
+    publicacion.refresh_from_db()
+    assert publicacion.estado == Publicacion.Estado.VIGENTE
+
+
+def test_la_accion_elimina_las_publicaciones_elegidas(client, ana):
+    entrar_como(client, Rol.ADMINISTRADOR)
     una = hacer_publicacion(ana)
     otra = hacer_publicacion(ana)
     queda = hacer_publicacion(ana)
@@ -72,7 +83,7 @@ def test_un_usuario_comun_no_puede_eliminar(client, ana):
 
 
 def test_no_se_puede_crear_ni_borrar_una_publicacion_desde_el_panel(client, ana):
-    entrar_como(client, Rol.MODERADOR)
+    entrar_como(client, Rol.ADMINISTRADOR)
     publicacion = hacer_publicacion(ana)
 
     assert client.get(reverse("admin:publicaciones_publicacion_add")).status_code == 403
