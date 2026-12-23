@@ -90,7 +90,7 @@ class UsuarioAdmin(UserAdmin, ModelAdmin):
         return es_administrador(request)
 
     def has_delete_permission(self, request, obj=None):
-        # Nadie puede borrar su propia cuenta desde el panel.
+        # Nadie puede borrar su propia cuenta desde el admin.
         if obj is not None and obj.pk == request.user.pk:
             return False
         return es_administrador(request)
@@ -117,7 +117,7 @@ class UsuarioAdmin(UserAdmin, ModelAdmin):
 
 
 class SancionAltaForm(forms.ModelForm):
-    """Alta desde el panel: la duración y el resto de los datos los fija la regla de sanciones."""
+    """Alta desde el admin: la duración y el resto de los datos los fija la regla de sanciones."""
 
     autor = None  # quien aplica la sanción; lo completa SancionAdmin.get_form
 
@@ -188,7 +188,7 @@ class SancionAdmin(ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         creada = servicios.sancionar(obj.usuario, obj.tipo, obj.motivo, request.user)
-        # El panel sigue trabajando con "obj": se lo completa con lo que guardó la regla.
+        # El admin sigue trabajando con "obj": se lo completa con lo que guardó la regla.
         obj.__dict__.update(creada.__dict__)
 
     @admin.action(description="Levantar las sanciones seleccionadas")
