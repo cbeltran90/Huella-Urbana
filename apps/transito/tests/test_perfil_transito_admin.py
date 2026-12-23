@@ -95,7 +95,7 @@ def test_el_moderador_no_entra_al_admin(client, moderador):
 
 
 @pytest.mark.django_db
-def test_una_persona_registrada_no_entra_al_panel(client):
+def test_una_persona_registrada_no_entra_al_admin(client):
     registrada = Usuario.objects.create_user(
         "reg@example.com", "Reg", CLAVE, estado_cuenta=EstadoCuenta.ACTIVA
     )
@@ -133,7 +133,7 @@ def test_la_lista_se_puede_filtrar_por_activos(client, administrador):
 
 
 @pytest.mark.django_db
-def test_nadie_crea_edita_ni_borra_perfiles_desde_el_panel(client, administrador):
+def test_nadie_crea_edita_ni_borra_perfiles_desde_el_admin(client, administrador):
     perfil = hogar("ana")
 
     assert client.get(reverse("admin:transito_perfiltransito_add")).status_code == 403
@@ -200,7 +200,7 @@ def test_confirmar_avisa_cuantos_roles_se_retiraron(client, administrador):
 
 
 @pytest.mark.django_db
-def test_con_animales_a_cargo_no_se_retira_y_el_panel_lo_avisa(client, administrador, monkeypatch):
+def test_con_animales_a_cargo_no_se_retira_y_el_admin_lo_avisa(client, administrador, monkeypatch):
     perfil = hogar("ana")
     monkeypatch.setattr(servicios, "tiene_animales_a_cargo", lambda usuario: True)
 

@@ -33,7 +33,7 @@ def ana():
 
 
 def cambiar(client, usuario, **cambios):
-    """Envía el formulario de edición del panel con los datos actuales y los cambios pedidos."""
+    """Envía el formulario de edición del admin con los datos actuales y los cambios pedidos."""
     datos = {
         "email": usuario.email,
         "nombre_usuario": usuario.nombre_usuario,
@@ -68,7 +68,7 @@ def test_el_administrador_marca_una_cuenta_como_organizacion(client, root, ana):
 
 
 @pytest.mark.django_db
-def test_el_cambio_de_rol_queda_en_el_registro_del_panel(client, root, ana):
+def test_el_cambio_de_rol_queda_en_el_registro_de_acciones(client, root, ana):
     cambiar(client, ana, rol=Rol.MODERADOR)
 
     entrada = LogEntry.objects.get(

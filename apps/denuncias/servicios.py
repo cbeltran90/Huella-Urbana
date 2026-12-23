@@ -52,7 +52,7 @@ def elegir_canal(denuncia, canal):
     """Guarda el canal que eligió el autor y devuelve la dirección para abrirlo.
 
     Devuelve None (y no guarda nada) si el canal no existe o no está disponible porque falta
-    cargar su dato en el panel. Si elige otro después, queda el último.
+    cargar su dato en los parámetros del admin. Si elige otro después, queda el último.
     """
     if canal == DenunciaMaltrato.Canal.WHATSAPP:
         destino = canales.enlace_whatsapp(texto_para_el_cav(denuncia))

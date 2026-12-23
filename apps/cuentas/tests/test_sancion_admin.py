@@ -40,7 +40,7 @@ def alta(client, **datos):
 
 
 @pytest.mark.django_db
-def test_se_carga_una_sancion_temporal_desde_el_panel(client, root, ana):
+def test_se_carga_una_sancion_temporal_desde_el_admin(client, root, ana):
     respuesta = alta(client, usuario=ana.pk, tipo="temporal", motivo="Publicó contenido ofensivo")
 
     assert respuesta.status_code == 302
@@ -52,7 +52,7 @@ def test_se_carga_una_sancion_temporal_desde_el_panel(client, root, ana):
 
 
 @pytest.mark.django_db
-def test_el_panel_no_deja_sancionar_la_propia_cuenta(client, root):
+def test_el_admin_no_deja_sancionar_la_propia_cuenta(client, root):
     respuesta = alta(client, usuario=root.pk, tipo="temporal", motivo="Motivo")
     assert respuesta.status_code == 200
     assert "No podés sancionar tu propia cuenta" in respuesta.content.decode()
@@ -60,14 +60,14 @@ def test_el_panel_no_deja_sancionar_la_propia_cuenta(client, root):
 
 
 @pytest.mark.django_db
-def test_el_panel_exige_el_motivo(client, root, ana):
+def test_el_admin_exige_el_motivo(client, root, ana):
     respuesta = alta(client, usuario=ana.pk, tipo="temporal", motivo="")
     assert respuesta.status_code == 200
     assert not Sancion.objects.exists()
 
 
 @pytest.mark.django_db
-def test_el_panel_no_deja_sancionar_dos_veces(client, root, ana, sancion_de_ana):
+def test_el_admin_no_deja_sancionar_dos_veces(client, root, ana, sancion_de_ana):
     respuesta = alta(client, usuario=ana.pk, tipo="temporal", motivo="Otro motivo")
     assert respuesta.status_code == 200
     assert "ya tiene una sanción vigente" in respuesta.content.decode()

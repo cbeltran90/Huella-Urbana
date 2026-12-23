@@ -1,7 +1,7 @@
 """Canales oficiales del CAV para derivar denuncias y avistamientos.
 
 No hay integración con el CAV: la persona envía desde su dispositivo, por WhatsApp con el
-mensaje precargado o por el formulario web del organismo. Los datos son parámetros del panel.
+mensaje precargado o por el formulario web del organismo. Los datos son parámetros del admin.
 """
 
 from urllib.parse import quote
