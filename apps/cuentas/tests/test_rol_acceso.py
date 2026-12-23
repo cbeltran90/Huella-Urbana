@@ -12,21 +12,21 @@ def crear(rol, **campos):
 
 
 @pytest.mark.django_db
-def test_un_registrado_no_entra_al_panel():
+def test_un_registrado_no_entra_al_admin():
     usuario = crear(Rol.REGISTRADO)
     assert not usuario.is_staff
     assert not usuario.is_superuser
 
 
 @pytest.mark.django_db
-def test_un_moderador_entra_al_panel_sin_permisos_totales():
+def test_un_moderador_no_entra_al_admin():
     usuario = crear(Rol.MODERADOR)
-    assert usuario.is_staff
+    assert not usuario.is_staff
     assert not usuario.is_superuser
 
 
 @pytest.mark.django_db
-def test_un_administrador_entra_al_panel_con_permisos_totales():
+def test_un_administrador_entra_al_admin_con_permisos_totales():
     usuario = crear(Rol.ADMINISTRADOR)
     assert usuario.is_staff
     assert usuario.is_superuser
@@ -53,7 +53,7 @@ def test_cambiar_el_rol_actualiza_el_acceso():
 
     usuario.rol = Rol.MODERADOR
     usuario.save()
-    assert (usuario.is_staff, usuario.is_superuser) == (True, False)
+    assert (usuario.is_staff, usuario.is_superuser) == (False, False)
 
     usuario.rol = Rol.ADMINISTRADOR
     usuario.save()
@@ -68,9 +68,9 @@ def test_cambiar_el_rol_actualiza_el_acceso():
 def test_guardar_solo_el_rol_tambien_actualiza_el_acceso():
     usuario = crear(Rol.REGISTRADO)
 
-    usuario.rol = Rol.MODERADOR
+    usuario.rol = Rol.ADMINISTRADOR
     usuario.save(update_fields=["rol"])
 
     usuario.refresh_from_db()
     assert usuario.is_staff
-    assert not usuario.is_superuser
+    assert usuario.is_superuser

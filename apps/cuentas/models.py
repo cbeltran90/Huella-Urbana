@@ -107,8 +107,9 @@ class Usuario(AbstractUser):
         self.email_hash = hash_email(self.email)
         # is_active se deriva de estado_cuenta: solo una cuenta activa puede entrar.
         self.is_active = self.estado_cuenta == EstadoCuenta.ACTIVA
-        # El acceso al panel y los permisos totales se derivan del rol (CU-07).
-        self.is_staff = self.rol in (Rol.MODERADOR, Rol.ADMINISTRADOR)
+        # El acceso al admin de Django y los permisos totales son solo del administrador: el
+        # moderador trabaja desde el panel de moderación (apps.panel).
+        self.is_staff = self.rol == Rol.ADMINISTRADOR
         self.is_superuser = self.rol == Rol.ADMINISTRADOR
         campos = kwargs.get("update_fields")
         if campos is not None:
