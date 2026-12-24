@@ -80,7 +80,7 @@ def test_los_pendientes_siguen_del_mas_viejo_al_mas_nuevo(entrar, ana, beto, mod
 def test_el_listado_dice_quien_lo_resolvio_y_cuando(entrar, ana, beto, moderadora):
     publicacion = hacer_publicacion(ana, tipo=Publicacion.Tipo.PELIGROSO)
     caso = resuelto(publicacion, beto, Motivo.FALSO, moderadora, horas_atras=1)
-    cuando = timezone.localtime(caso.fecha_resolucion).strftime("%-d/%-m/%Y %H:%M")
+    cuando = timezone.localtime(caso.fecha_resolucion).strftime("%d/%m/%Y %H:%M")
 
     respuesta = entrar(moderadora).get(reverse("panel:reportes"), {"estado": Estado.RESUELTO})
 

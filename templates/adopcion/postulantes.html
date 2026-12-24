@@ -23,7 +23,7 @@
         {% with hogar=postulacion.usuario.domicilio %}
           <article class="mt-4 rounded border border-borde p-4 text-sm">
             <h2 class="font-semibold">{{ postulacion.usuario.nombre_usuario }}</h2>
-            <p class="text-suave">Se postuló el {{ postulacion.fecha|date:"j/n/Y" }}</p>
+            <p class="text-suave">Se postuló el {{ postulacion.fecha|date:"d/m/Y" }}</p>
             <p class="mt-2">Contacto: {{ postulacion.contacto }}</p>
             <ul class="mt-2 list-inside list-disc text-suave">
               <li>{{ hogar.get_tipo_vivienda_display }}, {{ hogar.tiene_patio|yesno:"con patio,sin patio" }}</li>

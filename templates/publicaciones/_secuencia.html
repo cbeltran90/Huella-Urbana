@@ -3,7 +3,7 @@
   {% for p in publicaciones %}
     <li>
       <a href="{% url 'publicaciones:detalle' p.pk %}" class="underline">{{ p.get_tipo_display }}</a>
-      · {{ p.fecha|date:"j/n/Y" }} · {{ p.get_estado_display }}
+      · {{ p.fecha|date:"d/m/Y" }} · {{ p.get_estado_display }}
     </li>
   {% empty %}
     <li class="text-suave">Todavía no hay publicaciones de esta mascota.</li>

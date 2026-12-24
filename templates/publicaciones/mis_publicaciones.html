@@ -11,7 +11,7 @@
               {{ publicacion.get_tipo_display }}
               {% if publicacion.ficha.nombre %}· {{ publicacion.ficha.nombre }}{% endif %}
             </p>
-            <p class="text-sm text-suave">{{ publicacion.fecha|date:"j/n/Y" }}</p>
+            <p class="text-sm text-suave">{{ publicacion.fecha|date:"d/m/Y" }}</p>
             {% if publicacion.descripcion %}
               <p class="mt-2">{{ publicacion.descripcion|truncatechars:140 }}</p>
             {% endif %}
