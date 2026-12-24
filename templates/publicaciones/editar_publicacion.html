@@ -6,7 +6,7 @@
     <p class="mt-1 text-sm text-suave">
       {{ publicacion.get_tipo_display }}
       {% if publicacion.ficha.nombre %}· {{ publicacion.ficha.nombre }}{% endif %}
-      · {{ publicacion.fecha|date:"j/n/Y" }}
+      · {{ publicacion.fecha|date:"d/m/Y" }}
     </p>
     <form method="post" novalidate class="mt-4 space-y-4">
       {% csrf_token %}

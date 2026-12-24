@@ -13,7 +13,7 @@
       {{ p.get_especie_display|default:"Especie sin dato" }}
       {% if p.tamano %}· {{ p.get_tamano_display }}{% endif %}
       {% if p.color %}· {{ p.color }}{% endif %}
-      · {{ p.fecha|date:"j/n/Y" }}
+      · {{ p.fecha|date:"d/m/Y" }}
       {% if con_punto %}· a {{ p.distancia.m|floatformat:0 }} m{% endif %}
     </span>
     {% if p.etiqueta_urgente %}<span class="block text-sm font-semibold text-peligro">Urgente</span>{% endif %}

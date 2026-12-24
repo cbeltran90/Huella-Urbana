@@ -26,7 +26,7 @@
     </dl>
     <h2 class="mt-4 text-lg font-semibold">Publicación</h2>
     <p class="text-sm text-suave">
-      {{ publicacion.get_tipo_display }} · {{ publicacion.fecha|date:"j/n/Y" }}
+      {{ publicacion.get_tipo_display }} · {{ publicacion.fecha|date:"d/m/Y" }}
       · {{ publicacion.get_estado_display }}
     </p>
     {% if publicacion.descripcion %}<p class="mt-1">{{ publicacion.descripcion }}</p>{% endif %}
@@ -73,7 +73,7 @@
       {% endfor %}
       <p class="mt-4 text-sm">
         {{ reporte.get_estado_display }} por {{ reporte.resuelto_por.nombre_usuario|default:"un moderador" }}
-        el {{ reporte.fecha_resolucion|date:"j/n/Y H:i" }}.
+        el {{ reporte.fecha_resolucion|date:"d/m/Y H:i" }}.
         {% if reporte.resolucion %}{{ reporte.resolucion }}{% endif %}
       </p>
     {% endif %}

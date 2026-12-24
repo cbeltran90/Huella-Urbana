@@ -155,7 +155,7 @@ def test_avisa_al_hogar_y_a_quien_la_entrega(ficha, beto, hogar):
     al_hogar = Notificacion.objects.get(usuario=hogar)
     al_que_entrega = Notificacion.objects.get(usuario=beto)
     assert al_hogar.titulo == "¡Firulais ya está en tu hogar!"
-    assert f"hasta el {fin:%d/%m}" in al_hogar.mensaje
+    assert f"hasta el {fin:%d/%m/%Y}" in al_hogar.mensaje
     assert al_que_entrega.titulo == "Firulais ya está en su hogar de tránsito"
 
 

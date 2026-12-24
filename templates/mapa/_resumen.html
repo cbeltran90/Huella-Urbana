@@ -8,7 +8,7 @@
     {{ publicacion.get_especie_display|default:"Especie sin dato" }}
     {% if publicacion.tamano %}· {{ publicacion.get_tamano_display }}{% endif %}
     {% if publicacion.color %}· {{ publicacion.color }}{% endif %}
-    · {{ publicacion.fecha|date:"j/n/Y" }}
+    · {{ publicacion.fecha|date:"d/m/Y" }}
   </p>
   {% if publicacion.etiqueta_urgente %}<p class="mt-1 text-sm font-semibold text-peligro">Urgente</p>{% endif %}
   {% if foto %}

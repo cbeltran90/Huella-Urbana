@@ -25,7 +25,7 @@ MENSAJE_SIN_HOGAR = "Todavía no se eligió un hogar de tránsito."
 MENSAJE_HOGAR_NO_HABILITADO = (
     "Ese hogar ya no está disponible. Podés cancelar la entrega y elegir otro."
 )
-MENSAJE_AL_HOGAR = "Se queda con vos hasta el {fin:%d/%m}. ¡Gracias por darle un lugar!"
+MENSAJE_AL_HOGAR = "Se queda con vos hasta el {fin:%d/%m/%Y}. ¡Gracias por darle un lugar!"
 MENSAJE_A_QUIEN_ENTREGA = "¡Gracias por todo lo que hiciste!"
 MENSAJE_CANCELADA_AL_HOGAR = "Si seguís con ganas, podés volver a postularte desde la ficha."
 MENSAJE_CANCELADA_A_QUIEN_ENTREGA = "Podés elegir otro hogar desde la ficha."

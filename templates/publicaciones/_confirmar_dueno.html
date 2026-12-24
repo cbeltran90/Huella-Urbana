@@ -4,7 +4,7 @@
   <ul class="mt-2 space-y-2 text-sm">
     {% for extravio in extravios %}
       <li>
-        {{ extravio.autor.nombre_usuario }} lo busca desde el {{ extravio.fecha|date:"j/n/Y" }} ·
+        {{ extravio.autor.nombre_usuario }} lo busca desde el {{ extravio.fecha|date:"d/m/Y" }} ·
         <a href="{% url 'publicaciones:confirmar_dueno' extravio.pk %}"
            class="inline-flex min-h-11 items-center underline">Es el dueño</a>
       </li>
