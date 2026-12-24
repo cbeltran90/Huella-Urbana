@@ -51,9 +51,10 @@ def confirmar(client, **cambios):
 
 
 def registros():
-    return LogEntry.objects.filter(
-        content_type=ContentType.objects.get_for_model(Config), object_id="Config"
-    )
+    # Constance registra el cambio con el tipo de contenido del propio modelo Config (desde la
+    # versión 4.6 es un proxy), no con el del modelo concreto.
+    tipo = ContentType.objects.get_for_model(Config, for_concrete_model=False)
+    return LogEntry.objects.filter(content_type=tipo, object_id="Config")
 
 
 @pytest.mark.django_db
