@@ -3,6 +3,7 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
+from apps.imagenes.recorte import de_la_foto
 from apps.imagenes.servicios import registrar_fotografia
 
 from .models import FichaAnimal
@@ -129,10 +130,16 @@ def editar_ficha(ficha, datos):
     return _buscar_duplicados(ficha)
 
 
-def agregar_fotografias(ficha, autor, archivos):
-    """Guarda las fotos de la ficha. 'ImagenInvalida' si alguna no sirve (la vista decide)."""
+def agregar_fotografias(ficha, autor, archivos, recortes=()):
+    """Guarda las fotos de la ficha. 'ImagenInvalida' si alguna no sirve (la vista decide).
+
+    'recortes': el recorte de la miniatura de cada foto, en el mismo orden (puede faltar).
+    """
     fotos = [
-        registrar_fotografia(archivo=archivo, autor=autor, ficha=ficha) for archivo in archivos
+        registrar_fotografia(
+            archivo=archivo, autor=autor, ficha=ficha, recorte=de_la_foto(recortes, indice)
+        )
+        for indice, archivo in enumerate(archivos)
     ]
     _buscar_duplicados(ficha)  # con fotos nuevas puede aparecer un parecido visual
     return fotos

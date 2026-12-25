@@ -8,6 +8,7 @@ from apps.fichas.servicios import (
     crear_ficha_en_adopcion,
     crear_ficha_sin_responsable,
 )
+from apps.imagenes.recorte import de_la_foto
 from apps.imagenes.servicios import registrar_fotografia
 
 from . import avisos, ubicacion
@@ -26,6 +27,7 @@ def publicar_extravio(
     descripcion="",
     archivo=None,
     punto=None,
+    recorte=None,
 ):
     """Publica el extravío de una ficha propia o de un animal nuevo.
 
@@ -46,7 +48,7 @@ def publicar_extravio(
         lugar = ubicacion.registrar_domicilio(usuario, punto)
 
     if archivo is not None:
-        registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha)
+        registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha, recorte=recorte)
 
     return Publicacion.objects.create(
         tipo=Publicacion.Tipo.EXTRAVIO,
@@ -73,6 +75,7 @@ def publicar_hallazgo(
     estado_aparente="",
     descripcion="",
     tiene_consigo=False,
+    recorte=None,
 ):
     """Publica el hallazgo de un animal con una ficha nueva en "sin responsable".
 
@@ -83,7 +86,7 @@ def publicar_hallazgo(
     Lanza 'ImagenInvalida' si la foto no sirve; no queda nada a medias (transacción).
     """
     ficha = crear_ficha_sin_responsable(animal, cuidador=usuario if tiene_consigo else None)
-    registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha)
+    registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha, recorte=recorte)
     return Publicacion.objects.create(
         tipo=Publicacion.Tipo.HALLAZGO,
         autor=usuario,
@@ -108,6 +111,7 @@ def publicar_peligroso(
     especie="",
     estado_aparente="",
     descripcion="",
+    recorte=None,
 ):
     """Publica el avistamiento de un animal peligroso con la ubicación EXACTA.
 
@@ -123,7 +127,7 @@ def publicar_peligroso(
         FichaAnimal.Especie.GATO,
     )
     ficha = crear_ficha_sin_responsable({"especie": especie}) if con_ficha else None
-    foto = registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha)
+    foto = registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha, recorte=recorte)
     publicacion = Publicacion.objects.create(
         tipo=Publicacion.Tipo.PELIGROSO,
         autor=usuario,
@@ -209,7 +213,9 @@ def marcar_derivado(publicacion, usuario):
 
 
 @transaction.atomic
-def _crear_alta_en_adopcion(usuario, *, animal, archivos, descripcion, telefono_visible, punto):
+def _crear_alta_en_adopcion(
+    usuario, *, animal, archivos, recortes, descripcion, telefono_visible, punto
+):
     lugar = ubicacion.punto_de_domicilio(usuario)
     if lugar is None:
         if punto is None:
@@ -217,8 +223,9 @@ def _crear_alta_en_adopcion(usuario, *, animal, archivos, descripcion, telefono_
         lugar = ubicacion.registrar_domicilio(usuario, punto)
 
     ficha = crear_ficha_en_adopcion(animal, cuidador=usuario)
-    for archivo in archivos:
-        registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha)
+    for indice, archivo in enumerate(archivos):
+        recorte = de_la_foto(recortes, indice)
+        registrar_fotografia(archivo=archivo, autor=usuario, ficha=ficha, recorte=recorte)
 
     return Publicacion.objects.create(
         tipo=Publicacion.Tipo.ADOPCION,
@@ -235,10 +242,20 @@ def _crear_alta_en_adopcion(usuario, *, animal, archivos, descripcion, telefono_
     )
 
 
-def alta_en_adopcion(usuario, *, animal, archivos, punto=None, descripcion="", telefono_visible=""):
+def alta_en_adopcion(
+    usuario,
+    *,
+    animal,
+    archivos,
+    recortes=(),
+    punto=None,
+    descripcion="",
+    telefono_visible="",
+):
     """Alta directa en adopción: ficha nueva en "en adopción" a cargo del usuario y su publicación.
 
     - 'archivos': las fotos (al menos una), todas de la ficha.
+    - 'recortes': el recorte de la miniatura de cada foto, en el mismo orden (puede faltar).
     - 'punto': ubicación indicada por el usuario; solo se usa si no tiene domicilio.
     La publicación sale con la ubicación desplazada del domicilio. Después de guardar todo, se
     avisa a los hogares compatibles; si eso falla, el alta queda igual.
@@ -250,6 +267,7 @@ def alta_en_adopcion(usuario, *, animal, archivos, punto=None, descripcion="", t
         usuario,
         animal=animal,
         archivos=archivos,
+        recortes=recortes,
         descripcion=descripcion,
         telefono_visible=telefono_visible,
         punto=punto,
