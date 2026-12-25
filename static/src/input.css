@@ -3,6 +3,7 @@
 /* Dónde buscar clases utilitarias (rutas relativas a este archivo) */
 @source "../../templates";
 @source "../../apps";
+@source "../js";
 
 /* Fuente: Atkinson Hyperlegible (Braille Institute, licencia OFL), servida desde el sitio */
 @font-face {
