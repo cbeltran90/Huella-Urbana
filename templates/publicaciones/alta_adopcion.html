@@ -44,8 +44,9 @@
       <div x-show="paso === 2">
         <h2 class="font-semibold">Fotos</h2>
         <p class="text-sm text-suave">Subí entre 1 y 5 fotos.</p>
-        <label for="{{ form.fotos.id_for_label }}" class="titulo-campo mt-2">{{ form.fotos.label }}</label>
-        {{ form.fotos }}
+        <label for="{{ form.fotos.id_for_label }}" class="sr-only">{{ form.fotos.label }}</label>
+        <div class="mt-2">{{ form.fotos }}</div>
+        {{ form.recortes }}
         {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
       </div>
       <div x-show="paso === 3">
@@ -90,6 +91,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
   {% if not tiene_domicilio %}
     {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
   {% endif %}

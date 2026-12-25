@@ -46,7 +46,9 @@
                id="{{ form.fotos.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                multiple
+               data-recorte="{{ form.recortes.id_for_label }}"
                class="mt-1 w-full text-sm">
+        {{ form.recortes }}
         <p class="mt-1 text-xs text-suave">JPEG, PNG o WEBP, hasta 10 MB cada una.</p>
         {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
       </div>
@@ -69,4 +71,7 @@
       </div>
     </form>
   </section>
+{% endblock %}
+{% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
 {% endblock %}

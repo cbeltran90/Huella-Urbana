@@ -3,6 +3,8 @@ from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.urls import reverse
 
+from apps.fichas import servicios as fichas
+
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 
 
@@ -54,3 +56,31 @@ def test_la_palabra_foto_no_se_repite_en_pantalla(client, ana, nombre):
     html = pagina(client, ana, nombre)
 
     assert 'class="sr-only">Foto</label>' in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("nombre", ["publicaciones:alta_adopcion", "fichas:nueva"])
+def test_publicar_con_varias_fotos_tiene_el_selector_de_recorte(client, ana, nombre):
+    html = pagina(client, ana, nombre)
+
+    assert 'data-recorte="id_recortes"' in html
+    assert 'type="hidden" name="recortes"' in html
+    assert "js/recorte.js" in html
+
+
+@pytest.mark.django_db
+def test_editar_la_ficha_tiene_el_selector_de_recorte(client, ana):
+    ficha = fichas.crear_ficha(ana, {"especie": "perro"})
+    client.force_login(ana, backend=BACKEND)
+
+    html = client.get(reverse("fichas:editar", args=[ficha.pk])).content.decode()
+
+    assert 'data-recorte="id_recortes"' in html
+    assert "js/recorte.js" in html
+
+
+@pytest.mark.django_db
+def test_en_adopcion_la_palabra_fotos_no_se_repite_en_pantalla(client, ana):
+    html = pagina(client, ana, "publicaciones:alta_adopcion")
+
+    assert 'class="sr-only">Fotos</label>' in html
