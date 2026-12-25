@@ -2,6 +2,8 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from .recorte import caja
+
 MAX_LADO = 1600
 # El doble de lo que se muestra (144 px), para que se vea nítida en pantallas de alta densidad.
 LADO_MINIATURA = 288
@@ -44,6 +46,14 @@ def a_jpeg_bytes(img: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def miniatura_cuadrada(img: Image.Image) -> Image.Image:
-    """Copia cuadrada de LADO_MINIATURA, recortada al centro (la foto original no cambia)."""
-    return ImageOps.fit(img, (LADO_MINIATURA, LADO_MINIATURA), method=Image.Resampling.LANCZOS)
+def miniatura_cuadrada(img: Image.Image, recorte=None) -> Image.Image:
+    """Copia cuadrada de LADO_MINIATURA (la foto original no cambia).
+
+    Con "recorte" (apps/imagenes/recorte.py) se usa el cuadrado que eligió el usuario; sin él,
+    se recorta al centro.
+    """
+    lado = (LADO_MINIATURA, LADO_MINIATURA)
+    if recorte is None:
+        return ImageOps.fit(img, lado, method=Image.Resampling.LANCZOS)
+    cuadrado = img.crop(caja(recorte, *img.size))
+    return cuadrado.resize(lado, Image.Resampling.LANCZOS)

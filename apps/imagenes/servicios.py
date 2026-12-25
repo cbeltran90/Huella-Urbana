@@ -40,8 +40,8 @@ def _guardar_en_media(contenido: bytes, *, privada: bool = False) -> str:
     return _guardar(contenido, CARPETA_PRIVADA if privada else CARPETA_PUBLICA)
 
 
-def _guardar_miniatura(img) -> str:
-    return _guardar(a_jpeg_bytes(miniatura_cuadrada(img)), CARPETA_MINIATURAS)
+def _guardar_miniatura(img, recorte=None) -> str:
+    return _guardar(a_jpeg_bytes(miniatura_cuadrada(img, recorte)), CARPETA_MINIATURAS)
 
 
 def _fotos_de_otros(autor, ficha):
@@ -74,7 +74,7 @@ def _verificar(img):
 
 
 def registrar_fotografia(
-    *, archivo, autor=None, ficha=None, verificar=True, privada=False
+    *, archivo, autor=None, ficha=None, verificar=True, privada=False, recorte=None
 ) -> Fotografia:
     """Valida, limpia, calcula hashes y guarda la foto.
 
@@ -84,7 +84,8 @@ def registrar_fotografia(
     Con "verificar" en False (las fotos de una denuncia, que no se publican) solo se valida,
     se limpia y se recodifica: no se busca si es repetida ni si tiene un animal.
     Con "privada" se guarda en media/privadas/, que Caddy no sirve directo.
-    Salvo las privadas, se guarda también una miniatura cuadrada para las vistas previas.
+    Salvo las privadas, se guarda también una miniatura cuadrada para las vistas previas, con
+    el "recorte" que eligió el usuario (apps/imagenes/recorte.py) o, sin él, al centro.
     """
     img = abrir_y_limpiar(archivo)
     contenido = a_jpeg_bytes(img)
@@ -102,7 +103,7 @@ def registrar_fotografia(
 
     return Fotografia.objects.create(
         archivo=_guardar_en_media(contenido, privada=privada),
-        miniatura="" if privada else _guardar_miniatura(img),
+        miniatura="" if privada else _guardar_miniatura(img, recorte),
         hash_sha256=sha256,
         hash_perceptual=phash,
         embedding=embedding,
