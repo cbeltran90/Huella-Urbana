@@ -210,8 +210,6 @@ class AltaAdopcionForm(FichaForm):
         self.tiene_domicilio = tiene_domicilio
         self.fields["descripcion"].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
         self.fields["fotos"].widget.attrs["accept"] = "image/jpeg,image/png,image/webp"
-        # Activa el selector de recorte (static/js/recorte.js) sobre este campo.
-        self.fields["fotos"].widget.attrs["data-recorte"] = self["recortes"].auto_id
 
     def clean(self):
         datos = super().clean()

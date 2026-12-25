@@ -45,8 +45,7 @@
         <h2 class="font-semibold">Fotos</h2>
         <p class="text-sm text-suave">Subí entre 1 y 5 fotos.</p>
         <label for="{{ form.fotos.id_for_label }}" class="sr-only">{{ form.fotos.label }}</label>
-        <div class="mt-2">{{ form.fotos }}</div>
-        {{ form.recortes }}
+        {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True %}
         {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
       </div>
       <div x-show="paso === 3">

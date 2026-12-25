@@ -29,14 +29,7 @@
         <h2 class="font-semibold">Foto</h2>
         <p class="text-sm text-suave" x-show="conFicha">Opcional: la publicación usa las fotos de la ficha.</p>
         <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
-        <input type="file"
-               name="{{ form.foto.html_name }}"
-               id="{{ form.foto.id_for_label }}"
-               accept="image/jpeg,image/png,image/webp"
-               capture="environment"
-               data-recorte="{{ form.recortes.id_for_label }}"
-               class="campo mt-2">
-        {{ form.recortes }}
+        {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True %}
         {% include "cuentas/_errores.html" with errores=form.foto.errors %}
       </div>
       <div x-show="paso === 3">

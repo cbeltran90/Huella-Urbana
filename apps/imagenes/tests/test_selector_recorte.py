@@ -93,3 +93,21 @@ def test_la_ficha_tiene_el_boton_seleccionar_archivo(client, ana):
     assert "Seleccionar archivo" in html
     assert 'data-recorte-en="selector-recorte-fotos"' in html
     assert 'id="selector-recorte-fotos"' in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "nombre",
+    [
+        "publicaciones:publicar_extravio",
+        "publicaciones:publicar_hallazgo",
+        "publicaciones:publicar_peligroso",
+        "publicaciones:alta_adopcion",
+    ],
+)
+def test_todos_los_formularios_tienen_el_boton_seleccionar_archivo(client, ana, nombre):
+    html = pagina(client, ana, nombre)
+
+    assert "Seleccionar archivo" in html
+    assert "hasta 10 MB" in html
+    assert 'class="peer sr-only"' in html
