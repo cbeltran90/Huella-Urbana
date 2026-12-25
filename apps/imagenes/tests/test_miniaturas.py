@@ -1,11 +1,17 @@
+import importlib
 import io
 
 import pytest
+from django.apps import apps as registro
+from django.contrib.gis.geos import Point
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image, ImageDraw
 
+from apps.denuncias import servicios as denuncias
 from apps.imagenes import servicios
+from apps.imagenes.models import Fotografia
 from apps.imagenes.procesamiento import LADO_MINIATURA, miniatura_cuadrada
 
 from .conftest import crear_imagen
@@ -70,3 +76,61 @@ def test_al_borrar_la_foto_se_borra_su_miniatura(ana, vision_falsa):
 
     assert not default_storage.exists(miniatura)
     assert not default_storage.exists(archivo)
+
+
+def migracion():
+    modulo = importlib.import_module("apps.imagenes.migrations.0007_miniaturas_de_fotos_cargadas")
+    return modulo.generar_miniaturas
+
+
+def foto_vieja(nombre="fotos/2026/12/vieja.jpg"):
+    """Una foto pública guardada antes de que existieran las miniaturas."""
+    buffer = io.BytesIO()
+    imagen_horizontal().save(buffer, format="JPEG")
+    ruta = default_storage.save(nombre, ContentFile(buffer.getvalue()))
+    return Fotografia.objects.create(archivo=ruta, hash_sha256="a" * 64)
+
+
+def test_la_migracion_genera_la_miniatura_de_las_fotos_viejas():
+    vieja = foto_vieja()
+
+    migracion()(registro, None)
+
+    vieja.refresh_from_db()
+    assert vieja.miniatura.startswith("miniaturas/")
+    with default_storage.open(vieja.miniatura) as archivo:
+        assert Image.open(archivo).size == (LADO_MINIATURA, LADO_MINIATURA)
+
+
+def test_la_migracion_se_puede_repetir_sin_cambios():
+    vieja = foto_vieja()
+    migracion()(registro, None)
+    vieja.refresh_from_db()
+    miniatura = vieja.miniatura
+
+    migracion()(registro, None)
+
+    vieja.refresh_from_db()
+    assert vieja.miniatura == miniatura
+
+
+def test_la_migracion_no_toca_las_fotos_de_denuncias(ana):
+    denuncia = denuncias.crear_denuncia(
+        ana,
+        descripcion="Perro atado",
+        punto=Point(-68.3, -54.8, srid=4326),
+        archivos=[crear_imagen()],
+    )
+
+    migracion()(registro, None)
+
+    assert denuncia.fotografias.get().miniatura == ""
+
+
+def test_la_migracion_deja_sin_miniatura_una_foto_cuyo_archivo_falta():
+    perdida = Fotografia.objects.create(archivo="fotos/2026/12/perdida.jpg", hash_sha256="c" * 64)
+
+    migracion()(registro, None)
+
+    perdida.refresh_from_db()
+    assert perdida.miniatura == ""
