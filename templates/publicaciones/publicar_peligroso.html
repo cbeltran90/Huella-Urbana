@@ -25,7 +25,9 @@
                id="{{ form.foto.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                capture="environment"
+               data-recorte="{{ form.recortes.id_for_label }}"
                class="campo mt-1">
+        {{ form.recortes }}
         {% include "cuentas/_errores.html" with errores=form.foto.errors %}
       </div>
       <div>
@@ -46,5 +48,6 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
   {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
 {% endblock %}

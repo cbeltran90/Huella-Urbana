@@ -28,13 +28,15 @@
       <div x-show="paso === 2">
         <h2 class="font-semibold">Foto</h2>
         <p class="text-sm text-suave" x-show="conFicha">Opcional: la publicación usa las fotos de la ficha.</p>
-        <label for="{{ form.foto.id_for_label }}" class="titulo-campo mt-2">{{ form.foto.label }}</label>
+        <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
         <input type="file"
                name="{{ form.foto.html_name }}"
                id="{{ form.foto.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                capture="environment"
-               class="campo mt-1">
+               data-recorte="{{ form.recortes.id_for_label }}"
+               class="campo mt-2">
+        {{ form.recortes }}
         {% include "cuentas/_errores.html" with errores=form.foto.errors %}
       </div>
       <div x-show="paso === 3">
@@ -91,6 +93,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
   {% if not tiene_domicilio %}
     {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
   {% endif %}

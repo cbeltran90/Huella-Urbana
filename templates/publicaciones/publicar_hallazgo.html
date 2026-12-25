@@ -21,13 +21,15 @@
       {% endfor %}
       <div x-show="paso === 1">
         <h2 class="font-semibold">Foto</h2>
-        <label for="{{ form.foto.id_for_label }}" class="titulo-campo mt-2">{{ form.foto.label }}</label>
+        <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
         <input type="file"
                name="{{ form.foto.html_name }}"
                id="{{ form.foto.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                capture="environment"
-               class="campo mt-1">
+               data-recorte="{{ form.recortes.id_for_label }}"
+               class="campo mt-2">
+        {{ form.recortes }}
         {% include "cuentas/_errores.html" with errores=form.foto.errors %}
       </div>
       <div x-show="paso === 2">
@@ -73,5 +75,6 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
   {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
 {% endblock %}
