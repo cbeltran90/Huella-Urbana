@@ -59,3 +59,14 @@ def test_una_foto_privada_no_tiene_miniatura(ana):
     )
 
     assert foto.miniatura == ""
+
+
+def test_al_borrar_la_foto_se_borra_su_miniatura(ana, vision_falsa):
+    foto = servicios.registrar_fotografia(archivo=crear_imagen(), autor=ana)
+    archivo, miniatura = foto.archivo, foto.miniatura
+    assert default_storage.exists(miniatura)
+
+    foto.delete()
+
+    assert not default_storage.exists(miniatura)
+    assert not default_storage.exists(archivo)

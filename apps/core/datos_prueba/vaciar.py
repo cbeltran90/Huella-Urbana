@@ -34,7 +34,12 @@ MODELOS = {
 @transaction.atomic
 def vaciar_base():
     """Borra los datos y devuelve cuántos se borraron de cada cosa."""
-    archivos = list(Fotografia.objects.values_list("archivo", flat=True))
+    archivos = [
+        ruta
+        for fila in Fotografia.objects.values_list("archivo", "miniatura")
+        for ruta in fila
+        if ruta
+    ]
     borrados = {}
     for nombre, modelo in MODELOS.items():
         borrados[nombre] = modelo.objects.count()

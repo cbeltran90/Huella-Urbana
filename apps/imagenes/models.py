@@ -73,6 +73,8 @@ class Fotografia(models.Model):
 
 @receiver(post_delete, sender=Fotografia)
 def borrar_archivo(sender, instance, **kwargs):
-    """Al borrar la fila (por ejemplo al dar de baja una ficha) se borra el archivo."""
-    if instance.archivo:
-        default_storage.delete(instance.archivo)
+    """Al borrar la fila (por ejemplo al dar de baja una ficha) se borran el archivo y su
+    miniatura."""
+    for ruta in (instance.archivo, instance.miniatura):
+        if ruta:
+            default_storage.delete(ruta)
