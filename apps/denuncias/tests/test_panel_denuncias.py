@@ -110,7 +110,7 @@ def test_sin_resultados_con_filtros_lo_dice(client, moderador, denuncias):
 def test_muestra_los_datos_del_caso_de_uso(client, moderador, denuncias):
     denuncias["vieja"].codigo_seguimiento = "CAV-123"
     denuncias["vieja"].save()
-    Fotografia.objects.create(
+    foto = Fotografia.objects.create(
         archivo="fotos/maltrato.jpg", hash_sha256="a" * 64, denuncia=denuncias["vieja"]
     )
 
@@ -118,7 +118,7 @@ def test_muestra_los_datos_del_caso_de_uso(client, moderador, denuncias):
 
     assert "Perro atado" in contenido
     assert "openstreetmap.org/?mlat=-54.800000&mlon=-68.300000" in contenido
-    assert "fotos/maltrato.jpg" in contenido
+    assert reverse("imagenes:privada", args=[foto.pk]) in contenido
     assert "Canal: WhatsApp" in contenido
     assert "Enviada al CAV" in contenido
     assert "CAV-123" in contenido

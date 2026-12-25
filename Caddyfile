@@ -14,6 +14,11 @@
 	}
 
 
+	handle /media/privadas/* {
+		respond "No encontrado" 404
+	}
+
+
 	handle /media/* {
 		root * /srv
 		file_server
@@ -22,6 +27,16 @@
 
 
 	handle {
-		reverse_proxy web:8000
+		reverse_proxy web:8000 {
+			# Django autoriza una foto privada y responde con X-Accel-Redirect; Caddy la entrega.
+			@privada header X-Accel-Redirect *
+			handle_response @privada {
+				root * /srv
+				rewrite * {rp.header.X-Accel-Redirect}
+				method * GET
+				header Cache-Control "private, no-store"
+				file_server
+			}
+		}
 	}
 }

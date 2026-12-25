@@ -3,10 +3,15 @@
 Sus direcciones están en apps.panel.urls.
 """
 
+from django.conf import settings
+from django.core.files.storage import default_storage
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from apps.cuentas.decoradores import cuenta_habilitada
+from apps.denuncias.servicios import puede_ver
 from apps.panel.acceso import panel_requerido
 
 from . import moderacion
@@ -64,3 +69,27 @@ def resolver(request, pk):
     except moderacion.RevisionNoPermitida as error:
         return _cola(request, error=str(error))
     return redirect(f"{reverse('panel:imagenes')}?hecho={accion}")
+
+
+@cuenta_habilitada
+def privada(request, pk):
+    """La foto de una denuncia: solo su autor, los moderadores y los administradores.
+
+    Django no la lee: le avisa a Caddy qué archivo entregar (X-Accel-Redirect). Quien no puede
+    verla recibe 404, igual que la denuncia.
+    """
+    foto = get_object_or_404(
+        Fotografia.objects.select_related("denuncia"), pk=pk, denuncia__isnull=False
+    )
+    if not puede_ver(request.user, foto.denuncia):
+        raise Http404
+    if settings.FOTOS_PRIVADAS_CON_CADDY:
+        respuesta = HttpResponse()
+        respuesta["X-Accel-Redirect"] = f"{settings.MEDIA_URL}{foto.archivo}"
+    else:
+        try:
+            respuesta = FileResponse(default_storage.open(foto.archivo), content_type="image/jpeg")
+        except FileNotFoundError:
+            raise Http404 from None
+    respuesta["Cache-Control"] = "private, no-store"
+    return respuesta

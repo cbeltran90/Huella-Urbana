@@ -1,11 +1,19 @@
 from django.contrib import admin
 from django.core.files.storage import default_storage
+from django.urls import reverse
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 
 from apps.cuentas.permisos_admin import es_administrador
 
 from .models import Fotografia
+
+
+def _direccion(fotografia):
+    """Las fotos de denuncias se piden a la vista con permisos; las demás, a /media/."""
+    if fotografia.denuncia_id:
+        return reverse("imagenes:privada", args=[fotografia.pk])
+    return default_storage.url(fotografia.archivo)
 
 
 class RevisionFilter(admin.SimpleListFilter):
@@ -49,7 +57,7 @@ class FotografiaAdmin(ModelAdmin):
             return "—"
         return format_html(
             '<img src="{}" alt="" style="height:64px;border-radius:4px">',
-            default_storage.url(fotografia.archivo),
+            _direccion(fotografia),
         )
 
     def has_module_permission(self, request):

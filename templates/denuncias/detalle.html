@@ -32,7 +32,7 @@
       </p>
     {% endif %}
     {% for foto in fotos %}
-      <img src="{% get_media_prefix %}{{ foto.archivo }}"
+      <img src="{% url 'imagenes:privada' foto.pk %}"
            alt="Foto de la denuncia"
            class="mt-4 w-full rounded">
     {% endfor %}

@@ -19,9 +19,15 @@ TIMEOUT_VERIFICACION = 10
 _ejecutor = ThreadPoolExecutor(max_workers=2)
 
 
-def _guardar_en_media(contenido: bytes) -> str:
+CARPETA_PUBLICA = "fotos"
+# Las fotos de denuncias: Caddy no las sirve directo, solo las entrega la vista con permisos.
+CARPETA_PRIVADA = "privadas"
+
+
+def _guardar_en_media(contenido: bytes, *, privada: bool = False) -> str:
     ahora = timezone.now()
-    ruta = f"fotos/{ahora:%Y/%m}/{uuid.uuid4().hex}.jpg"
+    carpeta = CARPETA_PRIVADA if privada else CARPETA_PUBLICA
+    ruta = f"{carpeta}/{ahora:%Y/%m}/{uuid.uuid4().hex}.jpg"
     return default_storage.save(ruta, ContentFile(contenido))
 
 
@@ -54,7 +60,9 @@ def _verificar(img):
     return vision.a_bytes(vector), hay_animal
 
 
-def registrar_fotografia(*, archivo, autor=None, ficha=None, verificar=True) -> Fotografia:
+def registrar_fotografia(
+    *, archivo, autor=None, ficha=None, verificar=True, privada=False
+) -> Fotografia:
     """Valida, limpia, calcula hashes y guarda la foto.
 
     Lanza ImagenInvalida si el archivo no es una imagen: la vista decide qué mostrar.
@@ -62,6 +70,7 @@ def registrar_fotografia(*, archivo, autor=None, ficha=None, verificar=True) -> 
     Si la verificación falla, se guarda igual y sin marca. "autor" queda como quien la subió.
     Con "verificar" en False (las fotos de una denuncia, que no se publican) solo se valida,
     se limpia y se recodifica: no se busca si es repetida ni si tiene un animal.
+    Con "privada" se guarda en media/privadas/, que Caddy no sirve directo.
     """
     img = abrir_y_limpiar(archivo)
     contenido = a_jpeg_bytes(img)
@@ -78,7 +87,7 @@ def registrar_fotografia(*, archivo, autor=None, ficha=None, verificar=True) -> 
             motivo = Fotografia.MotivoRevision.SIN_ANIMAL
 
     return Fotografia.objects.create(
-        archivo=_guardar_en_media(contenido),
+        archivo=_guardar_en_media(contenido, privada=privada),
         hash_sha256=sha256,
         hash_perceptual=phash,
         embedding=embedding,

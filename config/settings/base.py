@@ -133,6 +133,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Las fotos de denuncias van en media/privadas/: Django chequea el permiso y Caddy las entrega
+# (X-Accel-Redirect). En False las entrega Django, para correr sin Caddy adelante.
+FOTOS_PRIVADAS_CON_CADDY = True
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 
 STORAGES = {

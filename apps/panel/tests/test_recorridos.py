@@ -100,7 +100,8 @@ def test_una_denuncia_enviada_aparece_en_el_historial(client, moderador):
     assert list(declaradas.context["denuncias"]) == [denuncia]
     contenido = declaradas.content.decode()
     assert "CAV-2026-0042" in contenido
-    assert denuncia.fotografias.get().archivo in contenido
+    foto = denuncia.fotografias.get()
+    assert reverse("imagenes:privada", args=[foto.pk]) in contenido
     assert not list(sin_declarar.context["denuncias"])
 
 
