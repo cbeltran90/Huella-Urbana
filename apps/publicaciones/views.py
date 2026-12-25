@@ -14,6 +14,7 @@ from apps.fichas.fusion import FusionNoPermitida
 from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.fichas.permisos import es_moderador, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
+from apps.imagenes.recorte import de_la_foto
 from apps.panel.acceso import panel_requerido
 
 from . import avistamientos, listados, resolucion, servicios, ubicacion, urgente, vinculacion
@@ -49,6 +50,7 @@ def publicar_extravio(request):
                     descripcion=datos["descripcion"],
                     archivo=datos["foto"],
                     punto=punto,
+                    recorte=de_la_foto(datos["recortes"], 0),
                 )
             except ImagenInvalida as error:
                 form.add_error("foto", str(error))
@@ -115,6 +117,7 @@ def publicar_hallazgo(request):
                     estado_aparente=datos["estado_aparente"],
                     descripcion=datos["descripcion"],
                     tiene_consigo=datos["tiene_consigo"],
+                    recorte=de_la_foto(datos["recortes"], 0),
                 )
             except ImagenInvalida as error:
                 form.add_error("foto", str(error))
@@ -144,6 +147,7 @@ def publicar_peligroso(request):
                     especie=datos["especie"],
                     estado_aparente=datos["estado_aparente"],
                     descripcion=datos["descripcion"],
+                    recorte=de_la_foto(datos["recortes"], 0),
                 )
             except ImagenInvalida as error:
                 form.add_error("foto", str(error))
@@ -232,6 +236,7 @@ def alta_adopcion(request):
                     request.user,
                     animal=form.datos_ficha(),
                     archivos=datos["fotos"],
+                    recortes=datos["recortes"],
                     punto=punto,
                     descripcion=datos["descripcion"],
                     telefono_visible=datos["telefono_visible"],

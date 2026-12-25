@@ -1,7 +1,7 @@
 from django import forms
 
 from apps.core.filtros import NoOfensivo
-from apps.imagenes.forms import MAX_FOTOS, TIPOS_DE_IMAGEN, CampoVariosArchivos
+from apps.imagenes.forms import MAX_FOTOS, TIPOS_DE_IMAGEN, CampoRecortes, CampoVariosArchivos
 
 from .models import FichaAnimal
 from .servicios import CAMPOS_EDITABLES
@@ -80,6 +80,7 @@ class FichaConFotosForm(FichaForm):
     """La ficha de «Nueva ficha» y «Editar»: los datos del animal y, si querés, fotos."""
 
     fotos = CampoVariosArchivos(label="Fotos (opcional)", required=False)
+    recortes = CampoRecortes()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -92,7 +93,9 @@ class FichaConFotosForm(FichaForm):
         return fotos
 
     def campos_datos(self):
-        return [campo for campo in super().campos_datos() if campo.name != "fotos"]
+        return [
+            campo for campo in super().campos_datos() if campo.name not in ("fotos", "recortes")
+        ]
 
 
 class DevolverFichaForm(forms.Form):

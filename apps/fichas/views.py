@@ -56,7 +56,12 @@ def ficha_nueva(request):
             try:
                 with transaction.atomic():
                     ficha = servicios.crear_ficha(request.user, form.cleaned_data)
-                    servicios.agregar_fotografias(ficha, request.user, form.cleaned_data["fotos"])
+                    servicios.agregar_fotografias(
+                        ficha,
+                        request.user,
+                        form.cleaned_data["fotos"],
+                        form.cleaned_data["recortes"],
+                    )
             except ImagenInvalida as error:
                 form.add_error("fotos", str(error))
             else:
@@ -117,7 +122,12 @@ def ficha_editar(request, pk):
             try:
                 with transaction.atomic():
                     servicios.editar_ficha(ficha, form.cleaned_data)
-                    servicios.agregar_fotografias(ficha, request.user, form.cleaned_data["fotos"])
+                    servicios.agregar_fotografias(
+                        ficha,
+                        request.user,
+                        form.cleaned_data["fotos"],
+                        form.cleaned_data["recortes"],
+                    )
                     # Primero se suman las nuevas: así se pueden cambiar todas las fotos juntas.
                     servicios.quitar_fotografias(ficha, request.POST.getlist("quitar_fotos"))
             except ImagenInvalida as error:
