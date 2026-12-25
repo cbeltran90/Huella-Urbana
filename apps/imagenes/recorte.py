@@ -34,3 +34,19 @@ def caja(recorte, ancho, alto):
     izquierda = min(max(round(recorte.x * ancho), 0), ancho - lado)
     arriba = min(max(round(recorte.y * alto), 0), alto - lado)
     return (izquierda, arriba, izquierda + lado, arriba + lado)
+
+
+# Más que suficiente para MAX_FOTOS; lo que sobre se ignora.
+MAX_RECORTES = 10
+
+
+def leer_varios(texto):
+    """Uno por foto, separados por ";" y en el orden de las fotos. Sin texto: lista vacía."""
+    if not texto:
+        return []
+    return [leer(parte) for parte in str(texto).split(";")[:MAX_RECORTES]]
+
+
+def de_la_foto(recortes, indice):
+    """El recorte de la foto número "indice" (desde 0), o None si no vino."""
+    return recortes[indice] if indice < len(recortes) else None

@@ -5,7 +5,7 @@ from apps.core.filtros import NoOfensivo
 from apps.fichas.forms import CLASE_CAMPO, CLASE_CASILLA, MENSAJE_TEXTO_OFENSIVO, FichaForm
 from apps.fichas.models import FichaAnimal
 from apps.fichas.servicios import CAMPOS_EDITABLES
-from apps.imagenes.forms import MAX_FOTOS, CampoVariosArchivos
+from apps.imagenes.forms import MAX_FOTOS, CampoRecortes, CampoVariosArchivos
 
 from .models import Publicacion
 
@@ -39,6 +39,7 @@ class ExtravioForm(forms.Form):
         empty_label="Cargar una mascota nueva",
     )
     foto = forms.FileField(label="Foto", required=False)
+    recortes = CampoRecortes()
     latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
     longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
     nombre = forms.CharField(label="Nombre (opcional)", max_length=100, required=False)
@@ -115,6 +116,7 @@ class HallazgoForm(forms.Form):
     """Los datos del asistente de "Publicar hallazgo"."""
 
     foto = forms.FileField(label="Foto", required=False)
+    recortes = CampoRecortes()
     latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
     longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
     especie = forms.ChoiceField(
@@ -173,7 +175,7 @@ MENSAJE_TELEFONO = "Ingresá un teléfono válido"
 VALIDAR_TELEFONO = RegexValidator(r"^[0-9+\-() ]{6,30}$", MENSAJE_TELEFONO)
 
 
-_EXTRAS_ADOPCION = ("fotos", "latitud", "longitud", "descripcion", "telefono_visible")
+_EXTRAS_ADOPCION = ("fotos", "recortes", "latitud", "longitud", "descripcion", "telefono_visible")
 _PASO_ADOPCION = {
     "fotos": 2,
     "latitud": 3,
@@ -187,6 +189,7 @@ class AltaAdopcionForm(FichaForm):
     """Alta directa en adopción: los datos de la ficha más fotos, ubicación y publicación."""
 
     fotos = CampoVariosArchivos(label="Fotos", required=False)
+    recortes = CampoRecortes()
     latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
     longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
     descripcion = forms.CharField(
@@ -303,6 +306,7 @@ class PeligrosoForm(forms.Form):
     """Avistamiento de un animal peligroso: foto, ubicación exacta y datos del animal."""
 
     foto = forms.FileField(label="Foto", required=False)
+    recortes = CampoRecortes()
     latitud = forms.FloatField(required=False, min_value=-90, max_value=90)
     longitud = forms.FloatField(required=False, min_value=-180, max_value=180)
     cantidad_estimada = forms.IntegerField(
@@ -346,6 +350,7 @@ class SilvestreForm(PeligrosoForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         del self.fields["especie"]  # no es perro ni gato: lo cuenta en la descripción
+        del self.fields["recortes"]  # no va al mapa: su foto no necesita miniatura elegida
         self.fields["descripcion"].label = "Descripción (qué animal creés que es)"
 
 
