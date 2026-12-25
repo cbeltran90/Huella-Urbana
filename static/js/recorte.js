@@ -6,6 +6,7 @@
  * separados por ";" y en el orden de las fotos: "x,y,lado", proporciones de la foto tal como se
  * ve ("x" y "lado" sobre el ancho, "y" sobre el alto). Lo lee apps/imagenes/recorte.py.
  * Sin JavaScript el campo queda vacío y la miniatura se recorta al centro.
+ * El selector se dibuja después del campo, o dentro del elemento con id data-recorte-en.
  */
 (function () {
   const PASO = 0.02; // lo que se mueve o cambia de tamaño con cada tecla (del lado menor)
@@ -62,7 +63,12 @@
     oculto.value = ""; // si la página volvió con errores, las fotos se eligen de nuevo
     const caja = crear("div", "mt-3 space-y-3");
     caja.hidden = true;
-    entrada.after(caja);
+    const lugar = entrada.dataset.recorteEn && document.getElementById(entrada.dataset.recorteEn);
+    if (lugar) {
+      lugar.append(caja);
+    } else {
+      entrada.after(caja);
+    }
 
     let fotos = [];
     let actual = 0;

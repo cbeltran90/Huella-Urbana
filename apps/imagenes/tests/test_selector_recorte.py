@@ -84,3 +84,12 @@ def test_en_adopcion_la_palabra_fotos_no_se_repite_en_pantalla(client, ana):
     html = pagina(client, ana, "publicaciones:alta_adopcion")
 
     assert 'class="sr-only">Fotos</label>' in html
+
+
+@pytest.mark.django_db
+def test_la_ficha_tiene_el_boton_seleccionar_archivo(client, ana):
+    html = pagina(client, ana, "fichas:nueva")
+
+    assert "Seleccionar archivo" in html
+    assert 'data-recorte-en="selector-recorte-fotos"' in html
+    assert 'id="selector-recorte-fotos"' in html

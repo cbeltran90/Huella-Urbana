@@ -41,15 +41,22 @@
       {% endif %}
       <div>
         <label for="{{ form.fotos.id_for_label }}" class="titulo-campo">{{ form.fotos.label }}</label>
+        {# El campo queda oculto a la vista: lo abre el botón (una etiqueta conectada a él). #}
         <input type="file"
                name="{{ form.fotos.html_name }}"
                id="{{ form.fotos.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                multiple
                data-recorte="{{ form.recortes.id_for_label }}"
-               class="mt-1 w-full text-sm">
+               data-recorte-en="selector-recorte-fotos"
+               class="peer sr-only">
+        <label for="{{ form.fotos.id_for_label }}"
+               class="boton-secundario mt-1 flex w-fit cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primario">
+          Seleccionar archivo
+        </label>
         {{ form.recortes }}
         <p class="mt-1 text-xs text-suave">JPEG, PNG o WEBP, hasta 10 MB cada una.</p>
+        <div id="selector-recorte-fotos"></div>
         {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
       </div>
       <fieldset class="space-y-1">
