@@ -20,7 +20,7 @@ def crear_denuncia(usuario, *, descripcion, punto, archivos):
         usuario=usuario, descripcion=descripcion.strip(), ubicacion=punto
     )
     for archivo in archivos:
-        foto = registrar_fotografia(archivo=archivo, autor=usuario, verificar=False)
+        foto = registrar_fotografia(archivo=archivo, autor=usuario, verificar=False, privada=True)
         foto.denuncia = denuncia
         foto.save(update_fields=["denuncia"])
     return denuncia
