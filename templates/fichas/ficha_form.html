@@ -41,13 +41,7 @@
       {% endif %}
       <div>
         <label for="{{ form.fotos.id_for_label }}" class="titulo-campo">{{ form.fotos.label }}</label>
-        <input type="file"
-               name="{{ form.fotos.html_name }}"
-               id="{{ form.fotos.id_for_label }}"
-               accept="image/jpeg,image/png,image/webp"
-               multiple
-               class="mt-1 w-full text-sm">
-        <p class="mt-1 text-xs text-suave">JPEG, PNG o WEBP, hasta 10 MB cada una.</p>
+        {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True %}
         {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
       </div>
       <fieldset class="space-y-1">
@@ -69,4 +63,7 @@
       </div>
     </form>
   </section>
+{% endblock %}
+{% block extra_js %}
+  {% include "imagenes/_selector_recorte_js.html" %}
 {% endblock %}

@@ -1,0 +1,22 @@
+{# Campo de fotos con el botón «Seleccionar archivo» y el selector de recorte (static/js/recorte.js). #}
+{# Recibe: campo, recortes y, si hace falta, varias (acepta varias fotos) y camara (abre la cámara). #}
+{# La etiqueta del campo la pone cada pantalla; la página tiene que cargar _selector_recorte_js.html. #}
+<input type="file"
+       name="{{ campo.html_name }}"
+       id="{{ campo.id_for_label }}"
+       accept="image/jpeg,image/png,image/webp"
+       {% if varias %}multiple{% endif %}
+       {% if camara %}capture="environment"{% endif %}
+       data-recorte="{{ recortes.id_for_label }}"
+       data-recorte-en="selector-recorte-{{ campo.html_name }}"
+       class="peer sr-only">
+<label for="{{ campo.id_for_label }}"
+       class="boton-secundario mt-2 flex w-fit cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primario">
+  Seleccionar archivo
+</label>
+{{ recortes }}
+<p class="mt-1 text-xs text-suave">
+  JPEG, PNG o WEBP, hasta 10 MB
+  {% if varias %}cada una{% endif %}.
+</p>
+<div id="selector-recorte-{{ campo.html_name }}"></div>
