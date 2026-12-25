@@ -3,7 +3,7 @@
          tabindex="-1"
          class="panel grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 md:gap-x-4">
   {% if foto %}
-    <img src="{% get_media_prefix %}{{ foto.archivo }}"
+    <img src="{% get_media_prefix %}{{ foto.miniatura|default:foto.archivo }}"
          alt="Foto de la mascota"
          loading="lazy"
          class="size-28 rounded object-cover md:row-span-2 md:size-36">

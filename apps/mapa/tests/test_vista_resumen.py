@@ -141,3 +141,27 @@ def test_sin_ficha_publica_no_ofrece_ver_la_ficha(client, ana):
 
     assert "Ver la publicación" in html
     assert "Ver la ficha y su historia" not in html
+
+
+def test_usa_la_miniatura_de_la_foto(client, ana):
+    ficha = baker.make(FichaAnimal, especie="perro", es_privada=False)
+    baker.make(
+        Fotografia,
+        ficha=ficha,
+        archivo="fotos/completa.jpg",
+        miniatura="miniaturas/chica.jpg",
+    )
+
+    html = _resumen(client, hacer_publicacion(ana, ficha=ficha)).content.decode()
+
+    assert "miniaturas/chica.jpg" in html
+    assert "fotos/completa.jpg" not in html
+
+
+def test_sin_miniatura_usa_la_foto_completa(client, ana):
+    ficha = baker.make(FichaAnimal, especie="perro", es_privada=False)
+    baker.make(Fotografia, ficha=ficha, archivo="fotos/completa.jpg", miniatura="")
+
+    html = _resumen(client, hacer_publicacion(ana, ficha=ficha)).content.decode()
+
+    assert "fotos/completa.jpg" in html

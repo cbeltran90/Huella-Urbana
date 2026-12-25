@@ -14,6 +14,9 @@ class Fotografia(models.Model):
 
     # Solo la ruta dentro de MEDIA_ROOT; el archivo vive en disco, no en la base.
     archivo = models.CharField(max_length=255)
+    # Copia cuadrada y chica para las vistas previas (el mapa). Vacía en las fotos privadas de
+    # denuncias, que no se muestran así.
+    miniatura = models.CharField(max_length=255, blank=True)
     hash_sha256 = models.CharField(max_length=64, db_index=True)
     hash_perceptual = models.CharField(max_length=16, blank=True, db_index=True)
     embedding = models.BinaryField(null=True, blank=True, editable=False)
@@ -70,6 +73,8 @@ class Fotografia(models.Model):
 
 @receiver(post_delete, sender=Fotografia)
 def borrar_archivo(sender, instance, **kwargs):
-    """Al borrar la fila (por ejemplo al dar de baja una ficha) se borra el archivo."""
-    if instance.archivo:
-        default_storage.delete(instance.archivo)
+    """Al borrar la fila (por ejemplo al dar de baja una ficha) se borran el archivo y su
+    miniatura."""
+    for ruta in (instance.archivo, instance.miniatura):
+        if ruta:
+            default_storage.delete(ruta)
