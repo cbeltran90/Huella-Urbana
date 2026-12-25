@@ -1,29 +1,58 @@
 {% load static contacto %}
-<article id="mapa-resumen" tabindex="-1" class="panel p-4">
-  <h2 class="text-lg font-semibold">
-    {{ publicacion.get_tipo_display }}
-    {% if ficha_publica and publicacion.ficha.nombre %}· {{ publicacion.ficha.nombre }}{% endif %}
-  </h2>
-  <p class="text-sm text-suave">
-    {{ publicacion.get_especie_display|default:"Especie sin dato" }}
-    {% if publicacion.tamano %}· {{ publicacion.get_tamano_display }}{% endif %}
-    {% if publicacion.color %}· {{ publicacion.color }}{% endif %}
-    · {{ publicacion.fecha|date:"d/m/Y" }}
-  </p>
-  {% if publicacion.etiqueta_urgente %}<p class="mt-1 text-sm font-semibold text-peligro">Urgente</p>{% endif %}
+<article id="mapa-resumen"
+         tabindex="-1"
+         class="panel grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 md:gap-x-4">
   {% if foto %}
     <img src="{% get_media_prefix %}{{ foto.archivo }}"
          alt="Foto de la mascota"
          loading="lazy"
-         class="mt-3 h-48 w-full rounded object-cover">
+         class="size-28 rounded object-cover md:row-span-2 md:size-36">
+  {% else %}
+    <div class="flex size-28 items-center justify-center rounded border bg-fondo text-sm text-suave md:row-span-2 md:size-36">
+      Sin foto
+    </div>
   {% endif %}
-  {% telefono_de_contacto publicacion %}
-  <div class="mt-3 flex flex-wrap gap-4 text-sm">
+  <div class="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
+    <h2 class="text-lg font-semibold">
+      {{ publicacion.get_tipo_display }}
+      {% if ficha_publica and publicacion.ficha.nombre %}· {{ publicacion.ficha.nombre }}{% endif %}
+    </h2>
+    {% if publicacion.etiqueta_urgente %}
+      <span class="rounded bg-error-fondo px-2 py-0.5 text-sm font-semibold text-error-texto">Urgente</span>
+    {% endif %}
+  </div>
+  {# En el celular los botones van uno debajo del otro y el detalle se abre bajo su botón; #}
+  {# en la compu van en una línea y el detalle se abre en otra línea, debajo de los tres. #}
+  <div x-data="{ abierto: false }"
+       class="col-span-2 flex flex-col gap-2 md:col-span-1 md:col-start-2 md:flex-row md:flex-wrap">
+    <button type="button"
+            class="boton-secundario relative md:flex-1"
+            aria-expanded="false"
+            aria-controls="mapa-resumen-detalle"
+            :aria-expanded="abierto"
+            @click="abierto = !abierto">
+      Detalle
+      <span class="absolute right-4 text-lg leading-none"
+            aria-hidden="true"
+            x-text="abierto ? '−' : '+'">+</span>
+    </button>
+    <div id="mapa-resumen-detalle"
+         x-show="abierto"
+         x-cloak
+         class="text-sm text-suave md:order-last md:basis-full">
+      <p>
+        {{ publicacion.get_especie_display|default:"Especie sin dato" }}
+        {% if publicacion.tamano %}· {{ publicacion.get_tamano_display }}{% endif %}
+        {% if publicacion.color %}· {{ publicacion.color }}{% endif %}
+      </p>
+      <p class="mt-1">Publicada el {{ publicacion.fecha|date:"d/m/Y" }}</p>
+      {% telefono_de_contacto publicacion %}
+    </div>
     <a href="{% url 'publicaciones:detalle' publicacion.pk %}"
-       class="inline-flex min-h-11 items-center underline">Ver la publicación</a>
+       class="boton-secundario md:flex-1">Ver la publicación</a>
     {% if ficha_publica %}
       <a href="{% url 'fichas:detalle' publicacion.ficha_id %}"
-         class="inline-flex min-h-11 items-center underline">Ver la ficha y su historia</a>
+         class="boton-secundario md:flex-1">Ver la ficha y su historia</a>
     {% endif %}
   </div>
 </article>

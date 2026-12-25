@@ -1,5 +1,6 @@
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from model_bakery import baker
 
 from apps.fichas.models import FichaAnimal
@@ -82,3 +83,61 @@ def test_no_muestra_las_fotos_marcadas_para_revision(client, ana):
 
     assert "fichas/buena.jpg" in html
     assert "fichas/marcada.jpg" not in html
+
+
+def test_un_peligroso_sin_ficha_muestra_su_propia_foto(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.PELIGROSO, cantidad_estimada=4)
+    baker.make(Fotografia, publicacion=publicacion, archivo="fotos/jauria.jpg")
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "fotos/jauria.jpg" in html
+
+
+def test_un_peligroso_sin_ficha_no_muestra_su_foto_marcada(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.PELIGROSO, cantidad_estimada=4)
+    baker.make(
+        Fotografia,
+        publicacion=publicacion,
+        archivo="fotos/repetida.jpg",
+        motivo_revision=Fotografia.MotivoRevision.DUPLICADA,
+    )
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "fotos/repetida.jpg" not in html
+
+
+def test_sin_foto_muestra_el_cuadro_sin_foto(client, ana):
+    html = _resumen(client, hacer_publicacion(ana)).content.decode()
+
+    assert "Sin foto" in html
+
+
+def test_el_detalle_empieza_cerrado_y_tiene_los_datos(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.ADOPCION, especie="perro", color="Negra")
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert 'aria-controls="mapa-resumen-detalle"' in html
+    assert 'aria-expanded="false"' in html
+    assert 'id="mapa-resumen-detalle"' in html
+    assert "Negra" in html
+    assert f"Publicada el {timezone.localtime(publicacion.fecha):%d/%m/%Y}" in html
+
+
+def test_muestra_la_etiqueta_urgente(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.ADOPCION, etiqueta_urgente=True)
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "Urgente" in html
+
+
+def test_sin_ficha_publica_no_ofrece_ver_la_ficha(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.PELIGROSO, cantidad_estimada=3)
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "Ver la publicación" in html
+    assert "Ver la ficha y su historia" not in html
