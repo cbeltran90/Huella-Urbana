@@ -9,7 +9,12 @@ from django.utils import timezone
 
 from . import hashing, vision
 from .models import Fotografia
-from .procesamiento import ImagenInvalida, a_jpeg_bytes, abrir_y_limpiar  # noqa: F401
+from .procesamiento import (  # noqa: F401
+    ImagenInvalida,
+    a_jpeg_bytes,
+    abrir_y_limpiar,
+    miniatura_cuadrada,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -22,13 +27,21 @@ _ejecutor = ThreadPoolExecutor(max_workers=2)
 CARPETA_PUBLICA = "fotos"
 # Las fotos de denuncias: Caddy no las sirve directo, solo las entrega la vista con permisos.
 CARPETA_PRIVADA = "privadas"
+CARPETA_MINIATURAS = "miniaturas"
+
+
+def _guardar(contenido: bytes, carpeta: str) -> str:
+    ahora = timezone.now()
+    ruta = f"{carpeta}/{ahora:%Y/%m}/{uuid.uuid4().hex}.jpg"
+    return default_storage.save(ruta, ContentFile(contenido))
 
 
 def _guardar_en_media(contenido: bytes, *, privada: bool = False) -> str:
-    ahora = timezone.now()
-    carpeta = CARPETA_PRIVADA if privada else CARPETA_PUBLICA
-    ruta = f"{carpeta}/{ahora:%Y/%m}/{uuid.uuid4().hex}.jpg"
-    return default_storage.save(ruta, ContentFile(contenido))
+    return _guardar(contenido, CARPETA_PRIVADA if privada else CARPETA_PUBLICA)
+
+
+def _guardar_miniatura(img) -> str:
+    return _guardar(a_jpeg_bytes(miniatura_cuadrada(img)), CARPETA_MINIATURAS)
 
 
 def _fotos_de_otros(autor, ficha):
@@ -71,6 +84,7 @@ def registrar_fotografia(
     Con "verificar" en False (las fotos de una denuncia, que no se publican) solo se valida,
     se limpia y se recodifica: no se busca si es repetida ni si tiene un animal.
     Con "privada" se guarda en media/privadas/, que Caddy no sirve directo.
+    Salvo las privadas, se guarda también una miniatura cuadrada para las vistas previas.
     """
     img = abrir_y_limpiar(archivo)
     contenido = a_jpeg_bytes(img)
@@ -88,6 +102,7 @@ def registrar_fotografia(
 
     return Fotografia.objects.create(
         archivo=_guardar_en_media(contenido, privada=privada),
+        miniatura="" if privada else _guardar_miniatura(img),
         hash_sha256=sha256,
         hash_perceptual=phash,
         embedding=embedding,

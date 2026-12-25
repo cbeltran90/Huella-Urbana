@@ -14,6 +14,9 @@ class Fotografia(models.Model):
 
     # Solo la ruta dentro de MEDIA_ROOT; el archivo vive en disco, no en la base.
     archivo = models.CharField(max_length=255)
+    # Copia cuadrada y chica para las vistas previas (el mapa). Vacía en las fotos privadas de
+    # denuncias, que no se muestran así.
+    miniatura = models.CharField(max_length=255, blank=True)
     hash_sha256 = models.CharField(max_length=64, db_index=True)
     hash_perceptual = models.CharField(max_length=16, blank=True, db_index=True)
     embedding = models.BinaryField(null=True, blank=True, editable=False)

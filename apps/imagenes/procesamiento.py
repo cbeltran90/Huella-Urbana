@@ -3,6 +3,8 @@ import io
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 MAX_LADO = 1600
+# El doble de lo que se muestra (144 px), para que se vea nítida en pantallas de alta densidad.
+LADO_MINIATURA = 288
 MAX_BYTES = 10 * 1024 * 1024
 FORMATOS_PERMITIDOS = {"JPEG", "PNG", "WEBP"}
 
@@ -40,3 +42,8 @@ def a_jpeg_bytes(img: Image.Image) -> bytes:
     buffer = io.BytesIO()
     img.save(buffer, format="JPEG", quality=85, optimize=True)
     return buffer.getvalue()
+
+
+def miniatura_cuadrada(img: Image.Image) -> Image.Image:
+    """Copia cuadrada de LADO_MINIATURA, recortada al centro (la foto original no cambia)."""
+    return ImageOps.fit(img, (LADO_MINIATURA, LADO_MINIATURA), method=Image.Resampling.LANCZOS)
