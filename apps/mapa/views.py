@@ -43,9 +43,11 @@ def resumen(request, pk):
         # Abierto directamente, sin el mapa: va al detalle completo.
         return redirect("publicaciones:detalle", pk=pk)
     ficha = publicacion.ficha
+    # La foto es de la ficha; un avistamiento sin ficha (una jauría) tiene la suya propia.
+    con_fotos = ficha or publicacion
     contexto = {
         "publicacion": publicacion,
         "ficha_publica": ficha is not None and not ficha.es_privada,
-        "foto": ficha.fotografias.filter(motivo_revision="").first() if ficha else None,
+        "foto": con_fotos.fotografias.filter(motivo_revision="").first(),
     }
     return render(request, "mapa/_resumen.html", contexto)

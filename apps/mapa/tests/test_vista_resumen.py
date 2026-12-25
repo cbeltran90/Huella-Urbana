@@ -82,3 +82,26 @@ def test_no_muestra_las_fotos_marcadas_para_revision(client, ana):
 
     assert "fichas/buena.jpg" in html
     assert "fichas/marcada.jpg" not in html
+
+
+def test_un_peligroso_sin_ficha_muestra_su_propia_foto(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.PELIGROSO, cantidad_estimada=4)
+    baker.make(Fotografia, publicacion=publicacion, archivo="fotos/jauria.jpg")
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "fotos/jauria.jpg" in html
+
+
+def test_un_peligroso_sin_ficha_no_muestra_su_foto_marcada(client, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.PELIGROSO, cantidad_estimada=4)
+    baker.make(
+        Fotografia,
+        publicacion=publicacion,
+        archivo="fotos/repetida.jpg",
+        motivo_revision=Fotografia.MotivoRevision.DUPLICADA,
+    )
+
+    html = _resumen(client, publicacion).content.decode()
+
+    assert "fotos/repetida.jpg" not in html
