@@ -56,3 +56,13 @@ def test_publicar_tiene_la_barra_de_progreso(client, ana, nombre, texto):
     assert f'data-subida="{texto}"' in html
     assert "data-barra-subida" in html
     assert "js/subida.js" in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("nombre", ["fichas:nueva", "denuncias:denunciar"])
+def test_fichas_y_denuncias_tienen_la_barra_de_progreso(client, ana, nombre):
+    html = pagina(client, ana, nombre)
+
+    assert 'data-subida="Guardando…"' in html
+    assert "data-barra-subida" in html
+    assert "js/subida.js" in html
