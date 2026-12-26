@@ -11,6 +11,7 @@ mostrar cada paso en la demo sin rehacer los anteriores:
 - Otto: adoptado por Ana, que lo recibió de Lucía (Ana puede devolverlo).
 
 Además, Carla busca un perro negro: cuando Ema pide tránsito para Lola, le llega el aviso.
+También tiene a Toto de favorito: cuando ingresa a un hogar, le llega otro aviso.
 
 Usa los hogares de "cargar_demo_transito", que corre primero. Cada paso pasa por los servicios
 reales. Se puede correr las veces que haga falta: si una mascota ya existe, no la toca.
@@ -26,6 +27,7 @@ from apps.adopcion import eleccion, entrega, postulaciones
 from apps.busquedas.models import BusquedaGuardada
 from apps.cuentas.models import Domicilio, EstadoCuenta
 from apps.cuentas.servicios import guardar_domicilio, guardar_perfil_adoptante
+from apps.favoritos import servicios as favoritos
 from apps.fichas.models import FichaAnimal
 from apps.fichas.servicios import crear_ficha_sin_responsable
 from apps.transito import eleccion as eleccion_transito
@@ -105,6 +107,9 @@ class Command(BaseCommand):
             self.stdout.write(f"  - {datos['nombre']}: {PROXIMO_PASO[paso]}")
         if not BusquedaGuardada.objects.filter(usuario=gente["carla"]).exists():
             BusquedaGuardada.objects.create(usuario=gente["carla"], **BUSQUEDA_DE_CARLA)
+        toto = FichaAnimal.objects.get(nombre="Toto")
+        if favoritos.puede_marcar(gente["carla"], toto):
+            favoritos.marcar(gente["carla"], toto)
         self.stdout.write(self.style.SUCCESS(f"Listo. Contraseña de las cuentas demo: {password}"))
 
     def _persona(self, email, nombre_usuario, punto, password):

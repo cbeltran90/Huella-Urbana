@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% load secuencia caso postulacion solicitar_transito postulacion_adopcion devolucion_adopcion hito_sanitario relevo_transito extension_transito %}
+{% load secuencia caso postulacion solicitar_transito postulacion_adopcion devolucion_adopcion favoritos hito_sanitario relevo_transito extension_transito %}
 {% block titulo %}{{ ficha.nombre|default:"Ficha" }} · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
@@ -90,6 +90,7 @@
         {{ ficha.compatible_animales|yesno:"Sí,No" }}
       </dd>
     </dl>
+    {% aviso_de_favorita ficha %}
     {% secuencia_de_publicaciones ficha %}
     {% opciones_de_dueno ficha %}
     {% if request.user.is_authenticated and request.GET.retirada == "1" %}
@@ -126,6 +127,7 @@
            class="boton-secundario">Retirar de adopción</a>
       {% endif %}
       {% boton_devolver ficha %}
+      {% boton_favorita ficha %}
       {% boton_resolver_caso ficha %}
       {% if volver %}
         <a href="{{ volver }}" class="boton-secundario">Volver</a>

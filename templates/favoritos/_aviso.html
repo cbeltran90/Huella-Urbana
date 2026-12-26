@@ -1,0 +1,5 @@
+{% if marcada %}
+  <p role="status" class="aviso-ok mt-6">La agregaste a tus favoritas. Te vamos a avisar si cambia de estado.</p>
+{% elif error %}
+  <p role="alert" class="aviso-alerta mt-6">{{ error }}</p>
+{% endif %}

@@ -32,6 +32,13 @@ LIMPIEZA_AL_REGISTRAR = {
 }
 
 
+def _avisar_favoritos(ficha, actor):
+    """Ya guardado todo, avisa a quienes la siguen. Si falla, el cambio de estado queda."""
+    from apps.favoritos.servicios import avisar_cambio_de_estado  # circular: se importa acá
+
+    transaction.on_commit(lambda: avisar_cambio_de_estado(ficha, actor), robust=True)
+
+
 @transaction.atomic
 def cambiar_estado(ficha, nuevo_estado, *, actor, cambios=None):
     """Pasa la ficha a 'nuevo_estado' si la transición está permitida.
@@ -77,6 +84,7 @@ def cambiar_estado(ficha, nuevo_estado, *, actor, cambios=None):
         nuevo_estado,
         actor if actor is not None else "sistema",
     )
+    _avisar_favoritos(ficha, actor)
     return ficha
 
 

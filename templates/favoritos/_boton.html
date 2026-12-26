@@ -1,0 +1,11 @@
+{% if marcada %}
+  <form method="post" action="{% url 'favoritos:desmarcar' ficha.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="boton-secundario">Quitar de favoritas</button>
+  </form>
+{% elif puede_marcar %}
+  <form method="post" action="{% url 'favoritos:marcar' ficha.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="boton-secundario">Marcar como favorita</button>
+  </form>
+{% endif %}

@@ -5,6 +5,7 @@ from django.core.management import call_command
 
 from apps.adopcion import devolucion, eleccion
 from apps.busquedas.models import BusquedaGuardada
+from apps.favoritos.models import Favorito
 from apps.fichas.models import FichaAnimal
 from apps.notificaciones.models import Notificacion
 from apps.transito import eleccion as eleccion_transito
@@ -73,3 +74,11 @@ def test_ana_puede_devolver_a_otto_y_vuelve_con_lucia():
 
     assert otto.cuidador.email == "lucia@demo.huella.test"
     assert otto.alojamientos.filter(fecha_fin_real__isnull=True).count() == 1
+
+
+def test_carla_tiene_a_toto_de_favorito():
+    cargar()
+    cargar()
+
+    favorito = Favorito.objects.get()
+    assert (favorito.usuario.email, favorito.ficha) == ("carla@demo.huella.test", ficha("Toto"))
