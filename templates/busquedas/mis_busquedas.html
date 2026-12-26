@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Mis búsquedas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Mis búsquedas</h1>
+    <p class="mt-1 text-sm text-suave">Te avisamos cuando haya en adopción una mascota como la que buscás.</p>
+    {% if hecho == "publicada" %}
+      <p role="status"
+         class="aviso-ok mt-4">Publicaste la búsqueda. Te vamos a avisar cuando aparezca una mascota así.</p>
+    {% elif hecho == "eliminada" %}
+      <p role="status" class="aviso-ok mt-4">Eliminaste la búsqueda. Ya no te vamos a avisar por ella.</p>
+    {% endif %}
+    {% if busquedas %}
+      <ul class="mt-4 space-y-3">
+        {% for busqueda in busquedas %}
+          <li class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+            <div>
+              <span class="font-semibold">{{ busqueda.get_especie_display }}</span>
+              <span class="block text-sm text-suave">
+                Tamaño: {{ busqueda.get_tamano_display|default:"cualquiera" }} · Color: {{ busqueda.color|default:"cualquiera" }}
+              </span>
+            </div>
+            <form method="post" action="{% url 'busquedas:eliminar' busqueda.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="boton-peligro">Eliminar</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">Todavía no publicaste ninguna búsqueda.</p>
+    {% endif %}
+    <a href="{% url 'busquedas:publicar' %}"
+       class="boton-primario mt-4 w-full">Publicar búsqueda</a>
+  </section>
+{% endblock %}
