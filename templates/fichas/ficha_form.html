@@ -9,6 +9,7 @@
           enctype="multipart/form-data"
           novalidate
           {% if ficha %}onsubmit="return !this.querySelector('[name=quitar_fotos]:checked') || confirm('¿Quitar las fotos marcadas? No se pueden recuperar.')"{% endif %}
+          data-subida="Guardando…"
           class="mt-4 space-y-4">
       {% csrf_token %}
       {% for error in form.non_field_errors %}
@@ -56,6 +57,7 @@
           </div>
         {% endfor %}
       </fieldset>
+      {% include "componentes/_barra_subida.html" %}
       <div class="flex gap-3">
         <button type="submit" class="boton-primario flex-1">Guardar</button>
         <a href="{% if ficha %}{% url 'fichas:detalle' ficha.pk %}{% else %}{% url 'fichas:mis_fichas' %}{% endif %}"
@@ -65,5 +67,6 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_subida_js.html" %}
   {% include "imagenes/_selector_recorte_js.html" %}
 {% endblock %}

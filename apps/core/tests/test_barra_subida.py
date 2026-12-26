@@ -1,0 +1,68 @@
+import pytest
+from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
+from django.urls import reverse
+
+from apps.cuentas.models import EstadoCuenta
+
+BACKEND = "django.contrib.auth.backends.ModelBackend"
+
+
+@pytest.fixture
+def ana(django_user_model):
+    return django_user_model.objects.create_user(
+        "ana@ejemplo.com", "Ana", "clave-de-prueba-1", estado_cuenta=EstadoCuenta.ACTIVA
+    )
+
+
+def pagina(client, usuario, nombre):
+    client.force_login(usuario, backend=BACKEND)
+    return client.get(reverse(nombre)).content.decode()
+
+
+def test_el_script_de_la_barra_existe():
+    assert finders.find("js/subida.js") is not None
+
+
+def test_el_fragmento_carga_el_script():
+    assert "js/subida.js" in render_to_string("componentes/_subida_js.html")
+
+
+def test_la_barra_empieza_oculta_y_es_accesible():
+    html = render_to_string("componentes/_barra_subida.html")
+
+    assert "data-barra-subida hidden" in html
+    assert 'role="progressbar"' in html
+    assert 'aria-valuemin="0"' in html
+    assert 'aria-valuemax="100"' in html
+    assert 'aria-live="polite"' in html
+    assert "bg-primario" in html  # el verde del sitio
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("nombre", "texto"),
+    [
+        ("publicaciones:publicar_extravio", "Publicando…"),
+        ("publicaciones:publicar_hallazgo", "Publicando…"),
+        ("publicaciones:publicar_peligroso", "Publicando…"),
+        ("publicaciones:alta_adopcion", "Publicando…"),
+        ("publicaciones:publicar_silvestre", "Guardando…"),
+    ],
+)
+def test_publicar_tiene_la_barra_de_progreso(client, ana, nombre, texto):
+    html = pagina(client, ana, nombre)
+
+    assert f'data-subida="{texto}"' in html
+    assert "data-barra-subida" in html
+    assert "js/subida.js" in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("nombre", ["fichas:nueva", "denuncias:denunciar"])
+def test_fichas_y_denuncias_tienen_la_barra_de_progreso(client, ana, nombre):
+    html = pagina(client, ana, nombre)
+
+    assert 'data-subida="Guardando…"' in html
+    assert "data-barra-subida" in html
+    assert "js/subida.js" in html
