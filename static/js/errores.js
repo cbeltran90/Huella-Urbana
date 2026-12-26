@@ -1,19 +1,34 @@
-/* Lleva la pantalla al primer error de un formulario.
+/* Lleva la pantalla al primer error de un formulario y marca los campos con error.
  *
  * Al abrir una página que volvió con errores (un dato mal cargado o que falta), baja hasta el
  * primer error visible y pone el cursor en su campo, para que se vea por qué no se pudo seguir
  * o guardar. Los errores son los mensajes de campo (.error-campo) y los avisos de error
  * (.aviso-error con role="alert"). Si no hay ninguno visible, no hace nada.
+ *
+ * Django marca con aria-invalid los campos con error que dibuja él, y el CSS los pinta de rojo.
+ * Los campos escritos a mano en la plantilla no reciben esa marca: este script se la pone, si el
+ * bloque del mensaje tiene un solo campo (si tiene varios, no se sabe cuál es y no marca nada).
  */
 (function () {
   const ERRORES = '.error-campo, .aviso-error[role="alert"]';
   const CAMPOS = 'input:not([type="hidden"]), select, textarea';
+  const MARCABLES =
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea';
 
   function visible(elemento) {
     return elemento.getClientRects().length > 0;
   }
 
-  // El campo del error: el que Django (o la plantilla) marcó como inválido en el mismo bloque.
+  function marcarCampo(error) {
+    const bloque = error.parentElement;
+    if (!bloque) return;
+    const campos = bloque.querySelectorAll(MARCABLES);
+    if (campos.length === 1 && !campos[0].hasAttribute("aria-invalid")) {
+      campos[0].setAttribute("aria-invalid", "true");
+    }
+  }
+
+  // El campo del error: el marcado como inválido en el mismo bloque.
   function campoDe(error) {
     const bloque = error.parentElement;
     if (!bloque) return null;
@@ -25,13 +40,16 @@
   }
 
   function irAlPrimerError() {
+    document.querySelectorAll(".error-campo").forEach(marcarCampo);
     const error = [...document.querySelectorAll(ERRORES)].find(visible);
     if (!error) return;
     const sinAnimacion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     error.scrollIntoView({ behavior: sinAnimacion ? "auto" : "smooth", block: "center" });
     const destino = campoDe(error) || error;
-    if (destino === error && !error.hasAttribute("tabindex")) {
-      error.setAttribute("tabindex", "-1"); // un mensaje no recibe el cursor si no
+    if (destino === error) {
+      // Un mensaje no recibe el cursor si no; y no lleva el borde de foco de los campos.
+      if (!error.hasAttribute("tabindex")) error.setAttribute("tabindex", "-1");
+      error.classList.add("outline-none");
     }
     destino.focus({ preventScroll: true });
   }
