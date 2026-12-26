@@ -1,4 +1,4 @@
-"""Novedades y eventos (CU-36), caniles de Zoonosis (CU-38) y contactos útiles (CU-60 y CU-61)."""
+"""Novedades (CU-36), alertas (CU-37), caniles (CU-38) y contactos útiles (CU-60 y CU-61)."""
 
 from functools import wraps
 from urllib.parse import urlencode
@@ -13,7 +13,7 @@ from apps.cuentas.decoradores import cuenta_habilitada
 from apps.cuentas.moderacion import puede_moderar
 
 from . import calendario, caniles, novedades
-from .forms import ContactoForm, EstadoCanilForm, NovedadForm
+from .forms import AlertaForm, ContactoForm, EstadoCanilForm, NovedadForm
 from .models import ContactoUtil, ContenidoInformativo
 
 
@@ -122,7 +122,7 @@ def ver_novedades(request):
 
 
 def ver_novedad(request, pk):
-    """Una novedad o un evento; los eventos por venir se pueden agendar."""
+    """Una novedad, un evento o una alerta; los eventos por venir se pueden agendar."""
     contenido = get_object_or_404(ContenidoInformativo, pk=pk)
     se_agenda = contenido.fecha_evento is not None and not contenido.ya_paso
     contexto = {
@@ -143,13 +143,28 @@ def agendar(request, pk):
     )
 
 
+def _cargar_contenido(request, clase_form, publicar, plantilla):
+    """Muestra el formulario y, si está completo, publica y lleva al contenido."""
+    if not novedades.puede_publicar(request.user):
+        raise PermissionDenied
+    form = clase_form(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        contenido = publicar(request.user, **form.cleaned_data)
+        return redirect(f"{reverse('contenidos:novedad', args=[contenido.pk])}?publicada=1")
+    return render(request, plantilla, {"form": form})
+
+
 @cuenta_habilitada
 def publicar_novedad(request):
     """Cargar una novedad o un evento y publicarlo."""
-    if not novedades.puede_publicar(request.user):
-        raise PermissionDenied
-    form = NovedadForm(request.POST if request.method == "POST" else None)
-    if form.is_valid():
-        contenido = novedades.publicar(request.user, **form.cleaned_data)
-        return redirect(f"{reverse('contenidos:novedad', args=[contenido.pk])}?publicada=1")
-    return render(request, "contenidos/publicar_novedad.html", {"form": form})
+    return _cargar_contenido(
+        request, NovedadForm, novedades.publicar, "contenidos/publicar_novedad.html"
+    )
+
+
+@cuenta_habilitada
+def emitir_alerta(request):
+    """Cargar una alerta sanitaria y fijarla en el encabezado (CU-37)."""
+    return _cargar_contenido(
+        request, AlertaForm, novedades.emitir_alerta, "contenidos/emitir_alerta.html"
+    )

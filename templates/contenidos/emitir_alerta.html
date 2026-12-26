@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Emitir alerta sanitaria · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-lg">
+    <h1 class="text-2xl font-bold">Emitir alerta sanitaria</h1>
+    <p class="mt-1 text-sm text-suave">
+      Queda fijada arriba de todas las páginas hasta el último día de vigencia. Le avisamos a todas las personas registradas, y nadie puede desactivar ese aviso.
+    </p>
+    <form method="post" novalidate class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% for campo in form %}
+        <div>
+          <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
+          {{ campo }}
+          {% include "cuentas/_errores.html" with campo=campo %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="boton-peligro w-full">Emitir la alerta</button>
+    </form>
+    <a href="{% url 'contenidos:novedades' %}" class="enlace-volver mt-4">Cancelar</a>
+  </section>
+{% endblock %}

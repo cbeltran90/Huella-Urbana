@@ -1,5 +1,5 @@
 """Datos de prueba de los contenidos oficiales: la cuenta de Zoonosis, sus caniles, el
-directorio de contactos, una novedad y un evento.
+directorio de contactos, una novedad, un evento y una alerta.
 
 Se puede correr las veces que haga falta: lo que ya existe no se toca.
 """
@@ -62,6 +62,13 @@ EVENTO = {
     "lugar_evento": "Plaza Malvinas",
 }
 DIAS_HASTA_EL_EVENTO = 10
+ALERTA = {
+    "titulo": "Desparasitá a tu perro",
+    "descripcion": "Alerta de ejemplo: se recomienda desparasitar a los perros cada tres meses.",
+    "organismo_emisor": "Zoonosis",
+    "url_fuente": FUENTE,
+}
+DIAS_DE_VIGENCIA = 15
 
 
 class Command(BaseCommand):
@@ -87,7 +94,10 @@ class Command(BaseCommand):
             caniles.actualizar(zoonosis, animales_en_adopcion=12, capacidad_recibir=3)
         for contacto in CONTACTOS:
             ContactoUtil.objects.get_or_create(nombre=contacto["nombre"], defaults=contacto)
-        if not ContenidoInformativo.objects.exists():
+        if not novedades.alertas_vigentes().exists():
+            hasta = timezone.localdate() + timedelta(days=DIAS_DE_VIGENCIA)
+            novedades.emitir_alerta(zoonosis, **ALERTA, vigencia_hasta=hasta)
+        if not novedades.listado().exists():
             novedades.publicar(zoonosis, **NOVEDAD)
             fecha = timezone.localtime() + timedelta(days=DIAS_HASTA_EL_EVENTO)
             fecha = fecha.replace(hour=16, minute=0, second=0, microsecond=0)

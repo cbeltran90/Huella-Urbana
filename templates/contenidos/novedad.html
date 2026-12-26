@@ -6,7 +6,9 @@
       <p role="status" class="aviso-ok mb-4">Listo, ya está publicado y avisamos a todas las personas registradas.</p>
     {% endif %}
     <p class="text-sm text-suave">
-      {{ contenido.get_tipo_display }} · {{ contenido.get_categoria_display }} · {{ contenido.fecha_publicacion|date:"d/m/Y" }}
+      {{ contenido.get_tipo_display }} ·
+      {% if contenido.tipo != "alerta" %}{{ contenido.get_categoria_display }} ·{% endif %}
+      {{ contenido.fecha_publicacion|date:"d/m/Y" }}
     </p>
     <h1 class="mt-1 text-2xl font-bold">{{ contenido.titulo }}</h1>
     {% if contenido.fecha_evento %}
@@ -20,6 +22,11 @@
           {{ contenido.lugar_evento }}
         </dd>
       </dl>
+    {% endif %}
+    {% if contenido.vencida %}
+      <p class="aviso-alerta mt-4">Esta alerta ya no está vigente.</p>
+    {% elif contenido.vigencia_hasta %}
+      <p class="mt-1 text-sm">Vigente hasta el {{ contenido.vigencia_hasta|date:"d/m/Y" }}.</p>
     {% endif %}
     <div class="mt-4 space-y-3">{{ contenido.descripcion|linebreaks }}</div>
     <p class="mt-4 text-sm">
