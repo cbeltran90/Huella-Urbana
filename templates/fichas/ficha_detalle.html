@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% load secuencia caso postulacion solicitar_transito postulacion_adopcion hito_sanitario relevo_transito extension_transito %}
+{% load secuencia caso postulacion solicitar_transito postulacion_adopcion devolucion_adopcion hito_sanitario relevo_transito extension_transito %}
 {% block titulo %}{{ ficha.nombre|default:"Ficha" }} · Huella Urbana{% endblock %}
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
@@ -103,6 +103,7 @@
     {% postulacion_de_adopcion ficha %}
     {% postulantes_de_adopcion ficha %}
     {% aviso_de_adopcion ficha %}
+    {% datos_de_devolucion ficha %}
     {% boton_solicitar_transito ficha %}
     <div class="mt-6 flex flex-wrap gap-3">
       {% if puede_editar %}
@@ -124,6 +125,7 @@
         <a href="{% url 'fichas:retirar_adopcion' ficha.pk %}"
            class="boton-secundario">Retirar de adopción</a>
       {% endif %}
+      {% boton_devolver ficha %}
       {% boton_resolver_caso ficha %}
       {% if volver %}
         <a href="{{ volver }}" class="boton-secundario">Volver</a>

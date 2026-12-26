@@ -1,8 +1,9 @@
 import pytest
+from django.db import IntegrityError
 from django.db.models import ProtectedError
 from model_bakery import baker
 
-from apps.adopcion.models import Adopcion
+from apps.adopcion.models import Adopcion, Devolucion
 from apps.adopcion.servicios import tiene_adopcion_registrada
 from apps.cuentas.eliminacion import eliminar_cuenta
 from apps.fichas import eliminacion as eliminacion_fichas
@@ -22,6 +23,31 @@ def test_con_adopcion_la_ficha_cuenta_como_adoptada(ana, beto):
     Adopcion.objects.create(ficha=ficha, adoptante=ana, entregado_por=beto)
 
     assert tiene_adopcion_registrada(ficha) is True
+
+
+def test_una_adopcion_devuelta_deja_de_contar(ana):
+    ficha = baker.make(FichaAnimal, especie="perro")
+    adopcion = Adopcion.objects.create(ficha=ficha, adoptante=ana)
+    Devolucion.objects.create(adopcion=adopcion, motivo="Me mudo")
+
+    assert tiene_adopcion_registrada(ficha) is False
+
+
+def test_si_la_adoptan_de_nuevo_vuelve_a_contar(ana, beto):
+    ficha = baker.make(FichaAnimal, especie="perro")
+    devuelta = Adopcion.objects.create(ficha=ficha, adoptante=ana)
+    Devolucion.objects.create(adopcion=devuelta, motivo="Me mudo")
+    Adopcion.objects.create(ficha=ficha, adoptante=beto)
+
+    assert tiene_adopcion_registrada(ficha) is True
+
+
+def test_una_adopcion_se_devuelve_una_sola_vez(ana):
+    adopcion = Adopcion.objects.create(ficha=baker.make(FichaAnimal), adoptante=ana)
+    Devolucion.objects.create(adopcion=adopcion, motivo="Me mudo")
+
+    with pytest.raises(IntegrityError):
+        Devolucion.objects.create(adopcion=adopcion, motivo="Otra vez")
 
 
 def test_fichas_y_permisos_de_b_encuentran_la_adopcion(ana):

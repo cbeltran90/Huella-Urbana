@@ -1,0 +1,14 @@
+{% if devuelta %}
+  <p role="status" class="aviso-ok mt-6">
+    Listo. {{ ficha.nombre|default:"La mascota" }} vuelve a buscar familia. Coordiná la entrega con quien la recibe.
+  </p>
+{% endif %}
+{% if devolucion or contacto %}
+  <div class="mt-6 rounded border border-borde p-3 text-sm">
+    {% if devolucion %}
+      <h2 class="font-semibold">La devolvieron el {{ devolucion.fecha|date:"d/m/Y" }}</h2>
+      <p class="mt-1">Motivo: {{ devolucion.motivo }}</p>
+    {% endif %}
+    {% if contacto %}<p class="mt-1">La tiene alguien sin cuenta: {{ contacto }}</p>{% endif %}
+  </div>
+{% endif %}
