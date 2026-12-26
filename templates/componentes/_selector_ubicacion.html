@@ -2,9 +2,11 @@
 <div id="{{ mapa_id }}"
      class="mt-2 h-64 w-full rounded {% if form.latitud.errors or form.longitud.errors %}ring-2 ring-error-texto{% endif %}">
 </div>
+{# Con "requerido" (un mensaje), el asistente no avanza sin ubicación (static/js/pasos.js). #}
 <input type="hidden"
        name="latitud"
        id="id_latitud"
+       {% if requerido %}data-requerido="{{ requerido }}" data-marcar="{{ mapa_id }}"{% endif %}
        value="{{ form.latitud.value|default_if_none:'' }}">
 <input type="hidden"
        name="longitud"

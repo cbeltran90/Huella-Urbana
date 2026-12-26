@@ -2,6 +2,7 @@
 {# Recibe: campo, recortes y, si hace falta, varias (acepta varias fotos) y camara (abre la cámara). #}
 {# La etiqueta del campo la pone cada pantalla; la página tiene que cargar _selector_recorte_js.html. #}
 {# Si el campo tiene errores, el botón se marca en rojo (el campo real está oculto a la vista). #}
+{# Con "requerido" (un mensaje), el asistente no avanza sin foto (static/js/pasos.js). #}
 <input type="file"
        name="{{ campo.html_name }}"
        id="{{ campo.id_for_label }}"
@@ -9,11 +10,12 @@
        {% if varias %}multiple{% endif %}
        {% if camara %}capture="environment"{% endif %}
        {% if campo.errors %}aria-invalid="true"{% endif %}
+       {% if requerido %}data-requerido="{{ requerido }}"{% endif %}
        data-recorte="{{ recortes.id_for_label }}"
        data-recorte-en="selector-recorte-{{ campo.html_name }}"
        class="peer sr-only">
 <label for="{{ campo.id_for_label }}"
-       class="boton-secundario mt-2 flex w-fit cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primario {% if campo.errors %}border-error-texto ring-1 ring-error-texto{% endif %}">
+       class="boton-secundario mt-2 flex w-fit cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primario peer-aria-[invalid=true]:border-error-texto peer-aria-[invalid=true]:ring-1 peer-aria-[invalid=true]:ring-error-texto">
   Seleccionar archivo
 </label>
 {{ recortes }}

@@ -32,6 +32,8 @@
       campoLat.value = lat;
       campoLng.value = lng;
       ponerMarcador(lat, lng);
+      // Avisa el cambio (los campos ocultos no lo hacen solos): lo usa static/js/pasos.js.
+      campoLat.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     if (campoLat.value && campoLng.value) {

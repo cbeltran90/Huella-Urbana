@@ -140,8 +140,13 @@ class HallazgoForm(forms.Form):
     )
     tiene_consigo = forms.BooleanField(label="Tengo a la mascota conmigo", required=False)
 
+    # Lo que revisa el navegador antes de pasar de paso (static/js/pasos.js). El servidor lo
+    # vuelve a revisar al publicar (clean).
+    MENSAJES_DE_PASO = {"foto": MENSAJE_FOTO, "ubicacion": MENSAJE_UBICACION_HALLAZGO}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["especie"].widget.attrs["data-requerido"] = MENSAJE_ESPECIE
         for nombre in ("raza", "color", "estado_aparente", "descripcion"):
             self.fields[nombre].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
         for nombre, campo in self.fields.items():
