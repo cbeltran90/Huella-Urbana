@@ -10,8 +10,8 @@ from apps.publicaciones.models import Publicacion
 from apps.transito.forms import PostulacionForm
 from apps.transito.models import Postulacion
 
-from . import eleccion, entrega, postulaciones
-from .forms import ElegirForm
+from . import devolucion, eleccion, entrega, postulaciones
+from .forms import DevolucionForm, ElegirForm
 
 
 @cuenta_habilitada
@@ -144,3 +144,39 @@ def cancelar(request, ficha_pk):
             return redirect("fichas:detalle", pk=ficha.pk)
     contexto = {"ficha": ficha, "elegida": elegida, "error": error}
     return render(request, "adopcion/cancelar.html", contexto)
+
+
+@cuenta_habilitada
+def devolver(request, ficha_pk):
+    """El adoptante devuelve la mascota: GET pide el motivo, POST la devuelve (CU-31)."""
+    ficha = get_object_or_404(FichaAnimal, pk=ficha_pk)
+    if not permisos.puede_ver(request.user, ficha):
+        raise Http404
+    if not devolucion.puede_devolver(request.user, ficha):
+        raise PermissionDenied
+    receptor = devolucion.quien_la_recibe(ficha)
+    datos = request.POST if request.method == "POST" else None
+    form = DevolucionForm(datos, receptor=receptor)
+    if form.is_valid():
+        try:
+            devolucion.registrar_devolucion(
+                ficha,
+                request.user,
+                form.cleaned_data["motivo"],
+                contacto=form.contacto(),
+                punto=form.punto(),
+            )
+        except devolucion.DevolucionNoPermitida as error:
+            form.add_error(None, str(error))
+        except devolucion.UbicacionInvalida as error:
+            form.add_error("latitud", str(error))
+        else:
+            return redirect(f"{reverse('fichas:detalle', args=[ficha.pk])}?devuelta=1")
+    contexto = {
+        "ficha": ficha,
+        "form": form,
+        "receptor": receptor,
+        # Si queda con otra persona, la zona sale del domicilio de quien la devuelve.
+        "pide_punto": devolucion.necesita_punto(request.user, None),
+    }
+    return render(request, "adopcion/devolver.html", contexto)

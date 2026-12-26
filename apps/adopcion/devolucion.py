@@ -48,6 +48,11 @@ def adopcion_vigente(ficha):
     )
 
 
+def ultima_devolucion(ficha):
+    """La devolución más reciente de la ficha, o None."""
+    return Devolucion.objects.filter(adopcion__ficha=ficha).first()
+
+
 def puede_devolver(usuario, ficha):
     """El adoptante: responsable de una ficha registrada con una adopción sin devolver."""
     if not es_responsable(usuario, ficha) or ficha.estado != FichaAnimal.Estado.REGISTRADO:

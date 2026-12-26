@@ -10,4 +10,5 @@ urlpatterns = [
     path("elegir/<int:postulacion_pk>/", views.elegir, name="elegir"),
     path("concretar/<int:ficha_pk>/", views.concretar, name="concretar"),
     path("cancelar/<int:ficha_pk>/", views.cancelar, name="cancelar"),
+    path("devolver/<int:ficha_pk>/", views.devolver, name="devolver"),
 ]

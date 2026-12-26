@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titulo %}Devolver · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="panel mx-auto max-w-md">
+    <h1 class="text-2xl font-bold">¿Devolver a {{ ficha.nombre|default:"la mascota" }}?</h1>
+    <p class="mt-2 text-sm text-suave">
+      Vas a dejar de ser su responsable. Su ficha pasa a ser pública y vuelve a estar en adopción.
+    </p>
+    <form method="post"
+          novalidate
+          class="mt-6 space-y-4"
+          x-data="{ otra: {% if not receptor or form.destino.value == 'otra' %}true{% else %}false{% endif %} }">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error">{{ error }}</p>
+      {% endfor %}
+      <div>
+        <label for="{{ form.motivo.id_for_label }}" class="titulo-campo">{{ form.motivo.label }}</label>
+        <p class="text-sm text-suave">Lo va a ver quien la tenga a su cargo.</p>
+        {{ form.motivo }}
+        {% include "cuentas/_errores.html" with campo=form.motivo %}
+      </div>
+      {% if receptor %}
+        <fieldset>
+          <legend class="titulo-campo">¿Con quién queda?</legend>
+          <label class="flex min-h-11 items-center gap-2">
+            <input type="radio"
+                   name="destino"
+                   value="entrego"
+                   @change="otra = false"
+                   {% if form.destino.value == "entrego" %}checked{% endif %}>
+            Vuelve con {{ receptor.nombre_usuario }}, que te la entregó
+          </label>
+          <label class="flex min-h-11 items-center gap-2">
+            <input type="radio"
+                   name="destino"
+                   value="otra"
+                   @change="otra = true"
+                   {% if form.destino.value == "otra" %}checked{% endif %}>
+            Queda con otra persona
+          </label>
+          {% include "cuentas/_errores.html" with campo=form.destino %}
+        </fieldset>
+      {% endif %}
+      <div x-show="otra" class="space-y-4">
+        <div>
+          <label for="{{ form.quien.id_for_label }}" class="titulo-campo">{{ form.quien.label }}</label>
+          <p class="text-sm text-suave">Estos datos los ve solo un moderador. Cargalos si esa persona está de acuerdo.</p>
+          {{ form.quien }}
+          {% include "cuentas/_errores.html" with campo=form.quien %}
+        </div>
+        <div>
+          <label for="{{ form.telefono.id_for_label }}" class="titulo-campo">{{ form.telefono.label }}</label>
+          {{ form.telefono }}
+          {% include "cuentas/_errores.html" with campo=form.telefono %}
+        </div>
+      </div>
+      {% if pide_punto %}
+        <div>
+          <p class="titulo-campo">¿Dónde está la mascota?</p>
+          <p class="text-sm text-suave">
+            Marcá un punto aproximado, no la puerta de la casa. En el mapa público se muestra corrido unos metros y no se guarda como domicilio de nadie.
+          </p>
+          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+        </div>
+      {% endif %}
+      <button type="submit" class="boton-peligro w-full">Sí, devolver</button>
+    </form>
+    <a href="{% url 'fichas:detalle' ficha.pk %}" class="enlace-volver mt-4">Cancelar</a>
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% if pide_punto %}
+    {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
+  {% endif %}
+{% endblock %}
