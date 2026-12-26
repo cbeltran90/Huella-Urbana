@@ -7,9 +7,5 @@
       <p role="status" class="aviso-ok mt-4">Actualizaste el estado de los caniles.</p>
     {% endif %}
     {% include "contenidos/_estado_caniles.html" %}
-    {% if puede_actualizar %}
-      <a href="{% url 'contenidos:actualizar_caniles' %}"
-         class="boton-primario mt-4 w-full">Actualizar</a>
-    {% endif %}
   </section>
 {% endblock %}

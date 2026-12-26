@@ -20,3 +20,7 @@
 {% else %}
   <p class="panel mt-4 text-center text-suave">Zoonosis todavía no informó el estado de los caniles.</p>
 {% endif %}
+{% if puede_actualizar %}
+  <a href="{% url 'contenidos:actualizar_caniles' %}"
+     class="boton-primario mt-4 w-full">Actualizar los caniles</a>
+{% endif %}

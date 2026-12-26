@@ -65,6 +65,7 @@ def ver_contacto(request, pk):
     if contacto.tipo == ContactoUtil.Tipo.ZOONOSIS:
         contexto["con_caniles"] = True
         contexto["estado"] = caniles.estado_actual()
+        contexto["puede_actualizar"] = caniles.puede_actualizar(request.user)
     return render(request, "contenidos/contacto.html", contexto)
 
 
