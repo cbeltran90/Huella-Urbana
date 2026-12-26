@@ -4,8 +4,11 @@ import pytest
 from django.core.management import call_command
 
 from apps.adopcion import eleccion
+from apps.busquedas.models import BusquedaGuardada
 from apps.fichas.models import FichaAnimal
+from apps.notificaciones.models import Notificacion
 from apps.transito import eleccion as eleccion_transito
+from apps.transito import solicitud
 from apps.transito.models import Postulacion
 
 Estado = FichaAnimal.Estado
@@ -43,3 +46,17 @@ def test_se_puede_correr_dos_veces_sin_duplicar():
 
     for nombre in ("Lola", "Toto", "Nube", "Rocco", "Mora"):
         assert FichaAnimal.objects.filter(nombre=nombre).count() == 1
+
+
+def test_carla_busca_un_perro_como_lola(django_capture_on_commit_callbacks):
+    cargar()
+    cargar()
+    busqueda = BusquedaGuardada.objects.get()
+    assert busqueda.usuario.email == "carla@demo.huella.test"
+    lola = ficha("Lola")
+
+    with django_capture_on_commit_callbacks(execute=True):
+        solicitud.solicitar_transito(lola, lola.cuidador)
+
+    aviso = Notificacion.objects.get(tipo=Notificacion.Tipo.COINCIDENCIA_BUSQUEDA)
+    assert (aviso.usuario, aviso.ficha) == (busqueda.usuario, lola)

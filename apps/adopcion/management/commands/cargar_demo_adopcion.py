@@ -9,6 +9,8 @@ mostrar cada paso en la demo sin rehacer los anteriores:
 - Rocco: en tránsito en lo de Lucía, con Ana y Carla postuladas (Lucía elige quién lo adopta).
 - Mora: en tránsito en lo de Lucía, con Ana elegida (Lucía concreta la adopción).
 
+Además, Carla busca un perro negro: cuando Ema pide tránsito para Lola, le llega el aviso.
+
 Usa los hogares de "cargar_demo_transito", que corre primero. Cada paso pasa por los servicios
 reales. Se puede correr las veces que haga falta: si una mascota ya existe, no la toca.
 """
@@ -20,6 +22,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.adopcion import eleccion, postulaciones
+from apps.busquedas.models import BusquedaGuardada
 from apps.cuentas.models import Domicilio, EstadoCuenta
 from apps.cuentas.servicios import guardar_domicilio, guardar_perfil_adoptante
 from apps.fichas.models import FichaAnimal
@@ -65,6 +68,8 @@ MASCOTAS = [
     ),
 ]
 
+BUSQUEDA_DE_CARLA = {"especie": "perro", "color": "negro"}
+
 PROXIMO_PASO = {
     SIN_RESPONSABLE: "Ema pide un hogar de tránsito",
     EN_ADOPCION: "Ema elige el hogar",
@@ -97,6 +102,8 @@ class Command(BaseCommand):
             if not FichaAnimal.objects.filter(nombre=datos["nombre"]).exists():
                 self._recorrer(datos, paso, gente)
             self.stdout.write(f"  - {datos['nombre']}: {PROXIMO_PASO[paso]}")
+        if not BusquedaGuardada.objects.filter(usuario=gente["carla"]).exists():
+            BusquedaGuardada.objects.create(usuario=gente["carla"], **BUSQUEDA_DE_CARLA)
         self.stdout.write(self.style.SUCCESS(f"Listo. Contraseña de las cuentas demo: {password}"))
 
     def _persona(self, email, nombre_usuario, punto, password):
