@@ -12,7 +12,7 @@
         <div>
           <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
           {{ campo }}
-          {% include "cuentas/_errores.html" with errores=campo.errors %}
+          {% include "cuentas/_errores.html" with campo=campo %}
         </div>
       {% endfor %}
       <button type="submit" class="boton-primario w-full">Publicar búsqueda</button>
