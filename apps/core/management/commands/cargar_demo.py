@@ -7,6 +7,7 @@ Encadena los recorridos que ya existen:
 - "cargar_demo_extravio": Nina, Pipo y Camila, del recorrido de extravío con coincidencia.
 - "cargar_demo_estadisticas": la organización que consulta las estadísticas.
 - "cargar_demo_contenidos": Zoonosis con sus caniles y el directorio de contactos.
+- "cargar_demo_comederos": comederos y bebederos del mapa.
 
 Se puede correr las veces que haga falta: ninguno duplica nada.
 """
@@ -16,7 +17,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Carga todos los datos de prueba de la demo (recorridos, estadísticas y contenidos)."
+    help = "Carga todos los datos de la demo (recorridos, estadísticas, contenidos y mapa)."
 
     def add_arguments(self, parser):
         parser.add_argument("--password", default="demo-huella-2026")
@@ -24,9 +25,9 @@ class Command(BaseCommand):
         parser.add_argument("--foto-pipo", help="Ruta de una foto de un gato atigrado para Pipo")
 
     def handle(self, *args, password, foto_nina=None, foto_pipo=None, **opciones):
-        self.stdout.write("1/4 Tránsito y adopción...")
+        self.stdout.write("1/5 Tránsito y adopción...")
         call_command("cargar_demo_adopcion", password=password, stdout=self.stdout)
-        self.stdout.write("2/4 Extravío con coincidencia...")
+        self.stdout.write("2/5 Extravío con coincidencia...")
         call_command(
             "cargar_demo_extravio",
             password=password,
@@ -34,10 +35,12 @@ class Command(BaseCommand):
             foto_pipo=foto_pipo,
             stdout=self.stdout,
         )
-        self.stdout.write("3/4 Estadísticas...")
+        self.stdout.write("3/5 Estadísticas...")
         call_command("cargar_demo_estadisticas", password=password, stdout=self.stdout)
-        self.stdout.write("4/4 Contenidos...")
+        self.stdout.write("4/5 Contenidos...")
         call_command("cargar_demo_contenidos", password=password, stdout=self.stdout)
+        self.stdout.write("5/5 Comederos y bebederos...")
+        call_command("cargar_demo_comederos", stdout=self.stdout)
         self.stdout.write(
             self.style.SUCCESS(f"Datos de la demo cargados. Contraseña de las cuentas: {password}")
         )

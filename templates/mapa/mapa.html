@@ -22,9 +22,9 @@
     <div id="mapa"
          class="mt-2 h-[70vh] w-full rounded"
          role="region"
-         aria-label="Mapa de publicaciones de Ushuaia"></div>
+         aria-label="Mapa de Ushuaia"></div>
     <div id="mapa-detalle" class="mt-4">
-      <p class="text-sm text-suave">Tocá un punto para ver a la mascota.</p>
+      <p class="text-sm text-suave">Tocá un punto para ver el detalle.</p>
     </div>
   </section>
   {{ mapa_config|json_script:"mapa-config" }}
@@ -53,8 +53,8 @@
       });
     }
 
-    function mostrarDetalle(id) {
-      const url = capas.resumen_url.replace(/\/0\/$/, `/${id}/`);
+    function mostrarDetalle(id, capa) {
+      const url = (capas.resumenes[capa] || capas.resumen_url).replace(/\/0\/$/, `/${id}/`);
       htmx.ajax("GET", url, { target: detalle, swap: "innerHTML" }).then(() => {
         const resumen = document.getElementById("mapa-resumen");
         if (resumen) {
@@ -64,9 +64,9 @@
       });
     }
 
-    // Si la publicación dejó de estar vigente desde que se cargó el mapa.
+    // Si el punto dejó de estar en el mapa desde que se cargó.
     detalle.addEventListener("htmx:responseError", () => {
-      detalle.innerHTML = '<p class="text-sm text-suave">Esta publicación ya no está.</p>';
+      detalle.innerHTML = '<p class="text-sm text-suave">Esto ya no está en el mapa.</p>';
     });
 
     function mostrarCapasElegidas() {
@@ -78,10 +78,10 @@
           total += marcadores[casilla.value].length;
         }
       }
-      const palabra = total === 1 ? "publicación" : "publicaciones";
+      const palabra = total === 1 ? "punto" : "puntos";
       estado.textContent = total
         ? `${total} ${palabra} en el mapa.`
-        : "No hay publicaciones para mostrar.";
+        : "No hay nada para mostrar.";
     }
 
     fetch(capas.datos_url)
@@ -94,13 +94,13 @@
           const { id, tipo, capa } = punto.properties;
           const [lon, lat] = punto.geometry.coordinates;
           const marcador = L.marker([lat, lon], { icon: iconos[capa], title: capas.tipos[tipo] });
-          marcador.on("click", () => mostrarDetalle(id));
+          marcador.on("click", () => mostrarDetalle(id, capa));
           // Leaflet enfoca los marcadores pero no los abre con el teclado (RNF19).
           marcador.on("keydown", (evento) => {
             const tecla = evento.originalEvent.key;
             if (tecla === "Enter" || tecla === " ") {
               evento.originalEvent.preventDefault();
-              mostrarDetalle(id);
+              mostrarDetalle(id, capa);
             }
           });
           marcadores[capa].push(marcador);
