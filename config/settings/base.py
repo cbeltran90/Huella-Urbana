@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.transito",
     "apps.adopcion",
     "apps.busquedas",
+    "apps.favoritos",
     "apps.reconocimiento",
     "apps.denuncias",
     "apps.contenidos",
