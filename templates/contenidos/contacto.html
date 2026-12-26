@@ -24,6 +24,14 @@
       <h2 class="mt-6 text-lg font-semibold">Estado de los caniles</h2>
       {% include "contenidos/_estado_caniles.html" %}
     {% endif %}
+    {% if puede_administrar %}
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="{% url 'contenidos:editar_contacto' contacto.pk %}"
+           class="boton-secundario">Editar</a>
+        <a href="{% url 'contenidos:eliminar_contacto' contacto.pk %}"
+           class="boton-peligro">Eliminar</a>
+      </div>
+    {% endif %}
     <a href="{% url 'contenidos:contactos' %}" class="enlace-volver mt-4">Ver todos los contactos</a>
   </section>
 {% endblock %}

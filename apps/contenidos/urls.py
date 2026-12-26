@@ -9,4 +9,7 @@ urlpatterns = [
     path("caniles/actualizar/", views.actualizar_caniles, name="actualizar_caniles"),
     path("contactos/", views.ver_contactos, name="contactos"),
     path("contactos/<int:pk>/", views.ver_contacto, name="contacto"),
+    path("contactos/nuevo/", views.editar_contacto, name="nuevo_contacto"),
+    path("contactos/<int:pk>/editar/", views.editar_contacto, name="editar_contacto"),
+    path("contactos/<int:pk>/eliminar/", views.eliminar_contacto, name="eliminar_contacto"),
 ]
