@@ -1,12 +1,13 @@
 from django import forms
 from django.core.validators import RegexValidator
+from django.utils import timezone
 
 from apps.core.filtros import NoOfensivo
 from apps.fichas.forms import CLASE_CAMPO, MENSAJE_TEXTO_OFENSIVO
 from apps.publicaciones.forms import MENSAJE_TELEFONO
 from apps.publicaciones.telefonos import enlace_whatsapp
 
-from .models import ContactoUtil
+from .models import ContactoUtil, ContenidoInformativo
 
 MAXIMO = 999
 MENSAJE_VALOR = f"Ingresá un número entero entre 0 y {MAXIMO}"
@@ -75,4 +76,79 @@ class ContactoForm(forms.ModelForm):
         datos = super().clean()
         if not any(datos.get(medio) or medio in self.errors for medio in MEDIOS):
             self.add_error(None, MENSAJE_SIN_MEDIOS)
+        return datos
+
+
+MENSAJES_NOVEDAD = {
+    "tipo": "Elegí si es una novedad o un evento",
+    "titulo": "Ingresá el título",
+    "descripcion": "Ingresá la descripción",
+    "categoria": "Elegí la categoría",
+    "organismo_emisor": "Ingresá el organismo emisor",
+    "url_fuente": "Ingresá el enlace a la fuente",
+}
+MENSAJE_FECHA = "Ingresá la fecha y la hora"
+MENSAJE_FECHA_PASADA = "La fecha del evento ya pasó"
+MENSAJE_LUGAR = "Ingresá el lugar"
+
+
+class NovedadForm(forms.ModelForm):
+    """Una novedad o un evento; la fecha y el lugar se piden solo si es un evento (CU-36)."""
+
+    url_fuente = forms.URLField(
+        label="Enlace a la fuente",
+        max_length=500,
+        assume_scheme="https",
+        error_messages={"required": MENSAJES_NOVEDAD["url_fuente"], "invalid": MENSAJE_URL},
+    )
+
+    class Meta:
+        model = ContenidoInformativo
+        fields = [
+            "tipo",
+            "titulo",
+            "descripcion",
+            "categoria",
+            "organismo_emisor",
+            "url_fuente",
+            "fecha_evento",
+            "lugar_evento",
+        ]
+        labels = {
+            "tipo": "¿Qué vas a publicar?",
+            "fecha_evento": "Fecha y hora",
+            "lugar_evento": "Lugar",
+        }
+        widgets = {
+            "descripcion": forms.Textarea(attrs={"rows": 5}),
+            "fecha_evento": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+            ),
+        }
+        error_messages = {
+            campo: {"required": mensaje, "invalid_choice": mensaje}
+            for campo, mensaje in MENSAJES_NOVEDAD.items()
+        } | {"fecha_evento": {"invalid": MENSAJE_FECHA}}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nombre in ("titulo", "descripcion", "organismo_emisor", "lugar_evento"):
+            self.fields[nombre].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = CLASE_CAMPO
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("tipo") != ContenidoInformativo.Tipo.EVENTO:
+            for campo, vacio in (("fecha_evento", None), ("lugar_evento", "")):
+                self.errors.pop(campo, None)
+                datos[campo] = vacio
+            return datos
+        fecha = datos.get("fecha_evento")
+        if fecha is None and "fecha_evento" not in self.errors:
+            self.add_error("fecha_evento", MENSAJE_FECHA)
+        elif fecha is not None and fecha < timezone.now():
+            self.add_error("fecha_evento", MENSAJE_FECHA_PASADA)
+        if not datos.get("lugar_evento") and "lugar_evento" not in self.errors:
+            self.add_error("lugar_evento", MENSAJE_LUGAR)
         return datos

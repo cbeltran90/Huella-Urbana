@@ -1,17 +1,20 @@
-"""Caniles de Zoonosis (CU-38) y directorio de contactos útiles (CU-60 y CU-61)."""
+"""Novedades y eventos (CU-36), caniles de Zoonosis (CU-38) y contactos útiles (CU-60 y CU-61)."""
 
 from functools import wraps
+from urllib.parse import urlencode
 
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.cuentas.moderacion import puede_moderar
 
-from . import caniles
-from .forms import ContactoForm, EstadoCanilForm
-from .models import ContactoUtil
+from . import calendario, caniles, novedades
+from .forms import ContactoForm, EstadoCanilForm, NovedadForm
+from .models import ContactoUtil, ContenidoInformativo
 
 
 def ver_caniles(request):
@@ -102,3 +105,51 @@ def eliminar_contacto(request, pk):
         contacto.delete()
         return _volver_al_directorio("eliminado")
     return render(request, "contenidos/eliminar_contacto.html", {"contacto": contacto})
+
+
+def ver_novedades(request):
+    """El listado de novedades y eventos, con filtro por categoría; lo ve cualquiera."""
+    categoria = request.GET.get("categoria", "")
+    paginador = Paginator(novedades.listado(categoria), novedades.POR_PAGINA)
+    contexto = {
+        "pagina": paginador.get_page(request.GET.get("pagina")),
+        "categorias": ContenidoInformativo.Categoria.choices,
+        "categoria": categoria,
+        "filtro": urlencode({"categoria": categoria}),
+        "puede_publicar": novedades.puede_publicar(request.user),
+    }
+    return render(request, "contenidos/novedades.html", contexto)
+
+
+def ver_novedad(request, pk):
+    """Una novedad o un evento; los eventos por venir se pueden agendar."""
+    contenido = get_object_or_404(ContenidoInformativo, pk=pk)
+    se_agenda = contenido.fecha_evento is not None and not contenido.ya_paso
+    contexto = {
+        "contenido": contenido,
+        "enlace_google": calendario.enlace_google(contenido) if se_agenda else "",
+        "publicada": request.GET.get("publicada") == "1",
+    }
+    return render(request, "contenidos/novedad.html", contexto)
+
+
+def agendar(request, pk):
+    """Descarga el evento como archivo iCalendar."""
+    evento = get_object_or_404(ContenidoInformativo, pk=pk, tipo=ContenidoInformativo.Tipo.EVENTO)
+    return HttpResponse(
+        calendario.archivo_ics(evento),
+        content_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="evento-{evento.pk}.ics"'},
+    )
+
+
+@cuenta_habilitada
+def publicar_novedad(request):
+    """Cargar una novedad o un evento y publicarlo."""
+    if not novedades.puede_publicar(request.user):
+        raise PermissionDenied
+    form = NovedadForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        contenido = novedades.publicar(request.user, **form.cleaned_data)
+        return redirect(f"{reverse('contenidos:novedad', args=[contenido.pk])}?publicada=1")
+    return render(request, "contenidos/publicar_novedad.html", {"form": form})

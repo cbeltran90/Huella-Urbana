@@ -1,15 +1,18 @@
-"""Datos de prueba de los contenidos oficiales: la cuenta de Zoonosis, sus caniles y el
-directorio de contactos.
+"""Datos de prueba de los contenidos oficiales: la cuenta de Zoonosis, sus caniles, el
+directorio de contactos, una novedad y un evento.
 
 Se puede correr las veces que haga falta: lo que ya existe no se toca.
 """
 
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
-from apps.contenidos import caniles
-from apps.contenidos.models import ContactoUtil
+from apps.contenidos import caniles, novedades
+from apps.contenidos.models import ContactoUtil, ContenidoInformativo
 from apps.cuentas.models import EstadoCuenta
 
 EMAIL = "zoonosis@demo.huella.test"
@@ -40,9 +43,29 @@ CONTACTOS = [
     },
 ]
 
+FUENTE = "https://www.ushuaia.gob.ar/zoonosis"
+NOVEDAD = {
+    "tipo": ContenidoInformativo.Tipo.NOVEDAD,
+    "titulo": "Vacunación antirrábica gratuita",
+    "descripcion": "Novedad de ejemplo: vacunación para perros y gatos, sin turno previo.",
+    "categoria": ContenidoInformativo.Categoria.SALUD,
+    "organismo_emisor": "Zoonosis",
+    "url_fuente": FUENTE,
+}
+EVENTO = {
+    "tipo": ContenidoInformativo.Tipo.EVENTO,
+    "titulo": "Jornada de adopción",
+    "descripcion": "Evento de ejemplo: vení a conocer a las mascotas que buscan familia.",
+    "categoria": ContenidoInformativo.Categoria.ADOPCION,
+    "organismo_emisor": "Zoonosis",
+    "url_fuente": FUENTE,
+    "lugar_evento": "Plaza Malvinas",
+}
+DIAS_HASTA_EL_EVENTO = 10
+
 
 class Command(BaseCommand):
-    help = "Carga la cuenta de Zoonosis, sus caniles y el directorio de contactos."
+    help = "Carga la cuenta de Zoonosis, sus caniles, el directorio y las novedades."
 
     def add_arguments(self, parser):
         parser.add_argument("--password", default="demo-huella-2026")
@@ -64,4 +87,9 @@ class Command(BaseCommand):
             caniles.actualizar(zoonosis, animales_en_adopcion=12, capacidad_recibir=3)
         for contacto in CONTACTOS:
             ContactoUtil.objects.get_or_create(nombre=contacto["nombre"], defaults=contacto)
+        if not ContenidoInformativo.objects.exists():
+            novedades.publicar(zoonosis, **NOVEDAD)
+            fecha = timezone.localtime() + timedelta(days=DIAS_HASTA_EL_EVENTO)
+            fecha = fecha.replace(hour=16, minute=0, second=0, microsecond=0)
+            novedades.publicar(zoonosis, **EVENTO, fecha_evento=fecha)
         self.stdout.write(f"Zoonosis, que actualiza los caniles: {EMAIL}")

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}{{ contenido.titulo }} · Huella Urbana{% endblock %}
+{% block contenido %}
+  <article class="panel mx-auto max-w-lg">
+    {% if publicada %}
+      <p role="status" class="aviso-ok mb-4">Listo, ya está publicado y avisamos a todas las personas registradas.</p>
+    {% endif %}
+    <p class="text-sm text-suave">
+      {{ contenido.get_tipo_display }} · {{ contenido.get_categoria_display }} · {{ contenido.fecha_publicacion|date:"d/m/Y" }}
+    </p>
+    <h1 class="mt-1 text-2xl font-bold">{{ contenido.titulo }}</h1>
+    {% if contenido.fecha_evento %}
+      <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dt class="text-suave">Cuándo</dt>
+        <dd>
+          {{ contenido.fecha_evento|date:"d/m/Y H:i" }}
+        </dd>
+        <dt class="text-suave">Dónde</dt>
+        <dd>
+          {{ contenido.lugar_evento }}
+        </dd>
+      </dl>
+    {% endif %}
+    <div class="mt-4 space-y-3">{{ contenido.descripcion|linebreaks }}</div>
+    <p class="mt-4 text-sm">
+      Fuente: {{ contenido.organismo_emisor }}.
+      <a href="{{ contenido.url_fuente }}"
+         rel="noopener"
+         class="inline-flex min-h-11 items-center underline">Ver la publicación original</a>
+    </p>
+    {% if enlace_google %}
+      <h2 class="mt-4 text-lg font-semibold">Agendar</h2>
+      <div class="mt-2 flex flex-wrap gap-3">
+        <a href="{{ enlace_google }}" rel="noopener" class="boton-primario">Google Calendar</a>
+        <a href="{% url 'contenidos:agendar' contenido.pk %}"
+           class="boton-secundario">Otro calendario (iCalendar)</a>
+      </div>
+    {% elif contenido.ya_paso %}
+      <p class="aviso-alerta mt-4">Este evento ya pasó.</p>
+    {% endif %}
+    <a href="{% url 'contenidos:novedades' %}" class="enlace-volver mt-4">Ver todas las novedades</a>
+  </article>
+{% endblock %}
