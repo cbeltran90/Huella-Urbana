@@ -24,7 +24,7 @@
                       {% if form.tipo_vivienda.value == valor %}selected{% endif %}>{{ etiqueta }}</option>
             {% endfor %}
           </select>
-          {% include "cuentas/_errores.html" with errores=form.tipo_vivienda.errors %}
+          {% include "cuentas/_errores.html" with campo=form.tipo_vivienda %}
         </div>
         {% include "cuentas/_si_no.html" with campo=form.tiene_patio %}
         <div>
@@ -38,7 +38,7 @@
                  inputmode="numeric"
                  value="{{ form.convivientes.value|default_if_none:'' }}"
                  class="campo mt-1">
-          {% include "cuentas/_errores.html" with errores=form.convivientes.errors %}
+          {% include "cuentas/_errores.html" with campo=form.convivientes %}
         </div>
         {% include "cuentas/_si_no.html" with campo=form.hay_ninos %}
         <div>
@@ -52,7 +52,7 @@
                  inputmode="numeric"
                  value="{{ form.mascotas_propias.value|default_if_none:'' }}"
                  class="campo mt-1">
-          {% include "cuentas/_errores.html" with errores=form.mascotas_propias.errors %}
+          {% include "cuentas/_errores.html" with campo=form.mascotas_propias %}
         </div>
         <button type="submit" class="boton-primario w-full">Guardar datos del hogar</button>
         <a href="{{ volver_url }}" class="enlace-volver">Cancelar</a>

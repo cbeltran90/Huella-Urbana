@@ -2,7 +2,13 @@ from django import forms
 from django.core.validators import RegexValidator
 
 from apps.core.filtros import NoOfensivo
-from apps.fichas.forms import CLASE_CAMPO, CLASE_CASILLA, MENSAJE_TEXTO_OFENSIVO, FichaForm
+from apps.fichas.forms import (
+    CLASE_CAMPO,
+    CLASE_CASILLA,
+    MENSAJE_EDAD,
+    MENSAJE_TEXTO_OFENSIVO,
+    FichaForm,
+)
 from apps.fichas.models import FichaAnimal
 from apps.fichas.servicios import CAMPOS_EDITABLES
 from apps.imagenes.forms import MAX_FOTOS, CampoRecortes, CampoVariosArchivos
@@ -63,9 +69,14 @@ class ExtravioForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
     )
 
+    # Lo que revisa el navegador antes de pasar de paso (static/js/pasos.js). El servidor lo
+    # vuelve a revisar al publicar (clean).
+    MENSAJES_DE_PASO = {"foto": MENSAJE_FOTO, "ubicacion": MENSAJE_UBICACION}
+
     def __init__(self, *args, usuario, tiene_domicilio, **kwargs):
         super().__init__(*args, **kwargs)
         self.tiene_domicilio = tiene_domicilio
+        self.fields["especie"].widget.attrs["data-requerido"] = MENSAJE_ESPECIE
         self.fields["ficha"].queryset = FichaAnimal.objects.filter(
             responsable=usuario, fusionada_en__isnull=True
         )
@@ -140,8 +151,13 @@ class HallazgoForm(forms.Form):
     )
     tiene_consigo = forms.BooleanField(label="Tengo a la mascota conmigo", required=False)
 
+    # Lo que revisa el navegador antes de pasar de paso (static/js/pasos.js). El servidor lo
+    # vuelve a revisar al publicar (clean).
+    MENSAJES_DE_PASO = {"foto": MENSAJE_FOTO, "ubicacion": MENSAJE_UBICACION_HALLAZGO}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["especie"].widget.attrs["data-requerido"] = MENSAJE_ESPECIE
         for nombre in ("raza", "color", "estado_aparente", "descripcion"):
             self.fields[nombre].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
         for nombre, campo in self.fields.items():
@@ -173,6 +189,8 @@ MENSAJE_FOTOS = "Subí al menos una foto de la mascota"
 MENSAJE_MUCHAS_FOTOS = f"Podés subir hasta {MAX_FOTOS} fotos"
 MENSAJE_TELEFONO = "Ingresá un teléfono válido"
 VALIDAR_TELEFONO = RegexValidator(r"^[0-9+\-() ]{6,30}$", MENSAJE_TELEFONO)
+# Una edad entera de 0 a 30, como pide FichaForm (para revisar el paso en el navegador).
+PATRON_EDAD = r"^([0-9]|[12][0-9]|30)$"
 
 
 _EXTRAS_ADOPCION = ("fotos", "recortes", "latitud", "longitud", "descripcion", "telefono_visible")
@@ -205,11 +223,31 @@ class AltaAdopcionForm(FichaForm):
         validators=[VALIDAR_TELEFONO],
     )
 
+    # Lo que revisa el navegador antes de pasar de paso (static/js/pasos.js). El servidor lo
+    # vuelve a revisar al publicar (clean).
+    MENSAJES_DE_PASO = {
+        "fotos": MENSAJE_FOTOS,
+        "muchas_fotos": MENSAJE_MUCHAS_FOTOS,
+        "ubicacion": MENSAJE_UBICACION,
+    }
+    MAXIMO_DE_FOTOS = MAX_FOTOS
+
     def __init__(self, *args, tiene_domicilio, **kwargs):
         super().__init__(*args, **kwargs)
         self.tiene_domicilio = tiene_domicilio
         self.fields["descripcion"].validators.append(NoOfensivo(MENSAJE_TEXTO_OFENSIVO))
         self.fields["fotos"].widget.attrs["accept"] = "image/jpeg,image/png,image/webp"
+        especie = self.fields["especie"]
+        especie.widget.attrs["data-requerido"] = especie.error_messages["required"]
+        self.fields["edad_estimada"].widget.attrs.update(
+            {"data-patron": PATRON_EDAD, "data-mensaje-patron": MENSAJE_EDAD}
+        )
+        self.fields["telefono_visible"].widget.attrs.update(
+            {
+                "data-patron": VALIDAR_TELEFONO.regex.pattern,
+                "data-mensaje-patron": MENSAJE_TELEFONO,
+            }
+        )
 
     def clean(self):
         datos = super().clean()

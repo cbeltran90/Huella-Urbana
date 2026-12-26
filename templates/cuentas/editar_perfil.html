@@ -14,7 +14,7 @@
                maxlength="150"
                autocomplete="username"
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.nombre_usuario.errors %}
+        {% include "cuentas/_errores.html" with campo=form.nombre_usuario %}
       </div>
       <button type="submit" class="boton-primario w-full">Guardar cambios</button>
       <a href="{% url 'cuentas:perfil' %}" class="enlace-volver">Cancelar</a>

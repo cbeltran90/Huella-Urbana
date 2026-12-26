@@ -19,13 +19,13 @@
       {% for error in form.non_field_errors %}
         <p role="alert" class="aviso-error">{{ error }}</p>
       {% endfor %}
-      <div x-show="paso === 1" class="space-y-4">
+      <div x-show="paso === 1" data-paso="1" class="space-y-4">
         <h2 class="font-semibold">Datos de la mascota</h2>
         {% for campo in form.campos_datos %}
           <div>
             <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
             {{ campo }}
-            {% include "cuentas/_errores.html" with errores=campo.errors %}
+            {% include "cuentas/_errores.html" with campo=campo %}
           </div>
         {% endfor %}
         <fieldset class="space-y-1">
@@ -36,39 +36,39 @@
                 {{ campo }}
                 <span>{{ campo.label }}</span>
               </label>
-              {% include "cuentas/_errores.html" with errores=campo.errors %}
+              {% include "cuentas/_errores.html" with campo=campo %}
             </div>
           {% endfor %}
         </fieldset>
       </div>
-      <div x-show="paso === 2">
+      <div x-show="paso === 2" data-paso="2">
         <h2 class="font-semibold">Fotos</h2>
         <p class="text-sm text-suave">Subí entre 1 y 5 fotos.</p>
         <label for="{{ form.fotos.id_for_label }}" class="sr-only">{{ form.fotos.label }}</label>
-        {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True %}
-        {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
+        {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True requerido=form.MENSAJES_DE_PASO.fotos maximo=form.MAXIMO_DE_FOTOS mensaje_maximo=form.MENSAJES_DE_PASO.muchas_fotos %}
+        {% include "cuentas/_errores.html" with campo=form.fotos %}
       </div>
-      <div x-show="paso === 3">
+      <div x-show="paso === 3" data-paso="3">
         <h2 class="font-semibold">Ubicación</h2>
         {% if tiene_domicilio %}
           <p class="mt-1 text-sm">Usamos tu domicilio registrado. Siempre se muestra de forma aproximada.</p>
         {% else %}
           <p class="mt-1 text-sm">No tenés domicilio registrado. Indicá dónde vivís (se muestra de forma aproximada y queda guardado como tu domicilio).</p>
-          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" requerido=form.MENSAJES_DE_PASO.ubicacion %}
         {% endif %}
       </div>
-      <div x-show="paso === 4" class="space-y-4">
+      <div x-show="paso === 4" data-paso="4" class="space-y-4">
         <h2 class="font-semibold">Publicación</h2>
         <div>
           <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
           {{ form.descripcion }}
-          {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+          {% include "cuentas/_errores.html" with campo=form.descripcion %}
         </div>
         <div>
           <label for="{{ form.telefono_visible.id_for_label }}"
                  class="titulo-campo">{{ form.telefono_visible.label }}</label>
           {{ form.telefono_visible }}
-          {% include "cuentas/_errores.html" with errores=form.telefono_visible.errors %}
+          {% include "cuentas/_errores.html" with campo=form.telefono_visible %}
         </div>
         <p class="text-sm text-suave">Al publicar, la mascota queda a tu cargo y le avisamos a los hogares compatibles.</p>
       </div>
@@ -79,7 +79,7 @@
                 class="boton-secundario">Atrás</button>
         <button type="button"
                 x-show="paso < 4"
-                x-on:click="paso++"
+                x-on:click="if (revisarPaso($el.form, paso)) paso++"
                 class="boton-primario flex-1">Siguiente</button>
         <button type="submit"
                 x-show="paso === 4"
@@ -90,6 +90,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_pasos_js.html" %}
   {% include "imagenes/_selector_recorte_js.html" %}
   {% if not tiene_domicilio %}
     {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}

@@ -11,9 +11,10 @@
              name="{{ form.email.html_name }}"
              id="{{ form.email.id_for_label }}"
              value="{{ form.email.value|default_if_none:'' }}"
+             {% if form.email.errors %}aria-invalid="true"{% endif %}
              required
              class="w-full rounded border px-3 py-2">
-      {% for error in form.email.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+      {% include "cuentas/_errores.html" with campo=form.email %}
       <button type="submit" class="boton-primario">Reenviar enlace</button>
     </form>
   </section>

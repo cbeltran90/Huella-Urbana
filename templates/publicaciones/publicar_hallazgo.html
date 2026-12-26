@@ -19,25 +19,25 @@
       {% for error in form.non_field_errors %}
         <p role="alert" class="aviso-error">{{ error }}</p>
       {% endfor %}
-      <div x-show="paso === 1">
+      <div x-show="paso === 1" data-paso="1">
         <h2 class="font-semibold">Foto</h2>
         <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
-        {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True %}
-        {% include "cuentas/_errores.html" with errores=form.foto.errors %}
+        {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True requerido=form.MENSAJES_DE_PASO.foto %}
+        {% include "cuentas/_errores.html" with campo=form.foto %}
       </div>
-      <div x-show="paso === 2">
+      <div x-show="paso === 2" data-paso="2">
         <h2 class="font-semibold">¿Dónde lo encontraste?</h2>
         <p class="mt-1 text-sm">Se publica el lugar exacto, para que su dueño pueda encontrarlo.</p>
-        {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+        {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" requerido=form.MENSAJES_DE_PASO.ubicacion %}
       </div>
-      <div x-show="paso === 3" class="space-y-4">
+      <div x-show="paso === 3" data-paso="3" class="space-y-4">
         <h2 class="font-semibold">Datos de la mascota</h2>
         {% for campo in form.visible_fields %}
           {% if campo.name == "especie" or campo.name == "tamano" or campo.name == "raza" or campo.name == "color" or campo.name == "estado_aparente" or campo.name == "descripcion" %}
             <div>
               <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
               {{ campo }}
-              {% include "cuentas/_errores.html" with errores=campo.errors %}
+              {% include "cuentas/_errores.html" with campo=campo %}
             </div>
           {% endif %}
         {% endfor %}
@@ -57,7 +57,7 @@
                 class="boton-secundario">Atrás</button>
         <button type="button"
                 x-show="paso < 4"
-                x-on:click="paso++"
+                x-on:click="if (revisarPaso($el.form, paso)) paso++"
                 class="boton-primario flex-1">Siguiente</button>
         <button type="submit"
                 x-show="paso === 4"
@@ -68,6 +68,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_pasos_js.html" %}
   {% include "imagenes/_selector_recorte_js.html" %}
   {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
 {% endblock %}

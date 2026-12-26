@@ -23,7 +23,7 @@
       <div>
         <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
         {{ form.descripcion }}
-        {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+        {% include "cuentas/_errores.html" with campo=form.descripcion %}
       </div>
       <div>
         <p class="titulo-campo">¿Dónde pasa?</p>
@@ -33,7 +33,7 @@
         <label for="{{ form.fotos.id_for_label }}" class="titulo-campo">{{ form.fotos.label }}</label>
         <p class="text-sm text-suave">Subí entre 1 y 5 fotos. No te pongas en riesgo para sacarlas.</p>
         {{ form.fotos }}
-        {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
+        {% include "cuentas/_errores.html" with campo=form.fotos %}
       </div>
       <button type="submit" class="boton-primario w-full" :disabled="sinConexion">Guardar denuncia</button>
     </form>

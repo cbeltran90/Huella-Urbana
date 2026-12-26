@@ -149,6 +149,11 @@
   .campo {
     @apply min-h-11 w-full rounded border border-borde bg-superficie px-3 py-2 text-texto;
   }
+  /* Campo con un dato mal cargado o que falta: Django (o la plantilla) lo marca con aria-invalid.
+     Va después de .campo para ganarle al borde normal. */
+  [aria-invalid="true"] {
+    @apply border-error-texto ring-1 ring-error-texto;
+  }
   .error-campo {
     @apply text-sm text-error-texto;
   }

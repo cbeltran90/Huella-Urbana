@@ -26,12 +26,12 @@
       <div>
         <label for="{{ form.email.id_for_label }}" class="titulo-campo">{{ form.email.label }}</label>
         {{ form.email }}
-        {% include "cuentas/_errores.html" with errores=form.email.errors %}
+        {% include "cuentas/_errores.html" with campo=form.email %}
       </div>
       <div>
         <label for="{{ form.contacto.id_for_label }}" class="titulo-campo">{{ form.contacto.label }}</label>
         {{ form.contacto }}
-        {% include "cuentas/_errores.html" with errores=form.contacto.errors %}
+        {% include "cuentas/_errores.html" with campo=form.contacto %}
       </div>
       <div class="flex gap-3">
         <button type="submit" class="boton-peligro flex-1">Sí, devolver a registrado</button>

@@ -52,7 +52,7 @@
             </label>
           {% endfor %}
         </div>
-        {% include "cuentas/_errores.html" with errores=form.especies.errors %}
+        {% include "cuentas/_errores.html" with campo=form.especies %}
       </fieldset>
       <div>
         <label for="id_tamano_maximo" class="titulo-campo">Tamaño máximo</label>
@@ -62,7 +62,7 @@
                     {% if form.tamano_maximo.value == valor %}selected{% endif %}>{{ etiqueta }}</option>
           {% endfor %}
         </select>
-        {% include "cuentas/_errores.html" with errores=form.tamano_maximo.errors %}
+        {% include "cuentas/_errores.html" with campo=form.tamano_maximo %}
       </div>
       <div>
         <label for="id_duracion_maxima_dias" class="titulo-campo">Duración máxima (días)</label>
@@ -73,7 +73,7 @@
                inputmode="numeric"
                value="{{ form.duracion_maxima_dias.value|default_if_none:'' }}"
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.duracion_maxima_dias.errors %}
+        {% include "cuentas/_errores.html" with campo=form.duracion_maxima_dias %}
       </div>
       <fieldset>
         <legend class="titulo-campo">Casos especiales (opcional)</legend>
@@ -113,7 +113,7 @@
               En pausa
             </label>
           </div>
-          {% include "cuentas/_errores.html" with errores=form.disponibilidad.errors %}
+          {% include "cuentas/_errores.html" with campo=form.disponibilidad %}
         </fieldset>
         <div x-show="disponible === 'False'">
           <label for="id_pausa_hasta" class="titulo-campo">Fecha de reanudación</label>
@@ -123,7 +123,7 @@
                  id="id_pausa_hasta"
                  value="{{ form.pausa_hasta.value|default_if_none:'' }}"
                  class="campo mt-1">
-          {% include "cuentas/_errores.html" with errores=form.pausa_hasta.errors %}
+          {% include "cuentas/_errores.html" with campo=form.pausa_hasta %}
         </div>
       </div>
       <h2 class="text-lg font-semibold">Cupo</h2>
@@ -141,7 +141,7 @@
                inputmode="numeric"
                value="{{ form.cupo_declarado.value|default_if_none:'' }}"
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.cupo_declarado.errors %}
+        {% include "cuentas/_errores.html" with campo=form.cupo_declarado %}
         {% if excede_estimado %}
           <p role="alert" class="aviso-alerta mt-2">
             <strong>Podría exceder la capacidad de su vivienda.</strong> Estimamos {{ cupo_estimado }} y pusiste más. Si estás seguro, tocá «Confirmar igualmente».
