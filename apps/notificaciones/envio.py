@@ -55,6 +55,8 @@ def contenido(notificacion):
         url = reverse("publicaciones:detalle", args=[notificacion.publicacion_id])
     elif notificacion.ficha_id:
         url = reverse("fichas:detalle", args=[notificacion.ficha_id])
+    elif notificacion.contenido_id:
+        url = reverse("contenidos:novedad", args=[notificacion.contenido_id])
     else:
         url = reverse("notificaciones:mis_avisos")
     return {"titulo": notificacion.titulo, "mensaje": notificacion.mensaje, "url": url}

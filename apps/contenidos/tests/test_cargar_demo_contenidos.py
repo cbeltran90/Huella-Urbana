@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
 from apps.contenidos import caniles
-from apps.contenidos.models import ContactoUtil, EstadoCanil
+from apps.contenidos.models import ContactoUtil, ContenidoInformativo, EstadoCanil
 
 pytestmark = pytest.mark.django_db
 
@@ -27,6 +27,14 @@ def test_deja_un_directorio_con_zoonosis_y_sin_repetir():
     assert ContactoUtil.objects.filter(tipo=ContactoUtil.Tipo.ZOONOSIS).count() == 1
     nombres = list(ContactoUtil.objects.values_list("nombre", flat=True))
     assert len(nombres) == len(set(nombres)) == 4
+
+
+def test_deja_una_novedad_y_un_evento_por_venir_sin_repetir():
+    for _ in range(2):
+        call_command("cargar_demo_contenidos", stdout=StringIO())
+
+    assert ContenidoInformativo.objects.filter(tipo="novedad").count() == 1
+    assert not ContenidoInformativo.objects.get(tipo="evento").ya_paso
 
 
 def test_la_demo_completa_los_incluye():

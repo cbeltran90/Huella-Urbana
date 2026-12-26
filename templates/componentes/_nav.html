@@ -22,7 +22,19 @@
         <a href="{% url 'publicaciones:disponibles' %}" class="menu-enlace">Disponibles</a>
       </li>
       <li>
-        <a href="{% url 'contenidos:contactos' %}" class="menu-enlace">Contactos</a>
+        <details class="menu-grupo"
+                 @click.outside="$el.open = false"
+                 @keydown.escape="$el.open = false; $el.querySelector('summary').focus()">
+          <summary class="menu-titulo">Información</summary>
+          <ul class="menu-lista">
+            <li>
+              <a href="{% url 'contenidos:novedades' %}" class="menu-enlace">Novedades y eventos</a>
+            </li>
+            <li>
+              <a href="{% url 'contenidos:contactos' %}" class="menu-enlace">Contactos útiles</a>
+            </li>
+          </ul>
+        </details>
       </li>
       {% if user.is_authenticated %}
         {% coincidencias_pendientes as pendientes %}

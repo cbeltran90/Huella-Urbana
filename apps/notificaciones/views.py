@@ -24,7 +24,7 @@ def mis_avisos(request):
 @login_required
 @require_POST
 def abrir(request, pk):
-    """Marca el aviso como leído y lleva a su publicación o ficha (CU-50, paso 5)."""
+    """Marca el aviso como leído y lleva a su publicación, ficha o contenido (CU-50, paso 5)."""
     aviso = get_object_or_404(request.user.notificaciones, pk=pk)
     if not aviso.leida:
         aviso.leida = True
@@ -33,6 +33,8 @@ def abrir(request, pk):
         return redirect("publicaciones:detalle", pk=aviso.publicacion_id)
     if aviso.ficha_id:
         return redirect("fichas:detalle", pk=aviso.ficha_id)
+    if aviso.contenido_id:
+        return redirect("contenidos:novedad", pk=aviso.contenido_id)
     return redirect("notificaciones:mis_avisos")
 
 

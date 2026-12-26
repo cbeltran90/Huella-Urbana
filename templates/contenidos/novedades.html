@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Novedades y eventos · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-bold">Novedades y eventos</h1>
+      {% if puede_publicar %}
+        <a href="{% url 'contenidos:publicar_novedad' %}" class="boton-primario">Publicar</a>
+      {% endif %}
+    </div>
+    <form method="get" class="mt-4 flex flex-wrap items-end gap-3 text-sm">
+      <label class="flex flex-col">
+        Categoría
+        <select name="categoria" class="campo w-auto">
+          <option value="">Todas</option>
+          {% for valor, nombre in categorias %}
+            <option value="{{ valor }}" {% if categoria == valor %}selected{% endif %}>{{ nombre }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="boton-secundario">Filtrar</button>
+    </form>
+    {% if pagina.object_list %}
+      <ul class="mt-4 space-y-3">
+        {% for contenido in pagina %}
+          <li class="panel p-4">
+            <a href="{% url 'contenidos:novedad' contenido.pk %}"
+               class="block min-h-11">
+              <span class="block text-xs text-suave">
+                {{ contenido.get_tipo_display }} · {{ contenido.get_categoria_display }} · {{ contenido.fecha_publicacion|date:"d/m/Y" }}
+              </span>
+              <span class="mt-1 block text-lg font-semibold">{{ contenido.titulo }}</span>
+              <span class="block text-sm text-suave">
+                {% if contenido.fecha_evento %}
+                  {{ contenido.fecha_evento|date:"d/m/Y H:i" }} · {{ contenido.lugar_evento }}
+                  {% if contenido.ya_paso %}· Ya pasó{% endif %}
+                {% else %}
+                  {{ contenido.organismo_emisor }}
+                {% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if pagina.has_other_pages %}
+        <nav aria-label="Páginas" class="mt-4 flex justify-between gap-3">
+          {% if pagina.has_previous %}
+            <a href="?{{ filtro }}&amp;pagina={{ pagina.previous_page_number }}"
+               class="boton-secundario">Más nuevas</a>
+          {% endif %}
+          {% if pagina.has_next %}
+            <a href="?{{ filtro }}&amp;pagina={{ pagina.next_page_number }}"
+               class="boton-secundario ml-auto">Más viejas</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay novedades ni eventos.</p>
+    {% endif %}
+  </section>
+{% endblock %}

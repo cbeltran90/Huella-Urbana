@@ -67,3 +67,48 @@ class ContactoUtil(models.Model):
             for nombre, texto, enlace in medios
             if texto
         ]
+
+
+class ContenidoInformativo(models.Model):
+    """Novedad o evento de un organismo, citando su fuente (CU-36)."""
+
+    class Tipo(models.TextChoices):
+        NOVEDAD = "novedad", "Novedad"
+        EVENTO = "evento", "Evento"
+
+    class Categoria(models.TextChoices):
+        SALUD = "salud", "Salud"
+        ADOPCION = "adopcion", "Adopción"
+        NORMATIVA = "normativa", "Normativa"
+        CAMPANAS = "campanas", "Campañas"
+
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,  # la cuenta puede eliminarse
+        related_name="contenidos",
+    )
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    titulo = models.CharField("título", max_length=100)
+    descripcion = models.TextField("descripción")
+    categoria = models.CharField("categoría", max_length=20, choices=Categoria.choices)
+    organismo_emisor = models.CharField(max_length=100)
+    url_fuente = models.URLField("enlace a la fuente", max_length=500)
+    fecha_publicacion = models.DateTimeField("fecha de publicación", default=timezone.now)
+    # Solo en los eventos.
+    fecha_evento = models.DateTimeField("fecha del evento", null=True, blank=True)
+    lugar_evento = models.CharField("lugar del evento", max_length=150, blank=True)
+
+    class Meta:
+        ordering = ["-fecha_publicacion", "-pk"]
+        verbose_name = "contenido informativo"
+        verbose_name_plural = "contenidos informativos"
+
+    def __str__(self):
+        return self.titulo
+
+    @property
+    def ya_paso(self):
+        """True si es un evento cuya fecha ya pasó."""
+        return self.fecha_evento is not None and self.fecha_evento < timezone.now()
