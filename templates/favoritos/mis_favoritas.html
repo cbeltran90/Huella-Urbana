@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Mis favoritas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Mis favoritas</h1>
+    <p class="mt-1 text-sm text-suave">Te avisamos cuando alguna cambia de estado. Esta lista la ves solo vos.</p>
+    {% if hecho == "desmarcada" %}
+      <p role="status" class="aviso-ok mt-4">La quitaste de tus favoritas. Ya no te vamos a avisar por ella.</p>
+    {% endif %}
+    {% if fichas %}
+      <ul class="mt-4 space-y-3">
+        {% for ficha in fichas %}
+          <li class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+            <a href="{% url 'fichas:detalle' ficha.pk %}" class="block min-h-11">
+              <span class="text-lg font-semibold">{{ ficha.nombre|default:"Sin nombre" }}</span>
+              <span class="block text-sm text-suave">
+                {{ ficha.get_especie_display }}
+                {% if ficha.tamano %}· {{ ficha.get_tamano_display }}{% endif %}
+                · {{ ficha.get_estado_display }}
+              </span>
+            </a>
+            {% include "favoritos/_boton.html" with marcada=True %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">Todavía no marcaste ninguna mascota.</p>
+    {% endif %}
+    <a href="{% url 'publicaciones:disponibles' %}"
+       class="boton-primario mt-4 w-full">Ver mascotas disponibles</a>
+  </section>
+{% endblock %}
