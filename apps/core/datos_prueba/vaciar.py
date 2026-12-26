@@ -2,7 +2,8 @@
 
 Quedan los superusuarios (con su domicilio y sus perfiles) y la configuración del sitio. Se
 borra todo lo demás: cuentas, fichas, publicaciones, fotos (también los archivos),
-postulaciones, alojamientos, adopciones, sanciones y avisos.
+postulaciones, alojamientos, puntos, adopciones, sanciones, avisos, denuncias, búsquedas,
+contenidos oficiales y comederos.
 """
 
 from django.contrib.auth import get_user_model
@@ -10,15 +11,22 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 
 from apps.adopcion.models import Adopcion
+from apps.busquedas.models import BusquedaGuardada
+from apps.contenidos.models import ContactoUtil, ContenidoInformativo, EstadoCanil
 from apps.cuentas.models import Sancion
+from apps.denuncias.models import DenunciaMaltrato
 from apps.fichas.models import Coincidencia, FichaAnimal
 from apps.imagenes.models import Fotografia
+from apps.mapa.models import ComederoBebedero
 from apps.notificaciones.models import Notificacion
 from apps.publicaciones.models import Publicacion
-from apps.transito.models import Alojamiento, Postulacion
+from apps.transito.models import Alojamiento, HitoSanitario, MovimientoPuntos, Postulacion
 
-# En este orden: las adopciones y los alojamientos protegen a la ficha y al hogar (PROTECT).
+# En este orden: los puntos protegen a los hitos, los hitos a los alojamientos, y estos y las
+# adopciones a la ficha y al hogar (PROTECT).
 MODELOS = {
+    "movimientos de puntos": MovimientoPuntos,
+    "hitos sanitarios": HitoSanitario,
     "adopciones": Adopcion,
     "alojamientos": Alojamiento,
     "postulaciones": Postulacion,
@@ -27,6 +35,12 @@ MODELOS = {
     "fotos": Fotografia,
     "publicaciones": Publicacion,
     "fichas": FichaAnimal,
+    "denuncias": DenunciaMaltrato,
+    "búsquedas": BusquedaGuardada,
+    "contenidos": ContenidoInformativo,
+    "contactos útiles": ContactoUtil,
+    "estados de los caniles": EstadoCanil,
+    "comederos y bebederos": ComederoBebedero,
     "sanciones": Sancion,
 }
 

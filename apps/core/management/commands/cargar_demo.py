@@ -5,7 +5,8 @@ Encadena los recorridos que ya existen:
 - "cargar_demo_adopcion": los hogares de tránsito (con "cargar_demo_transito", que corre
   primero) y las mascotas del recorrido de tránsito y adopción.
 - "cargar_demo_extravio": Nina, Pipo y Camila, del recorrido de extravío con coincidencia.
-- "cargar_demo_estadisticas": la organización que consulta las estadísticas.
+- "cargar_demo_estadisticas": la organización que consulta las estadísticas y publicaciones
+  viejas, que también se ven en el mapa de calor.
 - "cargar_demo_contenidos": Zoonosis con sus caniles y el directorio de contactos.
 - "cargar_demo_comederos": comederos y bebederos del mapa.
 

@@ -27,11 +27,11 @@ La app queda en http://localhost:8080
 
 ## Datos de demostración
 
-Para cargar todas las cuentas y los recorridos de la demo (hogares de tránsito, adopción y extravío):
+Para cargar todas las cuentas y los recorridos de la demo (tránsito, adopción, extravío, estadísticas, contenidos y mapa):
 
     docker compose exec web python manage.py cargar_demo
 
-Se puede correr las veces que haga falta sin duplicar datos. La contraseña de todas las cuentas demo es `demo-huella-2026` (se cambia con `--password`) y se entra con el correo, por ejemplo `moderador@demo.huella.test`. Para Nina y Pipo se pueden pasar fotos propias con `--foto-nina` y `--foto-pipo`.
+Se puede correr las veces que haga falta sin duplicar datos. La contraseña de todas las cuentas demo es `demo-huella-2026` (se cambia con `--password`) y se entra con el correo, por ejemplo `moderador@demo.huella.test`, `zoonosis@demo.huella.test` o `refugio@demo.huella.test`. Para Nina y Pipo se pueden pasar fotos propias con `--foto-nina` y `--foto-pipo`.
 
 ## Notificaciones push
 
