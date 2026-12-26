@@ -63,9 +63,14 @@ class ExtravioForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
     )
 
+    # Lo que revisa el navegador antes de pasar de paso (static/js/pasos.js). El servidor lo
+    # vuelve a revisar al publicar (clean).
+    MENSAJES_DE_PASO = {"foto": MENSAJE_FOTO, "ubicacion": MENSAJE_UBICACION}
+
     def __init__(self, *args, usuario, tiene_domicilio, **kwargs):
         super().__init__(*args, **kwargs)
         self.tiene_domicilio = tiene_domicilio
+        self.fields["especie"].widget.attrs["data-requerido"] = MENSAJE_ESPECIE
         self.fields["ficha"].queryset = FichaAnimal.objects.filter(
             responsable=usuario, fusionada_en__isnull=True
         )

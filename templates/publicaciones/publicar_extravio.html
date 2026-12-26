@@ -19,29 +19,29 @@
       {% for error in form.non_field_errors %}
         <p role="alert" class="aviso-error">{{ error }}</p>
       {% endfor %}
-      <div x-show="paso === 1">
+      <div x-show="paso === 1" data-paso="1">
         <h2 class="font-semibold">¿Qué mascota se perdió?</h2>
         <label for="{{ form.ficha.id_for_label }}" class="titulo-campo mt-2">{{ form.ficha.label }}</label>
         {{ form.ficha }}
         {% include "cuentas/_errores.html" with campo=form.ficha %}
       </div>
-      <div x-show="paso === 2">
+      <div x-show="paso === 2" data-paso="2">
         <h2 class="font-semibold">Foto</h2>
         <p class="text-sm text-suave" x-show="conFicha">Opcional: la publicación usa las fotos de la ficha.</p>
         <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
-        {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True %}
+        {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True requerido=form.MENSAJES_DE_PASO.foto condicion="!conFicha" %}
         {% include "cuentas/_errores.html" with campo=form.foto %}
       </div>
-      <div x-show="paso === 3">
+      <div x-show="paso === 3" data-paso="3">
         <h2 class="font-semibold">Ubicación</h2>
         {% if tiene_domicilio %}
           <p class="mt-1 text-sm">Usamos tu domicilio registrado. Siempre se muestra de forma aproximada.</p>
         {% else %}
           <p class="mt-1 text-sm">No tenés domicilio registrado. Indicá dónde vivís (se muestra de forma aproximada y queda guardado como tu domicilio).</p>
-          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+          {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" requerido=form.MENSAJES_DE_PASO.ubicacion %}
         {% endif %}
       </div>
-      <div x-show="paso === 4" class="space-y-4">
+      <div x-show="paso === 4" data-paso="4" class="space-y-4">
         <h2 class="font-semibold">Datos</h2>
         <div x-show="!conFicha" class="space-y-4">
           {% for campo in form.visible_fields %}
@@ -75,7 +75,7 @@
                 class="boton-secundario">Atrás</button>
         <button type="button"
                 x-show="paso < 5"
-                x-on:click="paso++"
+                x-on:click="if (revisarPaso($el.form, paso)) paso++"
                 class="boton-primario flex-1">Siguiente</button>
         <button type="submit"
                 x-show="paso === 5"
@@ -86,6 +86,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_pasos_js.html" %}
   {% include "imagenes/_selector_recorte_js.html" %}
   {% if not tiene_domicilio %}
     {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}

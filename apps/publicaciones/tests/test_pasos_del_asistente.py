@@ -6,6 +6,7 @@ from apps.cuentas.models import EstadoCuenta
 from apps.publicaciones.forms import (
     MENSAJE_ESPECIE,
     MENSAJE_FOTO,
+    MENSAJE_UBICACION,
     MENSAJE_UBICACION_HALLAZGO,
 )
 
@@ -45,3 +46,24 @@ def test_el_hallazgo_revisa_cada_paso_con_los_mensajes_del_servidor(client, ana)
     assert f'data-requerido="{MENSAJE_UBICACION_HALLAZGO}"' in html
     assert f'data-requerido="{MENSAJE_ESPECIE}"' in html
     assert 'data-marcar="mapa-ubicacion"' in html
+
+
+@pytest.mark.django_db
+def test_el_extravio_revisa_cada_paso(client, ana):
+    # Ana no tiene domicilio: el paso 3 pide la ubicación.
+    html = pagina(client, ana, "publicaciones:publicar_extravio")
+
+    assert "js/pasos.js" in html
+    assert "revisarPaso($el.form, paso)" in html
+    for paso in ("1", "2", "3", "4"):
+        assert f'data-paso="{paso}"' in html
+    assert f'data-requerido="{MENSAJE_UBICACION}"' in html
+    assert f'data-requerido="{MENSAJE_ESPECIE}"' in html
+
+
+@pytest.mark.django_db
+def test_en_el_extravio_la_foto_es_obligatoria_solo_sin_ficha(client, ana):
+    html = pagina(client, ana, "publicaciones:publicar_extravio")
+
+    assert 'x-bind:data-requerido="(!conFicha) ?' in html
+    assert f'data-requerido="{MENSAJE_FOTO}"' not in html  # no fijo: depende de la ficha
