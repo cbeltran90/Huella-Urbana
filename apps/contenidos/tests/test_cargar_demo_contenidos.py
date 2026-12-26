@@ -27,3 +27,10 @@ def test_deja_un_directorio_con_zoonosis_y_sin_repetir():
     assert ContactoUtil.objects.filter(tipo=ContactoUtil.Tipo.ZOONOSIS).count() == 1
     nombres = list(ContactoUtil.objects.values_list("nombre", flat=True))
     assert len(nombres) == len(set(nombres)) == 4
+
+
+def test_la_demo_completa_los_incluye():
+    call_command("cargar_demo", stdout=StringIO())
+
+    assert caniles.estado_actual() is not None
+    assert ContactoUtil.objects.exists()
