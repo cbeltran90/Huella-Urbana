@@ -1,3 +1,4 @@
+{# Recibe: nombre, id, autocomplete y, si hace falta, autofocus y errores (los del campo). #}
 <div class="relative mt-1" x-data="{ visible: false }">
   <input :type="visible ? 'text' : 'password'"
          type="password"
@@ -5,6 +6,7 @@
          id="{{ id }}"
          autocomplete="{{ autocomplete }}"
          {% if autofocus %}autofocus{% endif %}
+         {% if errores %}aria-invalid="true"{% endif %}
          required
          class="campo pr-12">
   <button type="button"

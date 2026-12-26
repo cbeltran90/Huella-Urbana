@@ -26,6 +26,7 @@
                id="{{ form.foto.id_for_label }}"
                accept="image/jpeg,image/png,image/webp"
                capture="environment"
+               {% if form.foto.errors %}aria-invalid="true"{% endif %}
                class="campo mt-1">
         {% include "cuentas/_errores.html" with errores=form.foto.errors %}
       </div>

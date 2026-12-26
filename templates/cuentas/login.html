@@ -48,7 +48,7 @@
       </div>
       <div>
         <label for="id_password" class="titulo-campo">Contraseña</label>
-        {% include "cuentas/_campo_contrasena.html" with nombre="password" id="id_password" autocomplete="current-password" %}
+        {% include "cuentas/_campo_contrasena.html" with nombre="password" id="id_password" autocomplete="current-password" errores=form.password.errors %}
         {% include "cuentas/_errores.html" with errores=form.password.errors %}
       </div>
       <button type="submit"

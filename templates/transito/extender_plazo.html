@@ -21,6 +21,7 @@
                min="{{ minima|date:'Y-m-d' }}"
                max="{{ maxima|date:'Y-m-d' }}"
                value="{{ form.fecha.value|default_if_none:'' }}"
+               {% if form.fecha.errors %}aria-invalid="true"{% endif %}
                class="campo mt-1">
         <p class="mt-1 text-sm text-suave">Podés elegir hasta el {{ maxima|date:"d/m/Y" }}.</p>
         {% include "cuentas/_errores.html" with errores=form.fecha.errors %}

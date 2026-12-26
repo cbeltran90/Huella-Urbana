@@ -1,5 +1,7 @@
 <button type="button" id="boton-gps" class="boton-secundario text-sm">Usar mi ubicación (GPS)</button>
-<div id="{{ mapa_id }}" class="mt-2 h-64 w-full rounded"></div>
+<div id="{{ mapa_id }}"
+     class="mt-2 h-64 w-full rounded {% if form.latitud.errors or form.longitud.errors %}ring-2 ring-error-texto{% endif %}">
+</div>
 <input type="hidden"
        name="latitud"
        id="id_latitud"
