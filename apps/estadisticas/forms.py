@@ -24,6 +24,8 @@ MENSAJE_RANGO_INVALIDO = "Rango de fechas inválido"
 class PeriodoForm(forms.Form):
     """El período de los indicadores: uno predefinido o un rango de fechas (CU-33)."""
 
+    predefinido = PREDEFINIDO  # el que vale si no se elige ninguno
+
     periodo = forms.ChoiceField(label="Período", choices=PERIODOS, required=False)
     desde = forms.DateField(
         label="Desde", required=False, widget=forms.DateInput(attrs={"type": "date"})
@@ -34,7 +36,7 @@ class PeriodoForm(forms.Form):
 
     def clean(self):
         datos = super().clean()
-        datos["periodo"] = datos.get("periodo") or PREDEFINIDO
+        datos["periodo"] = datos.get("periodo") or self.predefinido
         desde, hasta = datos.get("desde"), datos.get("hasta")
         rango_invalido = datos["periodo"] == RANGO and not (desde and hasta and desde <= hasta)
         if rango_invalido or "periodo" in self.errors:

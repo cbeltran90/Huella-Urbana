@@ -6,7 +6,9 @@ from django.views.decorators.http import require_GET
 from apps.cuentas import geo
 from apps.publicaciones.models import Publicacion
 
+from . import calor as mapa_de_calor
 from . import capas
+from .forms import CalorForm
 from .models import ComederoBebedero
 
 
@@ -15,8 +17,10 @@ def mapa(request):
     """Mapa público (CU-19): visitantes incluidos, sin cambios en el sistema."""
     contexto = {
         "leyendas": capas.LEYENDAS,
+        "form_calor": CalorForm(),
         "capas_config": {
             "datos_url": reverse("mapa:datos"),
+            "calor_url": reverse("mapa:calor"),
             "resumen_url": reverse("mapa:resumen", args=[0]),
             # Las capas que no son de publicaciones tienen su propio resumen.
             "resumenes": {"comederos": reverse("mapa:comedero", args=[0])},
@@ -63,3 +67,13 @@ def comedero(request, pk):
     if not request.headers.get("HX-Request"):
         return redirect("mapa:mapa")
     return render(request, "mapa/_resumen_comedero.html", {"comedero": registro})
+
+
+@require_GET
+def calor(request):
+    """Los puntos del mapa de calor para el período elegido (CU-21)."""
+    form = CalorForm(request.GET)
+    if not form.is_valid():
+        return JsonResponse({"error": form.non_field_errors()[0]}, status=400)
+    puntos = mapa_de_calor.puntos(form.rango())
+    return JsonResponse({"total": sum(total for *_, total in puntos), "puntos": puntos})

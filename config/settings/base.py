@@ -353,7 +353,7 @@ CONSTANCE_CONFIG = {
         "dias_retencion",
     ),
     # Todavía sin parámetro (definirlos):
-    # fórmula del cupo estimado y rangos predefinidos del mapa de calor.
+    # fórmula del cupo estimado.
 }
 
 # --- Push (Fase 6) ---

@@ -3,6 +3,7 @@ from django.contrib.gis.geos import Point
 
 from apps.core.filtros import NoOfensivo
 from apps.cuentas import geo
+from apps.estadisticas.forms import PERIODOS, PeriodoForm
 from apps.fichas.forms import CLASE_CAMPO, MENSAJE_TEXTO_OFENSIVO
 
 from .models import ComederoBebedero
@@ -11,6 +12,8 @@ MENSAJE_TIPO = "Elegí el tipo"
 MENSAJE_DESCRIPCION = "Describí el lugar"
 MENSAJE_FALTA_PUNTO = "Marcá el punto en el mapa"
 MENSAJE_FUERA_DE_ZONA = "El punto tiene que estar en Ushuaia y alrededores"
+
+TODO = "todo"
 
 
 class ComederoForm(forms.ModelForm):
@@ -50,3 +53,17 @@ class ComederoForm(forms.ModelForm):
         else:
             self.instance.ubicacion = Point(longitud, latitud, srid=4326)
         return datos
+
+
+class CalorForm(PeriodoForm):
+    """El período del mapa de calor; si no se elige, todo el histórico (CU-21)."""
+
+    predefinido = TODO
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["periodo"].choices = [(TODO, "Todo el histórico"), *PERIODOS]
+
+    def rango(self):
+        """El Periodo elegido, o None si es todo el histórico."""
+        return None if self.cleaned_data["periodo"] == TODO else super().rango()
