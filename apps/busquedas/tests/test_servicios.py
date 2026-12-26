@@ -1,5 +1,6 @@
 import pytest
 
+from apps.adopcion.models import Adopcion, Devolucion
 from apps.busquedas.models import BusquedaGuardada
 from apps.busquedas.servicios import avisar_busquedas
 from apps.cuentas.models import EstadoCuenta, Usuario
@@ -95,3 +96,12 @@ def test_no_avisa_a_quien_ya_tiene_al_animal(ana, rol):
 
     assert avisar_busquedas(crear_ficha(**{rol: ana})) == 1
     assert Notificacion.objects.get().usuario == beto
+
+
+def test_no_avisa_a_quien_la_adopto_y_la_devolvio(ana):
+    buscar(ana)
+    ficha = crear_ficha()
+    adopcion = Adopcion.objects.create(ficha=ficha, adoptante=ana)
+    Devolucion.objects.create(adopcion=adopcion, motivo="Me mudo")
+
+    assert avisar_busquedas(ficha) == 0

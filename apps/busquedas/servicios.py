@@ -25,12 +25,13 @@ def avisar_busquedas(ficha):
     """Notifica a quienes buscan un animal como el de la ficha. Devuelve a cuántos avisó.
 
     Cada persona recibe un solo aviso, aunque coincidan varias de sus búsquedas. No se avisa
-    al responsable de la ficha ni a quien la tiene a su cargo.
+    al responsable de la ficha, a quien la tiene a su cargo ni a quien la adoptó y la devolvió.
     """
     propios = [pk for pk in (ficha.responsable_id, ficha.cuidador_id) if pk]
     busquedas = (
         BusquedaGuardada.objects.filter(especie=ficha.especie, tamano__in=("", ficha.tamano))
         .exclude(usuario__in=propios)
+        .exclude(usuario__in=ficha.adopciones.values("adoptante"))
         .select_related("usuario")
     )
     interesados = {
