@@ -3,6 +3,7 @@ from django.urls import path
 from apps.cuentas import vistas_moderacion as cuentas
 from apps.denuncias import vistas_panel as denuncias
 from apps.imagenes import views as imagenes
+from apps.mapa import vistas_panel as mapa
 from apps.moderacion import views as moderacion
 from apps.publicaciones import views as publicaciones
 from apps.publicaciones import vistas_panel as publicaciones_panel
@@ -34,4 +35,8 @@ urlpatterns = [
     path("alojamientos/", transito.alojamientos, name="alojamientos"),
     path("postulaciones/", transito.postulaciones, name="postulaciones"),
     path("denuncias/", denuncias.denuncias, name="denuncias"),
+    path("comederos/", mapa.comederos, name="comederos"),
+    path("comederos/nuevo/", mapa.editar_comedero, name="nuevo_comedero"),
+    path("comederos/<int:pk>/", mapa.editar_comedero, name="editar_comedero"),
+    path("comederos/<int:pk>/eliminar/", mapa.eliminar_comedero, name="eliminar_comedero"),
 ]

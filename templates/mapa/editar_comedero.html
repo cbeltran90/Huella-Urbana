@@ -1,0 +1,37 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Comederos y bebederos · Panel de moderación · Huella Urbana{% endblock %}
+{% block panel %}
+  <section class="panel">
+    <h1 class="text-2xl font-bold">
+      {% if comedero %}
+        Editar el registro
+      {% else %}
+        Nuevo comedero o bebedero
+      {% endif %}
+    </h1>
+    <form method="post" novalidate class="mt-4 space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="{{ form.tipo.id_for_label }}" class="titulo-campo">{{ form.tipo.label }}</label>
+        {{ form.tipo }}
+        {% include "cuentas/_errores.html" with campo=form.tipo %}
+      </div>
+      <div>
+        <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
+        <p class="text-sm text-suave">Cómo encontrarlo y cualquier dato útil. Lo ve todo el mundo.</p>
+        {{ form.descripcion }}
+        {% include "cuentas/_errores.html" with campo=form.descripcion %}
+      </div>
+      <div>
+        <p class="titulo-campo">Ubicación</p>
+        <p class="text-sm text-suave">Marcá el punto exacto.</p>
+        {% include "componentes/_selector_ubicacion.html" with mapa_id="mapa-ubicacion" %}
+      </div>
+      <button type="submit" class="boton-primario w-full">Guardar</button>
+    </form>
+    <a href="{% url 'panel:comederos' %}" class="enlace-volver mt-4">Cancelar</a>
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
+{% endblock %}

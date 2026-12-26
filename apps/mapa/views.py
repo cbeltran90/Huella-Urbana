@@ -7,6 +7,7 @@ from apps.cuentas import geo
 from apps.publicaciones.models import Publicacion
 
 from . import capas
+from .models import ComederoBebedero
 
 
 @require_GET
@@ -17,8 +18,10 @@ def mapa(request):
         "capas_config": {
             "datos_url": reverse("mapa:datos"),
             "resumen_url": reverse("mapa:resumen", args=[0]),
+            # Las capas que no son de publicaciones tienen su propio resumen.
+            "resumenes": {"comederos": reverse("mapa:comedero", args=[0])},
             "leyendas": capas.LEYENDAS,
-            "tipos": dict(Publicacion.Tipo.choices),
+            "tipos": dict(Publicacion.Tipo.choices + ComederoBebedero.Tipo.choices),
             # El mapa no se puede mover fuera del ejido urbano (RNF6).
             "limites": [
                 [geo.LATITUD_MIN, geo.LONGITUD_MIN],
@@ -51,3 +54,12 @@ def resumen(request, pk):
         "foto": con_fotos.fotografias.filter(motivo_revision="").first(),
     }
     return render(request, "mapa/_resumen.html", contexto)
+
+
+@require_GET
+def comedero(request, pk):
+    """Resumen de un comedero o bebedero, al tocar su marcador (CU-23)."""
+    registro = get_object_or_404(ComederoBebedero, pk=pk)
+    if not request.headers.get("HX-Request"):
+        return redirect("mapa:mapa")
+    return render(request, "mapa/_resumen_comedero.html", {"comedero": registro})

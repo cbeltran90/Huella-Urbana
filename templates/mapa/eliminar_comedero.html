@@ -1,0 +1,14 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Eliminar · Comederos y bebederos · Huella Urbana{% endblock %}
+{% block panel %}
+  <section class="panel">
+    <h1 class="text-2xl font-bold">¿Eliminar este registro?</h1>
+    <p class="mt-2">{{ comedero.get_tipo_display }}: {{ comedero.descripcion }}</p>
+    <p class="mt-2 text-sm text-suave">Deja de verse en el mapa. No se puede deshacer.</p>
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <button type="submit" class="boton-peligro w-full">Sí, eliminar</button>
+    </form>
+    <a href="{% url 'panel:comederos' %}" class="enlace-volver mt-4">Cancelar</a>
+  </section>
+{% endblock %}
