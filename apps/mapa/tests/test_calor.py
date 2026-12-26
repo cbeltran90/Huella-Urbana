@@ -90,6 +90,7 @@ def test_un_rango_de_fechas_incluye_los_dos_extremos(client, ana):
     [
         {"periodo": "rango", "desde": "2026-02-10", "hasta": "2026-01-05"},
         {"periodo": "rango"},
+        {"periodo": "rango", "desde": "abc", "hasta": "2026-01-05"},
         {"periodo": "ayer"},
     ],
 )
@@ -98,6 +99,16 @@ def test_un_rango_invalido_da_el_error(client, parametros):
 
     assert respuesta.status_code == 400
     assert respuesta.json() == {"error": "Rango de fechas inválido"}
+
+
+@pytest.mark.parametrize("parametros", [{}, {"periodo": "30"}])
+def test_sin_elegir_un_rango_una_fecha_mal_escrita_no_cuenta(client, ana, parametros):
+    hacer_publicacion(ana)
+
+    respuesta = pedir(client, desde="abc", **parametros)
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["total"] == 1
 
 
 def test_solo_acepta_get(client):
