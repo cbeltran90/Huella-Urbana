@@ -14,6 +14,7 @@
     <form method="post"
           enctype="multipart/form-data"
           novalidate
+          data-subida="Publicando…"
           class="mt-4 space-y-4">
       {% csrf_token %}
       {% for error in form.non_field_errors %}
@@ -68,6 +69,7 @@
         <h2 class="font-semibold">Confirmar</h2>
         <p class="mt-1 text-sm">Revisá los datos y publicá. El aviso se verá en el mapa con una ubicación aproximada.</p>
       </div>
+      {% include "componentes/_barra_subida.html" %}
       <div class="flex gap-3">
         <button type="button"
                 x-show="paso > 1"
@@ -86,6 +88,7 @@
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_subida_js.html" %}
   {% include "componentes/_pasos_js.html" %}
   {% include "imagenes/_selector_recorte_js.html" %}
   {% if not tiene_domicilio %}

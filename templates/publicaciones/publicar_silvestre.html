@@ -14,6 +14,7 @@
     <form method="post"
           enctype="multipart/form-data"
           novalidate
+          data-subida="Guardando…"
           class="mt-4 space-y-4">
       {% csrf_token %}
       {% for error in form.non_field_errors %}
@@ -43,10 +44,12 @@
           </div>
         {% endif %}
       {% endfor %}
+      {% include "componentes/_barra_subida.html" %}
       <button type="submit" class="boton-primario w-full" :disabled="sinConexion">Guardar reporte</button>
     </form>
   </section>
 {% endblock %}
 {% block extra_js %}
+  {% include "componentes/_subida_js.html" %}
   {% include "componentes/_selector_ubicacion_js.html" with mapa_id="mapa-ubicacion" %}
 {% endblock %}
