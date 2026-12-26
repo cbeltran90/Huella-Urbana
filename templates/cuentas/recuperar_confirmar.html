@@ -12,13 +12,13 @@
         <div>
           <label for="id_new_password1" class="titulo-campo">Contraseña nueva</label>
           <p class="text-sm text-suave">Mínimo 10 caracteres.</p>
-          {% include "cuentas/_campo_contrasena.html" with nombre="new_password1" id="id_new_password1" autocomplete="new-password" autofocus=True errores=form.new_password1.errors %}
-          {% include "cuentas/_errores.html" with errores=form.new_password1.errors %}
+          {% include "cuentas/_campo_contrasena.html" with nombre="new_password1" id="id_new_password1" autocomplete="new-password" autofocus=True campo=form.new_password1 %}
+          {% include "cuentas/_errores.html" with campo=form.new_password1 %}
         </div>
         <div>
           <label for="id_new_password2" class="titulo-campo">Confirmar contraseña</label>
-          {% include "cuentas/_campo_contrasena.html" with nombre="new_password2" id="id_new_password2" autocomplete="new-password" errores=form.new_password2.errors %}
-          {% include "cuentas/_errores.html" with errores=form.new_password2.errors %}
+          {% include "cuentas/_campo_contrasena.html" with nombre="new_password2" id="id_new_password2" autocomplete="new-password" campo=form.new_password2 %}
+          {% include "cuentas/_errores.html" with campo=form.new_password2 %}
         </div>
         <button type="submit" class="boton-primario w-full">Guardar contraseña</button>
       </form>

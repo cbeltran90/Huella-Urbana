@@ -22,7 +22,7 @@
               <span>{{ opcion.choice_label }}</span>
             </label>
           {% endfor %}
-          {% include "cuentas/_errores.html" with errores=form.principal.errors %}
+          {% include "cuentas/_errores.html" with campo=form.principal %}
         </fieldset>
         <button type="submit" class="boton-primario w-full">Fusionar</button>
         <button type="submit"

@@ -44,12 +44,12 @@
                autofocus
                required
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.username.errors %}
+        {% include "cuentas/_errores.html" with campo=form.username %}
       </div>
       <div>
         <label for="id_password" class="titulo-campo">Contraseña</label>
-        {% include "cuentas/_campo_contrasena.html" with nombre="password" id="id_password" autocomplete="current-password" errores=form.password.errors %}
-        {% include "cuentas/_errores.html" with errores=form.password.errors %}
+        {% include "cuentas/_campo_contrasena.html" with nombre="password" id="id_password" autocomplete="current-password" campo=form.password %}
+        {% include "cuentas/_errores.html" with campo=form.password %}
       </div>
       <button type="submit"
               :disabled="sinConexion"

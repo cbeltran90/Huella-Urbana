@@ -28,7 +28,7 @@
                capture="environment"
                {% if form.foto.errors %}aria-invalid="true"{% endif %}
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.foto.errors %}
+        {% include "cuentas/_errores.html" with campo=form.foto %}
       </div>
       <div>
         <p class="titulo-campo">¿Dónde lo viste?</p>
@@ -39,7 +39,7 @@
           <div>
             <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
             {{ campo }}
-            {% include "cuentas/_errores.html" with errores=campo.errors %}
+            {% include "cuentas/_errores.html" with campo=campo %}
           </div>
         {% endif %}
       {% endfor %}

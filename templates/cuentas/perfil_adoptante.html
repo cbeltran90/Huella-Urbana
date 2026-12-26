@@ -48,7 +48,7 @@
                   rows="5"
                   maxlength="{{ max_caracteres }}"
                   class="campo mt-1">{{ form.experiencia_previa.value|default_if_none:'' }}</textarea>
-        {% include "cuentas/_errores.html" with errores=form.experiencia_previa.errors %}
+        {% include "cuentas/_errores.html" with campo=form.experiencia_previa %}
       </div>
       <button type="submit" class="boton-primario w-full">Guardar perfil</button>
       <a href="{% url 'cuentas:perfil' %}" class="enlace-volver">Cancelar</a>

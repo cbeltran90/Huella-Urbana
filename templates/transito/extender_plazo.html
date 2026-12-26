@@ -24,7 +24,7 @@
                {% if form.fecha.errors %}aria-invalid="true"{% endif %}
                class="campo mt-1">
         <p class="mt-1 text-sm text-suave">Podés elegir hasta el {{ maxima|date:"d/m/Y" }}.</p>
-        {% include "cuentas/_errores.html" with errores=form.fecha.errors %}
+        {% include "cuentas/_errores.html" with campo=form.fecha %}
         <button type="submit" class="boton-primario mt-4 w-full">Extender plazo</button>
       </form>
     {% endif %}

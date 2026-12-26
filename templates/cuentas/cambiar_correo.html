@@ -21,7 +21,7 @@
                autofocus
                required
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.email.errors %}
+        {% include "cuentas/_errores.html" with campo=form.email %}
       </div>
       <button type="submit" class="boton-primario w-full">Enviar enlace</button>
       <a href="{% url 'cuentas:perfil' %}" class="enlace-volver">Cancelar</a>

@@ -23,7 +23,7 @@
         <h2 class="font-semibold">Foto</h2>
         <label for="{{ form.foto.id_for_label }}" class="sr-only">{{ form.foto.label }}</label>
         {% include "imagenes/_campo_fotos.html" with campo=form.foto recortes=form.recortes camara=True %}
-        {% include "cuentas/_errores.html" with errores=form.foto.errors %}
+        {% include "cuentas/_errores.html" with campo=form.foto %}
       </div>
       <div x-show="paso === 2">
         <h2 class="font-semibold">¿Dónde lo encontraste?</h2>
@@ -37,7 +37,7 @@
             <div>
               <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
               {{ campo }}
-              {% include "cuentas/_errores.html" with errores=campo.errors %}
+              {% include "cuentas/_errores.html" with campo=campo %}
             </div>
           {% endif %}
         {% endfor %}

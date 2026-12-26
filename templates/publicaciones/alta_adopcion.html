@@ -25,7 +25,7 @@
           <div>
             <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
             {{ campo }}
-            {% include "cuentas/_errores.html" with errores=campo.errors %}
+            {% include "cuentas/_errores.html" with campo=campo %}
           </div>
         {% endfor %}
         <fieldset class="space-y-1">
@@ -36,7 +36,7 @@
                 {{ campo }}
                 <span>{{ campo.label }}</span>
               </label>
-              {% include "cuentas/_errores.html" with errores=campo.errors %}
+              {% include "cuentas/_errores.html" with campo=campo %}
             </div>
           {% endfor %}
         </fieldset>
@@ -46,7 +46,7 @@
         <p class="text-sm text-suave">Subí entre 1 y 5 fotos.</p>
         <label for="{{ form.fotos.id_for_label }}" class="sr-only">{{ form.fotos.label }}</label>
         {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True %}
-        {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
+        {% include "cuentas/_errores.html" with campo=form.fotos %}
       </div>
       <div x-show="paso === 3">
         <h2 class="font-semibold">Ubicación</h2>
@@ -62,13 +62,13 @@
         <div>
           <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
           {{ form.descripcion }}
-          {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+          {% include "cuentas/_errores.html" with campo=form.descripcion %}
         </div>
         <div>
           <label for="{{ form.telefono_visible.id_for_label }}"
                  class="titulo-campo">{{ form.telefono_visible.label }}</label>
           {{ form.telefono_visible }}
-          {% include "cuentas/_errores.html" with errores=form.telefono_visible.errors %}
+          {% include "cuentas/_errores.html" with campo=form.telefono_visible %}
         </div>
         <p class="text-sm text-suave">Al publicar, la mascota queda a tu cargo y le avisamos a los hogares compatibles.</p>
       </div>

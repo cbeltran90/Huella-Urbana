@@ -24,13 +24,13 @@
       <div>
         <label for="{{ form.descripcion.id_for_label }}" class="titulo-campo">{{ form.descripcion.label }}</label>
         {{ form.descripcion }}
-        {% include "cuentas/_errores.html" with errores=form.descripcion.errors %}
+        {% include "cuentas/_errores.html" with campo=form.descripcion %}
       </div>
       <div>
         <label for="{{ form.telefono_visible.id_for_label }}"
                class="titulo-campo">{{ form.telefono_visible.label }}</label>
         {{ form.telefono_visible }}
-        {% include "cuentas/_errores.html" with errores=form.telefono_visible.errors %}
+        {% include "cuentas/_errores.html" with campo=form.telefono_visible %}
       </div>
       <div class="flex gap-3">
         <button type="submit" class="boton-primario flex-1">Ofrecer en adopción</button>

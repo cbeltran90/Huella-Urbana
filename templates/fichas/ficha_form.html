@@ -18,7 +18,7 @@
         <div>
           <label for="{{ campo.id_for_label }}" class="titulo-campo">{{ campo.label }}</label>
           {{ campo }}
-          {% include "cuentas/_errores.html" with errores=campo.errors %}
+          {% include "cuentas/_errores.html" with campo=campo %}
         </div>
       {% endfor %}
       {% if fotos %}
@@ -42,7 +42,7 @@
       <div>
         <label for="{{ form.fotos.id_for_label }}" class="titulo-campo">{{ form.fotos.label }}</label>
         {% include "imagenes/_campo_fotos.html" with campo=form.fotos recortes=form.recortes varias=True %}
-        {% include "cuentas/_errores.html" with errores=form.fotos.errors %}
+        {% include "cuentas/_errores.html" with campo=form.fotos %}
       </div>
       <fieldset class="space-y-1">
         <legend class="text-sm font-medium">Salud y carácter</legend>
@@ -52,7 +52,7 @@
               {{ campo }}
               <span>{{ campo.label }}</span>
             </label>
-            {% include "cuentas/_errores.html" with errores=campo.errors %}
+            {% include "cuentas/_errores.html" with campo=campo %}
           </div>
         {% endfor %}
       </fieldset>

@@ -25,7 +25,7 @@
                autocomplete="nickname"
                required
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.nombre_usuario.errors %}
+        {% include "cuentas/_errores.html" with campo=form.nombre_usuario %}
       </div>
       <div>
         <label for="id_email" class="titulo-campo">Correo electrónico</label>
@@ -36,18 +36,18 @@
                autocomplete="email"
                required
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.email.errors %}
+        {% include "cuentas/_errores.html" with campo=form.email %}
       </div>
       <div>
         <label for="id_password1" class="titulo-campo">Contraseña</label>
         <p class="text-sm text-suave">Mínimo 10 caracteres.</p>
-        {% include "cuentas/_campo_contrasena.html" with nombre="password1" id="id_password1" autocomplete="new-password" errores=form.password1.errors %}
-        {% include "cuentas/_errores.html" with errores=form.password1.errors %}
+        {% include "cuentas/_campo_contrasena.html" with nombre="password1" id="id_password1" autocomplete="new-password" campo=form.password1 %}
+        {% include "cuentas/_errores.html" with campo=form.password1 %}
       </div>
       <div>
         <label for="id_password2" class="titulo-campo">Confirmar contraseña</label>
-        {% include "cuentas/_campo_contrasena.html" with nombre="password2" id="id_password2" autocomplete="new-password" errores=form.password2.errors %}
-        {% include "cuentas/_errores.html" with errores=form.password2.errors %}
+        {% include "cuentas/_campo_contrasena.html" with nombre="password2" id="id_password2" autocomplete="new-password" campo=form.password2 %}
+        {% include "cuentas/_errores.html" with campo=form.password2 %}
       </div>
       <div>
         <label class="flex min-h-11 items-start gap-3 text-sm">
@@ -58,7 +58,7 @@
                  class="mt-1 size-5">
           <span>{{ form.fields.acepta_condiciones.label }}</span>
         </label>
-        {% include "cuentas/_errores.html" with errores=form.acepta_condiciones.errors %}
+        {% include "cuentas/_errores.html" with campo=form.acepta_condiciones %}
       </div>
       <button type="submit"
               :disabled="sinConexion"

@@ -59,7 +59,7 @@
           <label for="{{ form_envio.codigo_seguimiento.id_for_label }}"
                  class="titulo-campo">{{ form_envio.codigo_seguimiento.label }} (opcional)</label>
           {{ form_envio.codigo_seguimiento }}
-          {% include "cuentas/_errores.html" with errores=form_envio.codigo_seguimiento.errors %}
+          {% include "cuentas/_errores.html" with campo=form_envio.codigo_seguimiento %}
         </div>
         <button type="submit" class="boton-secundario w-full">
           {% if denuncia.envio_declarado %}

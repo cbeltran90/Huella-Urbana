@@ -23,8 +23,12 @@
     const bloque = error.parentElement;
     if (!bloque) return;
     const campos = bloque.querySelectorAll(MARCABLES);
-    if (campos.length === 1 && !campos[0].hasAttribute("aria-invalid")) {
-      campos[0].setAttribute("aria-invalid", "true");
+    if (campos.length !== 1) return;
+    const campo = campos[0];
+    if (!campo.hasAttribute("aria-invalid")) campo.setAttribute("aria-invalid", "true");
+    // Conecta el campo con su mensaje, como hace Django con los campos que dibuja él.
+    if (error.id && !campo.hasAttribute("aria-describedby")) {
+      campo.setAttribute("aria-describedby", error.id);
     }
   }
 

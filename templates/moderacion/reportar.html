@@ -17,12 +17,12 @@
             <span>{{ opcion.choice_label }}</span>
           </label>
         {% endfor %}
-        {% include "cuentas/_errores.html" with errores=form.motivo.errors %}
+        {% include "cuentas/_errores.html" with campo=form.motivo %}
       </fieldset>
       <div>
         <label for="{{ form.comentario.id_for_label }}" class="titulo-campo">{{ form.comentario.label }}</label>
         {{ form.comentario }}
-        {% include "cuentas/_errores.html" with errores=form.comentario.errors %}
+        {% include "cuentas/_errores.html" with campo=form.comentario %}
       </div>
       <button type="submit" class="boton-primario w-full">Enviar reporte</button>
       <a href="{% url 'publicaciones:detalle' publicacion.pk %}"

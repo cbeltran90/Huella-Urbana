@@ -22,7 +22,7 @@
                autofocus
                required
                class="campo mt-1">
-        {% include "cuentas/_errores.html" with errores=form.email.errors %}
+        {% include "cuentas/_errores.html" with campo=form.email %}
       </div>
       <button type="submit"
               :disabled="sinConexion"

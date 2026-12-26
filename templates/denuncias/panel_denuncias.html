@@ -8,7 +8,9 @@
         class="panel mt-4 grid gap-3 p-4 sm:grid-cols-3"
         novalidate>
     {% if form.non_field_errors %}
-      <div role="alert" class="sm:col-span-3">{% include "cuentas/_errores.html" with errores=form.non_field_errors %}</div>
+      <div role="alert" class="sm:col-span-3">
+        {% for error in form.non_field_errors %}<p class="error-campo mt-1">{{ error }}</p>{% endfor %}
+      </div>
     {% endif %}
     <div>
       <label for="{{ form.desde.id_for_label }}" class="titulo-campo">{{ form.desde.label }}</label>

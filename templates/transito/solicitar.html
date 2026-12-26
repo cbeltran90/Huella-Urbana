@@ -22,7 +22,7 @@
                  autocomplete="off"
                  value="{{ form.contacto.value|default_if_none:'' }}"
                  class="campo mt-1">
-          {% include "cuentas/_errores.html" with errores=form.contacto.errors %}
+          {% include "cuentas/_errores.html" with campo=form.contacto %}
         </div>
       {% endif %}
       {% if pide_punto %}

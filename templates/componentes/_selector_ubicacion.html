@@ -10,5 +10,5 @@
        name="longitud"
        id="id_longitud"
        value="{{ form.longitud.value|default_if_none:'' }}">
-{% include "cuentas/_errores.html" with errores=form.latitud.errors %}
-{% include "cuentas/_errores.html" with errores=form.longitud.errors %}
+{% include "cuentas/_errores.html" with campo=form.latitud %}
+{% include "cuentas/_errores.html" with campo=form.longitud %}

@@ -136,7 +136,7 @@
             {% if sugerido == "permanente" %}
               <p class="mt-1 text-sm text-suave">Ya tuvo una suspensión antes: se sugiere la permanente.</p>
             {% endif %}
-            {% include "cuentas/_errores.html" with errores=form.tipo.errors %}
+            {% include "cuentas/_errores.html" with campo=form.tipo %}
           </fieldset>
           <div>
             <label for="id_motivo" class="titulo-campo">Motivo</label>
@@ -146,7 +146,7 @@
                       rows="3"
                       maxlength="{{ max_motivo }}"
                       class="campo mt-1">{{ form.motivo.value|default_if_none:'' }}</textarea>
-            {% include "cuentas/_errores.html" with errores=form.motivo.errors %}
+            {% include "cuentas/_errores.html" with campo=form.motivo %}
           </div>
           <button type="submit" class="boton-peligro w-full">Suspender cuenta</button>
         </form>
