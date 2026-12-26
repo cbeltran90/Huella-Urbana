@@ -59,6 +59,8 @@ class Persona:
     estado: str = EstadoCuenta.ACTIVA
     sancion: str = ""  # tipo de Sancion; la aplica la moderadora
     motivo: str = ""
+    organizacion: bool = False
+    zoonosis: bool = False
 
     @property
     def email(self):
@@ -147,6 +149,9 @@ PERSONAS = {
     "julieta": Persona("Julieta Navarro", "siete_cascadas", hogar(patio=True)),
     "matias": Persona("Matías Suárez", "el_libertador", hogar(convivientes=5, ninos=True)),
     "agustina": Persona("Agustina Cabrera", "parque", hogar("departamento", convivientes=1)),
+    # Organizaciones
+    "refugio": Persona("Refugio Austral", organizacion=True),
+    "zoonosis": Persona("Zoonosis Ushuaia", organizacion=True, zoonosis=True),
     # Cuentas en otros estados
     "bruno": Persona("Bruno Méndez", estado=EstadoCuenta.PENDIENTE),
     "marcos": Persona(
@@ -179,6 +184,8 @@ def _cuenta(persona, password):
             password,
             rol=persona.rol,
             estado_cuenta=persona.estado,
+            es_organizacion=persona.organizacion,
+            es_zoonosis=persona.zoonosis,
         )
     if persona.lugar:
         guardar_domicilio(usuario, punto(persona.lugar))

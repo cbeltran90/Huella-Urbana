@@ -1,4 +1,4 @@
-"""Carga datos de prueba realistas de Ushuaia: personas, mascotas y publicaciones.
+"""Carga datos de prueba realistas de Ushuaia: personas, mascotas, publicaciones y contenidos.
 
 Con --vaciar, antes borra todo menos los superusuarios y la configuración (ver
 apps/core/datos_prueba/vaciar.py). Como también se usa en el servidor, pide confirmación;
@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.core.datos_prueba.mascotas import cargar_mascotas
+from apps.core.datos_prueba.participacion import cargar_participacion
 from apps.core.datos_prueba.personas import cargar_personas
 from apps.core.datos_prueba.vaciar import vaciar_base
 
@@ -36,6 +37,8 @@ class Command(BaseCommand):
                 self.stdout.write("Mascotas: fichas, fotos, publicaciones y recorridos cargados.")
             else:
                 self.stdout.write("Mascotas: ya estaban cargadas, no se tocaron.")
+        cargar_participacion(personas)
+        self.stdout.write("Contenidos, comederos, favoritos, búsquedas e histórico cargados.")
         self.stdout.write(self.style.SUCCESS("Listo. Probá con lucia.fernandez@example.com."))
 
     def _vaciar(self, sin_preguntar):
