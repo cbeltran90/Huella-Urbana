@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Fichas · Estadísticas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Fichas</h1>
+    <p class="mt-1 text-sm text-suave">
+      {% if tipo %}{{ tipo }} ·{% endif %}
+      {% if especie %}{{ especie }} ·{% endif %}
+      {% if celda %}Sector {{ celda }} ·{% endif %}
+      Del {{ periodo.desde|date:"d/m/Y" }} al {{ periodo.hasta|date:"d/m/Y" }}
+    </p>
+    {% if privadas %}
+      <p class="aviso-alerta mt-4">
+        Hay {{ privadas }} ficha{{ privadas|pluralize }} privada{{ privadas|pluralize }} que no se muestra{{ privadas|pluralize:"n" }}.
+      </p>
+    {% endif %}
+    {% if fichas %}
+      <ul class="mt-4 space-y-3">
+        {% for ficha in fichas %}
+          {% include "fichas/_ficha_tarjeta.html" %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-6 text-center text-suave">No hay fichas para mostrar.</p>
+    {% endif %}
+    <a href="{{ volver }}" class="enlace-volver mt-4">Volver a las estadísticas</a>
+  </section>
+{% endblock %}

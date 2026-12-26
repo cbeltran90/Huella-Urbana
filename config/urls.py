@@ -22,4 +22,5 @@ urlpatterns = [
     path("favoritos/", include("apps.favoritos.urls")),
     path("avisos/", include("apps.notificaciones.urls")),
     path("mapa/", include("apps.mapa.urls")),
+    path("estadisticas/", include("apps.estadisticas.urls")),
 ]

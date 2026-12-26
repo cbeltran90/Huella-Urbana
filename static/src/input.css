@@ -199,3 +199,33 @@
       md:z-[1100] md:min-w-52 md:shadow-lg;
   }
 }
+
+/* Sectores de las estadísticas: un solo color (se distingue del
+   verde del mapa), más opaco cuantas más publicaciones. Sirve para
+   los cuadrados del mapa (SVG) y para su referencia. */
+.grilla-celda {
+  stroke: var(--hu-acento);
+  fill: var(--hu-acento);
+}
+.grilla-nivel-1 {
+  --grilla-opacidad: 0.2;
+}
+.grilla-nivel-2 {
+  --grilla-opacidad: 0.4;
+}
+.grilla-nivel-3 {
+  --grilla-opacidad: 0.6;
+}
+.grilla-nivel-4 {
+  --grilla-opacidad: 0.85;
+}
+.grilla-celda[class*="grilla-nivel-"] {
+  fill-opacity: var(--grilla-opacidad);
+}
+span[class*="grilla-nivel-"] {
+  background-color: color-mix(
+    in srgb,
+    var(--hu-acento) calc(var(--grilla-opacidad) * 100%),
+    transparent
+  );
+}

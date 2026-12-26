@@ -15,6 +15,11 @@
           <a href="{% url 'panel:inicio' %}" class="menu-enlace">Panel de moderación</a>
         </li>
       {% endif %}
+      {% if user.es_organizacion or user.rol == "moderador" or user.rol == "administrador" %}
+        <li>
+          <a href="{% url 'estadisticas:inicio' %}" class="menu-enlace">Estadísticas</a>
+        </li>
+      {% endif %}
       {% if user.is_staff %}
         <li>
           <a href="{% url 'admin:index' %}" class="menu-enlace">Administración</a>

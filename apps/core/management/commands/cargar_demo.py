@@ -3,10 +3,11 @@
 Encadena los recorridos que ya existen:
 
 - "cargar_demo_adopcion": los hogares de tránsito (con "cargar_demo_transito", que corre
-  primero) y las cinco mascotas del recorrido de tránsito y adopción.
+  primero) y las mascotas del recorrido de tránsito y adopción.
 - "cargar_demo_extravio": Nina, Pipo y Camila, del recorrido de extravío con coincidencia.
+- "cargar_demo_estadisticas": la organización que consulta las estadísticas.
 
-Se puede correr las veces que haga falta: ninguno de los dos duplica nada.
+Se puede correr las veces que haga falta: ninguno duplica nada.
 """
 
 from django.core.management import call_command
@@ -14,7 +15,9 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Carga todos los datos de prueba de la demo (tránsito, adopción y extravío)."
+    help = (
+        "Carga todos los datos de prueba de la demo (tránsito, adopción, extravío y estadísticas)."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("--password", default="demo-huella-2026")
@@ -22,9 +25,9 @@ class Command(BaseCommand):
         parser.add_argument("--foto-pipo", help="Ruta de una foto de un gato atigrado para Pipo")
 
     def handle(self, *args, password, foto_nina=None, foto_pipo=None, **opciones):
-        self.stdout.write("1/2 Tránsito y adopción...")
+        self.stdout.write("1/3 Tránsito y adopción...")
         call_command("cargar_demo_adopcion", password=password, stdout=self.stdout)
-        self.stdout.write("2/2 Extravío con coincidencia...")
+        self.stdout.write("2/3 Extravío con coincidencia...")
         call_command(
             "cargar_demo_extravio",
             password=password,
@@ -32,6 +35,8 @@ class Command(BaseCommand):
             foto_pipo=foto_pipo,
             stdout=self.stdout,
         )
+        self.stdout.write("3/3 Estadísticas...")
+        call_command("cargar_demo_estadisticas", password=password, stdout=self.stdout)
         self.stdout.write(
             self.style.SUCCESS(f"Datos de la demo cargados. Contraseña de las cuentas: {password}")
         )
