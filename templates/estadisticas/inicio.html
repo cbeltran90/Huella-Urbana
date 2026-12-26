@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Estadísticas · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-4xl">
+    <h1 class="text-2xl font-bold">Estadísticas</h1>
+    <form method="get"
+          novalidate
+          class="panel mt-4 grid items-end gap-3 p-4 sm:grid-cols-4"
+          x-data="{ rango: {% if form.periodo.value == 'rango' %}true{% else %}false{% endif %} }">
+      {% for error in form.non_field_errors %}
+        <p role="alert" class="aviso-error sm:col-span-4">{{ error }}</p>
+      {% endfor %}
+      <div>
+        <label for="id_periodo" class="titulo-campo">{{ form.periodo.label }}</label>
+        <select name="periodo"
+                id="id_periodo"
+                class="campo mt-1"
+                @change="rango = $el.value === 'rango'">
+          {% for valor, texto in form.fields.periodo.choices %}
+            <option value="{{ valor }}"
+                    {% if form.periodo.value == valor or not form.periodo.value and valor == "30" %}selected{% endif %}>
+              {{ texto }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div x-show="rango">
+        <label for="id_desde" class="titulo-campo">{{ form.desde.label }}</label>
+        <input type="date"
+               name="desde"
+               id="id_desde"
+               value="{{ form.desde.value|default_if_none:'' }}"
+               class="campo mt-1">
+      </div>
+      <div x-show="rango">
+        <label for="id_hasta" class="titulo-campo">{{ form.hasta.label }}</label>
+        <input type="date"
+               name="hasta"
+               id="id_hasta"
+               value="{{ form.hasta.value|default_if_none:'' }}"
+               class="campo mt-1">
+      </div>
+      <button type="submit" class="boton-primario">Ver</button>
+    </form>
+    {% if periodo %}
+      <p class="mt-4 text-sm text-suave">Del {{ periodo.desde|date:"d/m/Y" }} al {{ periodo.hasta|date:"d/m/Y" }}.</p>
+      <dl class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="panel p-4">
+          <dt class="text-sm text-suave">Publicaciones</dt>
+          <dd class="text-3xl font-bold">
+            {{ total }}
+          </dd>
+        </div>
+        <div class="panel p-4">
+          <dt class="text-sm text-suave">Vigentes</dt>
+          <dd class="text-3xl font-bold">
+            {{ vigentes }}
+          </dd>
+        </div>
+        <div class="panel p-4">
+          <dt class="text-sm text-suave">Cerradas</dt>
+          <dd class="text-3xl font-bold">
+            {{ cerradas }}
+          </dd>
+        </div>
+        <div class="panel p-4">
+          <dt class="text-sm text-suave">Reportes</dt>
+          <dd class="text-3xl font-bold">
+            {{ total_reportes }}
+          </dd>
+        </div>
+      </dl>
+      {% if total %}
+        <div class="panel mt-4 p-4">
+          <h2 class="text-lg font-semibold">Publicaciones por tipo</h2>
+          {% include "estadisticas/_barras.html" with filas=tipos titulo="Publicaciones por tipo" columna="Tipo" con_estado=True %}
+        </div>
+        <div class="panel mt-4 p-4">
+          <h2 class="text-lg font-semibold">Publicaciones por especie</h2>
+          <p class="text-sm text-suave">Sin contar la fauna silvestre.</p>
+          {% include "estadisticas/_barras.html" with filas=especies titulo="Publicaciones por especie" columna="Especie" %}
+        </div>
+        <div class="panel mt-4 p-4">
+          <h2 class="text-lg font-semibold">Publicaciones por sector</h2>
+          <p class="text-sm text-suave">
+            Cada cuadrado mide unos 500 metros. Más oscuro, más publicaciones. Tocá uno para ver sus fichas.
+          </p>
+          <ul class="mt-2 flex flex-wrap gap-4 text-sm"
+              aria-label="Publicaciones por sector">
+            {% for n in niveles %}
+              <li class="flex items-center gap-2">
+                <span class="grilla-nivel-{{ n.nivel }} size-5 rounded border border-acento"
+                      aria-hidden="true"></span>
+                {{ n.desde }}
+                {% if n.hasta != n.desde %}a {{ n.hasta }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          <div id="mapa-grilla"
+               class="mt-2 h-96 w-full rounded"
+               role="region"
+               aria-label="Mapa de publicaciones por sector"></div>
+          <details class="mt-3 text-sm">
+            <summary class="flex min-h-11 cursor-pointer items-center underline">Ver los sectores en una lista</summary>
+            <ul class="grid gap-x-6 sm:grid-cols-2">
+              {% for celda in celdas %}
+                <li class="flex items-center justify-between border-t border-borde">
+                  <a href="{{ celda.url }}" class="flex min-h-11 items-center underline">Sector {{ celda.codigo }}</a>
+                  <span class="font-semibold tabular-nums">{{ celda.total }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        </div>
+      {% else %}
+        <p class="panel mt-4 text-center text-suave">No hubo publicaciones en este período.</p>
+      {% endif %}
+      {% if total_reportes %}
+        <div class="panel mt-4 p-4">
+          <h2 class="text-lg font-semibold">Reportes de publicaciones</h2>
+          {% include "estadisticas/_barras.html" with filas=reportes titulo="Reportes de publicaciones" columna="Estado" %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endblock %}
+{% block extra_js %}
+  {% if total %}
+    {{ mapa_config|json_script:"mapa-config" }}
+    {{ celdas|json_script:"grilla-celdas" }}
+    <script src="{% static 'js/grilla.js' %}"></script>
+  {% endif %}
+{% endblock %}

@@ -33,3 +33,24 @@ def limites(codigo):
     sur = geo.LATITUD_MIN + fila * ALTO
     oeste = geo.LONGITUD_MIN + columna * ANCHO
     return (sur, oeste), (sur + ALTO, oeste + ANCHO)
+
+
+NIVELES = 4
+
+
+def nivel(total, maximo):
+    """De 1 a NIVELES, según qué parte representa del sector con más publicaciones."""
+    return math.ceil(total * NIVELES / maximo)
+
+
+def niveles(maximo):
+    """Qué cantidades abarca cada nivel, para la referencia del mapa. Los vacíos no van."""
+    rangos = [
+        {
+            "nivel": numero,
+            "desde": maximo * (numero - 1) // NIVELES + 1,
+            "hasta": maximo * numero // NIVELES,
+        }
+        for numero in range(1, NIVELES + 1)
+    ]
+    return [rango for rango in rangos if rango["desde"] <= rango["hasta"]]
