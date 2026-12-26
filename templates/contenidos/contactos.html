@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Contactos útiles · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold">Contactos útiles</h1>
+    {% for grupo in grupos %}
+      <h2 class="mt-6 text-lg font-semibold">{{ grupo.nombre }}</h2>
+      <ul class="mt-2 space-y-3">
+        {% for contacto in grupo.contactos %}
+          <li class="panel p-4">
+            <a href="{% url 'contenidos:contacto' contacto.pk %}"
+               class="flex min-h-11 flex-col justify-center">
+              <span class="font-semibold">{{ contacto.nombre }}</span>
+              <span class="block text-sm text-suave">
+                {% for medio in contacto.medios %}
+                  {{ medio.nombre }}
+                  {% if not forloop.last %}·{% endif %}
+                {% endfor %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% empty %}
+      <p class="panel mt-6 text-center text-suave">El directorio todavía no tiene contactos.</p>
+    {% endfor %}
+  </section>
+{% endblock %}
