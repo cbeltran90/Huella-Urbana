@@ -96,9 +96,9 @@ def test_un_visitante_va_al_ingreso(client):
 # El menú
 
 
-def test_el_menu_lo_muestra_solo_a_quien_actualiza(entrar, ana, zoonosis, administrador):
+def test_el_menu_lo_enlaza_una_sola_vez_para_cualquiera(client, entrar, zoonosis):
     enlace = f'href="{reverse(CONSULTA)}"'
+    inicio = reverse("core:inicio")
 
-    assert enlace not in entrar(ana).get(reverse("core:inicio")).content.decode()
-    for usuario in (zoonosis, administrador):
-        assert enlace in entrar(usuario).get(reverse("core:inicio")).content.decode()
+    assert client.get(inicio).content.decode().count(enlace) == 1
+    assert entrar(zoonosis).get(inicio).content.decode().count(enlace) == 1
