@@ -1,0 +1,17 @@
+{# Barra de progreso al enviar un formulario con fotos (static/js/subida.js). Va dentro del #}
+{# <form data-subida="Publicando…">, junto al botón; la página carga _subida_js.html. #}
+<div data-barra-subida hidden class="space-y-1">
+  <div data-barra-progreso class="space-y-1">
+    <div role="progressbar"
+         aria-label="Subida de las fotos"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="0"
+         class="h-3 w-full overflow-hidden rounded border bg-fondo">
+      <div data-barra-relleno class="h-full w-0 bg-primario transition-[width]"></div>
+    </div>
+    <p data-barra-texto class="text-sm">Subiendo fotos… 0 %</p>
+  </div>
+  <p data-barra-aviso class="sr-only" aria-live="polite"></p>
+  <p data-barra-error role="alert" class="aviso-error" hidden></p>
+</div>
