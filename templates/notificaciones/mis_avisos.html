@@ -27,7 +27,7 @@
         </p>
         <h2 class="mt-1 font-semibold">{{ aviso.titulo }}</h2>
         {% if aviso.mensaje %}<p class="mt-1 text-sm">{{ aviso.mensaje }}</p>{% endif %}
-        {% if aviso.publicacion_id or aviso.ficha_id or not aviso.leida %}
+        {% if aviso.publicacion_id or aviso.ficha_id or aviso.contenido_id or not aviso.leida %}
           <form method="post" action="{% url 'notificaciones:abrir' aviso.pk %}">
             {% csrf_token %}
             <button type="submit" class="mt-2 min-h-11 text-sm underline">
@@ -35,6 +35,8 @@
                 Ver la publicación
               {% elif aviso.ficha_id %}
                 Ver la ficha
+              {% elif aviso.contenido_id %}
+                Ver más
               {% else %}
                 Marcar como leído
               {% endif %}
