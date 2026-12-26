@@ -32,3 +32,19 @@ class Adopcion(models.Model):
 
     def __str__(self):
         return f"Adopción de {self.ficha} ({self.fecha:%d/%m/%Y})"
+
+
+class Devolucion(models.Model):
+    """El adoptante dejó de hacerse cargo del animal (CU-31). La adopción queda en el historial."""
+
+    adopcion = models.OneToOneField(Adopcion, on_delete=models.CASCADE, related_name="devolucion")
+    motivo = models.CharField(max_length=500)
+    fecha = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-fecha"]
+        verbose_name = "devolución"
+        verbose_name_plural = "devoluciones"
+
+    def __str__(self):
+        return f"Devolución de {self.adopcion.ficha} ({self.fecha:%d/%m/%Y})"
