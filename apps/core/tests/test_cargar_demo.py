@@ -19,7 +19,7 @@ def cargar(**opciones):
 def test_carga_los_recorridos_de_transito_adopcion_y_extravio():
     cargar()
 
-    for nombre in ("Lola", "Toto", "Nube", "Rocco", "Mora", "Nina", "Pipo"):
+    for nombre in ("Lola", "Toto", "Nube", "Rocco", "Mora", "Otto", "Nina", "Pipo"):
         assert FichaAnimal.objects.filter(nombre=nombre).exists(), nombre
     assert Publicacion.objects.filter(ficha__nombre="Nina", tipo="extravio").count() == 1
 

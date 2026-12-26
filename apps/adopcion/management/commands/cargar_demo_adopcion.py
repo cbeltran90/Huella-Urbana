@@ -1,6 +1,6 @@
 """Datos de prueba del recorrido de tránsito y adopción.
 
-Deja cinco mascotas que encontró Ema, cada una frenada en un paso distinto del recorrido, para
+Deja seis mascotas que encontró Ema, cada una frenada en un paso distinto del recorrido, para
 mostrar cada paso en la demo sin rehacer los anteriores:
 
 - Lola: sin responsable (Ema pide un hogar de tránsito).
@@ -8,6 +8,7 @@ mostrar cada paso en la demo sin rehacer los anteriores:
 - Nube: con Romina elegida (Ema o Romina marcan el ingreso).
 - Rocco: en tránsito en lo de Lucía, con Ana y Carla postuladas (Lucía elige quién lo adopta).
 - Mora: en tránsito en lo de Lucía, con Ana elegida (Lucía concreta la adopción).
+- Otto: adoptado por Ana, que lo recibió de Lucía (Ana puede devolverlo).
 
 Además, Carla busca un perro negro: cuando Ema pide tránsito para Lola, le llega el aviso.
 
@@ -21,7 +22,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.adopcion import eleccion, postulaciones
+from apps.adopcion import eleccion, entrega, postulaciones
 from apps.busquedas.models import BusquedaGuardada
 from apps.cuentas.models import Domicilio, EstadoCuenta
 from apps.cuentas.servicios import guardar_domicilio, guardar_perfil_adoptante
@@ -49,7 +50,7 @@ EXPERIENCIA = {
 }
 
 # Hasta qué paso del recorrido llega cada mascota.
-SIN_RESPONSABLE, EN_ADOPCION, HOGAR_ELEGIDO, EN_TRANSITO, ADOPTANTE_ELEGIDO = range(5)
+SIN_RESPONSABLE, EN_ADOPCION, HOGAR_ELEGIDO, EN_TRANSITO, ADOPTANTE_ELEGIDO, ADOPTADO = range(6)
 
 MASCOTAS = [
     (
@@ -66,6 +67,7 @@ MASCOTAS = [
         {"nombre": "Mora", "especie": "perro", "tamano": "mediano", "color": "gris"},
         ADOPTANTE_ELEGIDO,
     ),
+    ({"nombre": "Otto", "especie": "perro", "tamano": "pequeno", "color": "canela"}, ADOPTADO),
 ]
 
 BUSQUEDA_DE_CARLA = {"especie": "perro", "color": "negro"}
@@ -76,13 +78,12 @@ PROXIMO_PASO = {
     HOGAR_ELEGIDO: "Ema o Romina marcan el ingreso",
     EN_TRANSITO: "Lucía elige quién lo adopta",
     ADOPTANTE_ELEGIDO: "Lucía concreta la adopción",
+    ADOPTADO: "Ana puede devolverlo",
 }
 
 
 class Command(BaseCommand):
-    help = (
-        "Carga cinco mascotas, cada una en un paso distinto del recorrido de tránsito y adopción."
-    )
+    help = "Carga seis mascotas, cada una en un paso distinto del recorrido de tránsito y adopción."
 
     def add_arguments(self, parser):
         parser.add_argument("--password", default="demo-huella-2026")
@@ -136,5 +137,7 @@ class Command(BaseCommand):
         ingreso.registrar_ingreso(ficha, ema, vacunado=True)
         de_ana = postulaciones.postular_adopcion(gente["ana"], ficha, "ana por whatsapp")
         postulaciones.postular_adopcion(gente["carla"], ficha, "carla por mail")
-        if paso == ADOPTANTE_ELEGIDO:
+        if paso in (ADOPTANTE_ELEGIDO, ADOPTADO):
             eleccion.elegir_adoptante(de_ana, lucia)
+        if paso == ADOPTADO:
+            entrega.concretar_adopcion(ficha, lucia)
