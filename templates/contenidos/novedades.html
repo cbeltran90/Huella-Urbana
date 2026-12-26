@@ -5,7 +5,10 @@
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-2xl font-bold">Novedades y eventos</h1>
       {% if puede_publicar %}
-        <a href="{% url 'contenidos:publicar_novedad' %}" class="boton-primario">Publicar</a>
+        <div class="flex flex-wrap justify-end gap-3">
+          <a href="{% url 'contenidos:emitir_alerta' %}" class="boton-secundario">Emitir alerta sanitaria</a>
+          <a href="{% url 'contenidos:publicar_novedad' %}" class="boton-primario">Publicar</a>
+        </div>
       {% endif %}
     </div>
     <form method="get" class="mt-4 flex flex-wrap items-end gap-3 text-sm">

@@ -29,12 +29,13 @@ def test_deja_un_directorio_con_zoonosis_y_sin_repetir():
     assert len(nombres) == len(set(nombres)) == 4
 
 
-def test_deja_una_novedad_y_un_evento_por_venir_sin_repetir():
+def test_deja_una_novedad_un_evento_y_una_alerta_sin_repetir():
     for _ in range(2):
         call_command("cargar_demo_contenidos", stdout=StringIO())
 
     assert ContenidoInformativo.objects.filter(tipo="novedad").count() == 1
     assert not ContenidoInformativo.objects.get(tipo="evento").ya_paso
+    assert not ContenidoInformativo.objects.get(tipo="alerta").vencida
 
 
 def test_la_demo_completa_los_incluye():

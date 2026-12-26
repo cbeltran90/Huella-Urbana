@@ -1,4 +1,4 @@
-"""Publicar y consultar novedades y eventos (CU-36)."""
+"""Publicar y consultar novedades, eventos (CU-36) y alertas sanitarias (CU-37)."""
 
 from django.db import transaction
 from django.utils import timezone
@@ -16,6 +16,7 @@ Tipo = ContenidoInformativo.Tipo
 TIPO_DE_AVISO = {
     Tipo.NOVEDAD: Notificacion.Tipo.NOVEDAD,
     Tipo.EVENTO: Notificacion.Tipo.EVENTO,
+    Tipo.ALERTA: Notificacion.Tipo.ALERTA_SANITARIA,
 }
 
 
@@ -34,6 +35,9 @@ def _mensaje(contenido):
     if contenido.tipo == Tipo.EVENTO:
         cuando = timezone.localtime(contenido.fecha_evento)
         return f"{cuando:%d/%m/%Y} a las {cuando:%H:%M} en {contenido.lugar_evento}"
+    if contenido.tipo == Tipo.ALERTA:
+        hasta = f"{contenido.vigencia_hasta:%d/%m/%Y}"
+        return f"Alerta de {contenido.organismo_emisor}, vigente hasta el {hasta}"
     return f"Novedad de {contenido.organismo_emisor}"
 
 
@@ -41,7 +45,8 @@ def _mensaje(contenido):
 def publicar(usuario, **datos):
     """Publica el contenido y lo suma al centro de avisos de todas las cuentas activas.
 
-    El push lo envía después el cron, a quienes no desactivaron ese tipo de aviso.
+    El push lo envía después el cron, a quienes no desactivaron ese tipo de aviso (las
+    alertas sanitarias no se pueden desactivar).
     """
     if not puede_publicar(usuario):
         raise PublicacionNoPermitida(MENSAJE_NO_PUEDE)
@@ -52,9 +57,22 @@ def publicar(usuario, **datos):
     return contenido
 
 
+def emitir_alerta(usuario, **datos):
+    """Publica una alerta sanitaria: queda fijada en el encabezado hasta el fin de su vigencia."""
+    categoria = ContenidoInformativo.Categoria.SALUD
+    return publicar(usuario, tipo=Tipo.ALERTA, categoria=categoria, **datos)
+
+
+def alertas_vigentes():
+    """Las alertas para fijar en el encabezado; el último día de vigencia está incluido."""
+    return ContenidoInformativo.objects.filter(
+        tipo=Tipo.ALERTA, vigencia_hasta__gte=timezone.localdate()
+    )
+
+
 def listado(categoria=""):
     """Novedades y eventos, de lo último publicado a lo primero."""
-    contenidos = ContenidoInformativo.objects.all()
+    contenidos = ContenidoInformativo.objects.exclude(tipo=Tipo.ALERTA)
     if categoria in ContenidoInformativo.Categoria.values:
         contenidos = contenidos.filter(categoria=categoria)
     return contenidos

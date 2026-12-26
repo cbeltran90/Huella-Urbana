@@ -1,0 +1,14 @@
+{% if alertas %}
+  <ul aria-label="Alertas sanitarias vigentes"
+      class="border-t border-current bg-error-fondo text-error-texto">
+    {% for alerta in alertas %}
+      <li class="mx-auto max-w-5xl px-4">
+        <a href="{% url 'contenidos:novedad' alerta.pk %}"
+           class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm">
+          <strong>Alerta sanitaria:</strong>
+          <span class="underline">{{ alerta.titulo }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

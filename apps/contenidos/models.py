@@ -70,11 +70,12 @@ class ContactoUtil(models.Model):
 
 
 class ContenidoInformativo(models.Model):
-    """Novedad o evento de un organismo, citando su fuente (CU-36)."""
+    """Novedad, evento (CU-36) o alerta sanitaria (CU-37) de un organismo, citando su fuente."""
 
     class Tipo(models.TextChoices):
         NOVEDAD = "novedad", "Novedad"
         EVENTO = "evento", "Evento"
+        ALERTA = "alerta", "Alerta sanitaria"
 
     class Categoria(models.TextChoices):
         SALUD = "salud", "Salud"
@@ -99,6 +100,8 @@ class ContenidoInformativo(models.Model):
     # Solo en los eventos.
     fecha_evento = models.DateTimeField("fecha del evento", null=True, blank=True)
     lugar_evento = models.CharField("lugar del evento", max_length=150, blank=True)
+    # Solo en las alertas: el último día en que se muestra fijada.
+    vigencia_hasta = models.DateField("vigente hasta", null=True, blank=True)
 
     class Meta:
         ordering = ["-fecha_publicacion", "-pk"]
@@ -112,3 +115,8 @@ class ContenidoInformativo(models.Model):
     def ya_paso(self):
         """True si es un evento cuya fecha ya pasó."""
         return self.fecha_evento is not None and self.fecha_evento < timezone.now()
+
+    @property
+    def vencida(self):
+        """True si es una alerta cuya vigencia ya terminó."""
+        return self.vigencia_hasta is not None and self.vigencia_hasta < timezone.localdate()
