@@ -21,6 +21,9 @@
       <li>
         <a href="{% url 'publicaciones:disponibles' %}" class="menu-enlace">Disponibles</a>
       </li>
+      <li>
+        <a href="{% url 'contenidos:contactos' %}" class="menu-enlace">Contactos</a>
+      </li>
       {% if user.is_authenticated %}
         {% coincidencias_pendientes as pendientes %}
         {% avisos_sin_leer as sin_leer %}

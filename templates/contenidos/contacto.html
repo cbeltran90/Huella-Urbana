@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}{{ contacto.nombre }} · Contactos útiles · Huella Urbana{% endblock %}
+{% block contenido %}
+  <section class="mx-auto max-w-md">
+    <h1 class="text-2xl font-bold">{{ contacto.nombre }}</h1>
+    <p class="mt-1 text-sm text-suave">{{ contacto.get_tipo_display }}</p>
+    <dl class="panel mt-4 space-y-3 p-4">
+      {% for medio in contacto.medios %}
+        <div>
+          <dt class="text-sm text-suave">{{ medio.nombre }}</dt>
+          <dd>
+            {% if medio.enlace %}
+              <a href="{{ medio.enlace }}"
+                 rel="noopener"
+                 class="inline-flex min-h-11 items-center break-all underline">{{ medio.texto }}</a>
+            {% else %}
+              {{ medio.texto }}
+            {% endif %}
+          </dd>
+        </div>
+      {% endfor %}
+    </dl>
+    {% if con_caniles %}
+      <h2 class="mt-6 text-lg font-semibold">Estado de los caniles</h2>
+      {% include "contenidos/_estado_caniles.html" %}
+    {% endif %}
+    <a href="{% url 'contenidos:contactos' %}" class="enlace-volver mt-4">Ver todos los contactos</a>
+  </section>
+{% endblock %}

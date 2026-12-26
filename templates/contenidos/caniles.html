@@ -6,28 +6,7 @@
     {% if actualizado and puede_actualizar %}
       <p role="status" class="aviso-ok mt-4">Actualizaste el estado de los caniles.</p>
     {% endif %}
-    {% if estado %}
-      <dl class="mt-4 grid grid-cols-2 gap-3">
-        <div class="panel p-4">
-          <dt class="text-sm text-suave">Animales en adopción</dt>
-          <dd class="text-3xl font-bold">
-            {{ estado.animales_en_adopcion }}
-          </dd>
-        </div>
-        <div class="panel p-4">
-          <dt class="text-sm text-suave">Pueden recibir</dt>
-          <dd class="text-3xl font-bold">
-            {{ estado.capacidad_recibir }}
-          </dd>
-        </div>
-      </dl>
-      {% if not estado.capacidad_recibir %}
-        <p class="aviso-alerta mt-3">Por ahora no pueden recibir más.</p>
-      {% endif %}
-      <p class="mt-3 text-sm text-suave">Actualizado el {{ estado.fecha|date:"d/m/Y H:i" }}.</p>
-    {% else %}
-      <p class="panel mt-4 text-center text-suave">Zoonosis todavía no informó el estado de los caniles.</p>
-    {% endif %}
+    {% include "contenidos/_estado_caniles.html" %}
     {% if puede_actualizar %}
       <a href="{% url 'contenidos:actualizar_caniles' %}"
          class="boton-primario mt-4 w-full">Actualizar</a>
