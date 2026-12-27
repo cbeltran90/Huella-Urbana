@@ -94,6 +94,17 @@ def test_la_entrada_de_zoonosis_muestra_los_caniles(client, zoonosis):
     assert "Animales en adopción" not in ver(client, crear("Clínica Sur"))
 
 
+def test_la_entrada_de_zoonosis_ofrece_actualizar_los_caniles_a_quien_puede(client, zoonosis):
+    contacto = crear("Zoonosis", Tipo.ZOONOSIS)
+    enlace = f'href="{reverse("contenidos:actualizar_caniles")}"'
+    assert enlace not in ver(client, contacto)
+
+    client.force_login(zoonosis)
+
+    assert enlace in ver(client, contacto)
+    assert enlace not in ver(client, crear())
+
+
 def test_la_entrada_de_zoonosis_avisa_si_no_hay_estado(client):
     html = ver(client, crear("Zoonosis", Tipo.ZOONOSIS))
 

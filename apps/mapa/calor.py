@@ -1,13 +1,12 @@
-"""Mapa de calor: dónde se concentraron las publicaciones a lo largo del tiempo (CU-21)."""
+"""Mapa de calor: dónde se concentraron los casos en la calle a lo largo del tiempo (CU-21)."""
 
 from collections import Counter
 
 from apps.publicaciones.models import Publicacion
 
-from .capas import CAPAS
-
-# Los mismos tipos que el mapa: la fauna silvestre no se muestra en él.
-TIPOS = [tipo for tipos in CAPAS.values() for tipo in tipos]
+Tipo = Publicacion.Tipo
+# Solo casos en la calle: la adopción y el tránsito ocurren en una casa.
+TIPOS = (Tipo.EXTRAVIO, Tipo.HALLAZGO, Tipo.PELIGROSO)
 DECIMALES = 3  # celdas de unos 100 metros
 
 

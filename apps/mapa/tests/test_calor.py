@@ -31,7 +31,7 @@ def test_por_defecto_suma_todo_el_historico(client, ana):
     hacer_publicacion(ana, **punto, fecha=hace(900))
     hacer_publicacion(ana, **punto, estado=Estado.RESUELTA)
     hacer_publicacion(ana, **punto, tipo=Tipo.PELIGROSO, fecha=hace(400))  # vencido
-    hacer_publicacion(ana, **punto, tipo=Tipo.ADOPCION)
+    hacer_publicacion(ana, **punto, tipo=Tipo.HALLAZGO)
 
     respuesta = pedir(client)
 
@@ -39,9 +39,17 @@ def test_por_defecto_suma_todo_el_historico(client, ana):
     assert respuesta.json() == {"total": 4, "puntos": [[-54.802, -68.304, 4]]}
 
 
-def test_no_suma_las_eliminadas_ni_la_fauna_silvestre(client, ana):
-    hacer_publicacion(ana, estado=Estado.ELIMINADA)
-    hacer_publicacion(ana, tipo=Tipo.SILVESTRE)
+@pytest.mark.parametrize(
+    "campos",
+    [
+        {"estado": Estado.ELIMINADA},
+        {"tipo": Tipo.ADOPCION},
+        {"tipo": Tipo.TRANSITO},
+        {"tipo": Tipo.SILVESTRE},
+    ],
+)
+def test_suma_solo_los_casos_de_la_calle_sin_los_eliminados(client, ana, campos):
+    hacer_publicacion(ana, **campos)
 
     assert pedir(client).json() == {"total": 0, "puntos": []}
 
@@ -82,6 +90,7 @@ def test_un_rango_de_fechas_incluye_los_dos_extremos(client, ana):
     [
         {"periodo": "rango", "desde": "2026-02-10", "hasta": "2026-01-05"},
         {"periodo": "rango"},
+        {"periodo": "rango", "desde": "abc", "hasta": "2026-01-05"},
         {"periodo": "ayer"},
     ],
 )
@@ -90,6 +99,16 @@ def test_un_rango_invalido_da_el_error(client, parametros):
 
     assert respuesta.status_code == 400
     assert respuesta.json() == {"error": "Rango de fechas inválido"}
+
+
+@pytest.mark.parametrize("parametros", [{}, {"periodo": "30"}])
+def test_sin_elegir_un_rango_una_fecha_mal_escrita_no_cuenta(client, ana, parametros):
+    hacer_publicacion(ana)
+
+    respuesta = pedir(client, desde="abc", **parametros)
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["total"] == 1
 
 
 def test_solo_acepta_get(client):
