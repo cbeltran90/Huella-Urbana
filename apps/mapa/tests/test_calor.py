@@ -23,41 +23,46 @@ def hace(dias):
     return timezone.now() - timedelta(days=dias)
 
 
+def avistar(autor, **campos):
+    return hacer_publicacion(autor, **{"tipo": Tipo.PELIGROSO, **campos})
+
+
 # Qué publicaciones suma
 
 
 def test_por_defecto_suma_todo_el_historico(client, ana):
     punto = {"ubicacion": Point(-68.3041, -54.8021, srid=4326)}
-    hacer_publicacion(ana, **punto, fecha=hace(900))
-    hacer_publicacion(ana, **punto, estado=Estado.RESUELTA)
-    hacer_publicacion(ana, **punto, tipo=Tipo.PELIGROSO, fecha=hace(400))  # vencido
-    hacer_publicacion(ana, **punto, tipo=Tipo.HALLAZGO)
+    avistar(ana, **punto)
+    avistar(ana, **punto, estado=Estado.RESUELTA)
+    avistar(ana, **punto, fecha=hace(900))  # vencido
 
     respuesta = pedir(client)
 
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"total": 4, "puntos": [[-54.802, -68.304, 4]]}
+    assert respuesta.json() == {"total": 3, "puntos": [[-54.802, -68.304, 3]]}
 
 
 @pytest.mark.parametrize(
     "campos",
     [
         {"estado": Estado.ELIMINADA},
+        {"tipo": Tipo.EXTRAVIO},
+        {"tipo": Tipo.HALLAZGO},
         {"tipo": Tipo.ADOPCION},
         {"tipo": Tipo.TRANSITO},
         {"tipo": Tipo.SILVESTRE},
     ],
 )
-def test_suma_solo_los_casos_de_la_calle_sin_los_eliminados(client, ana, campos):
-    hacer_publicacion(ana, **campos)
+def test_suma_solo_los_avistamientos_sin_los_eliminados(client, ana, campos):
+    avistar(ana, **campos)
 
     assert pedir(client).json() == {"total": 0, "puntos": []}
 
 
 def test_junta_los_puntos_cercanos_y_no_dice_que_publicacion_es(client, ana):
-    hacer_publicacion(ana, ubicacion=Point(-68.30401, -54.80249, srid=4326))
-    hacer_publicacion(ana, ubicacion=Point(-68.30399, -54.80231, srid=4326))
-    hacer_publicacion(ana, ubicacion=Point(-68.2500, -54.8100, srid=4326))
+    avistar(ana, ubicacion=Point(-68.30401, -54.80249, srid=4326))
+    avistar(ana, ubicacion=Point(-68.30399, -54.80231, srid=4326))
+    avistar(ana, ubicacion=Point(-68.2500, -54.8100, srid=4326))
 
     datos = pedir(client).json()
 
@@ -69,8 +74,8 @@ def test_junta_los_puntos_cercanos_y_no_dice_que_publicacion_es(client, ana):
 
 
 def test_un_periodo_predefinido(client, ana):
-    hacer_publicacion(ana, fecha=hace(10))
-    hacer_publicacion(ana, fecha=hace(60))
+    avistar(ana, fecha=hace(10))
+    avistar(ana, fecha=hace(60))
 
     assert pedir(client, periodo="30").json()["total"] == 1
     assert pedir(client, periodo="90").json()["total"] == 2
@@ -79,7 +84,7 @@ def test_un_periodo_predefinido(client, ana):
 
 def test_un_rango_de_fechas_incluye_los_dos_extremos(client, ana):
     for dias in (5, 10, 15, 20):
-        hacer_publicacion(ana, fecha=hace(dias))
+        avistar(ana, fecha=hace(dias))
     desde, hasta = (timezone.localdate(hace(dias)).isoformat() for dias in (15, 10))
 
     assert pedir(client, periodo="rango", desde=desde, hasta=hasta).json()["total"] == 2
@@ -103,7 +108,7 @@ def test_un_rango_invalido_da_el_error(client, parametros):
 
 @pytest.mark.parametrize("parametros", [{}, {"periodo": "30"}])
 def test_sin_elegir_un_rango_una_fecha_mal_escrita_no_cuenta(client, ana, parametros):
-    hacer_publicacion(ana)
+    avistar(ana)
 
     respuesta = pedir(client, desde="abc", **parametros)
 

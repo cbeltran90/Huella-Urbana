@@ -27,8 +27,10 @@ class Periodo:
 
 
 def puede_consultar(usuario):
-    """Las organizaciones, los moderadores y los administradores."""
-    return puede_moderar(usuario) or (usuario.is_authenticated and usuario.es_organizacion)
+    """Las organizaciones (también Zoonosis), los moderadores y los administradores."""
+    return puede_moderar(usuario) or (
+        usuario.is_authenticated and (usuario.es_organizacion or usuario.es_zoonosis)
+    )
 
 
 def _en_periodo(consulta, periodo):

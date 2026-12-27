@@ -84,6 +84,15 @@ def test_el_menu_enlaza_solo_para_quien_puede(request, entrar, ana, rol):
     assert enlace in entrar(usuario).get(reverse("core:inicio")).content.decode()
 
 
+def test_el_menu_enlaza_para_zoonosis(entrar, ana):
+    ana.es_zoonosis = True
+    ana.save()
+
+    pagina = entrar(ana).get(reverse("core:inicio")).content.decode()
+
+    assert reverse(INICIO) in pagina
+
+
 # Los indicadores
 
 
