@@ -1,12 +1,12 @@
-"""Mapa de calor: dónde se concentraron los casos en la calle a lo largo del tiempo (CU-21)."""
+"""Mapa de calor: dónde se concentraron los avistamientos a lo largo del tiempo (CU-21)."""
 
 from collections import Counter
 
 from apps.publicaciones.models import Publicacion
 
 Tipo = Publicacion.Tipo
-# Solo casos en la calle: la adopción y el tránsito ocurren en una casa.
-TIPOS = (Tipo.EXTRAVIO, Tipo.HALLAZGO, Tipo.PELIGROSO)
+# Solo avistamientos. Los de fauna silvestre no van al mapa.
+TIPOS = (Tipo.PELIGROSO,)
 DECIMALES = 3  # celdas de unos 100 metros
 
 

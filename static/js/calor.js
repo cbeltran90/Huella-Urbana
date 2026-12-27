@@ -4,7 +4,7 @@
  * período afecta solo a esta capa. Necesita en la página el bloque "calor" de mapa.html.
  */
 (function () {
-  // De menos a más publicaciones. La referencia de la pantalla usa los mismos colores.
+  // De menos a más avistamientos. La referencia de la pantalla usa los mismos colores.
   const COLORES = [
     [0.3, "#fde047"],
     [0.65, "#f97316"],
@@ -20,7 +20,7 @@
   // Lado de las zonas, en grados: lo que la capa junta en una misma mancha (unos 300 metros).
   const ZONA = { latitud: 0.0027, longitud: 0.0047 };
 
-  // La zona con más publicaciones marca el tope de la gama. Las manchas vecinas se superponen y
+  // La zona con más avistamientos marca el tope de la gama. Las manchas vecinas se superponen y
   // se suman: el doble deja margen para que se distinga una zona de otra.
   function tope(puntos) {
     const zonas = {};
@@ -51,10 +51,10 @@
 
     function dibujar(datos) {
       quitar();
-      const palabra = datos.total === 1 ? "publicación" : "publicaciones";
+      const palabra = datos.total === 1 ? "avistamiento" : "avistamientos";
       estado.textContent = datos.total
         ? `${datos.total} ${palabra} en el período.`
-        : "No hubo publicaciones en ese período.";
+        : "No hubo avistamientos en ese período.";
       if (!datos.total) return;
       capa = L.heatLayer(datos.puntos, { ...OPCIONES, max: tope(datos.puntos) }).addTo(mapa);
     }
