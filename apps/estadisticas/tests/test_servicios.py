@@ -37,6 +37,12 @@ def test_consultan_la_organizacion_y_quienes_moderan(ana, moderador, organizacio
     assert not servicios.puede_consultar(AnonymousUser())
 
 
+def test_zoonosis_consulta_aunque_no_tenga_la_marca_de_organizacion(ana):
+    ana.es_zoonosis = True
+
+    assert servicios.puede_consultar(ana)
+
+
 # Publicaciones por tipo y especie
 
 
