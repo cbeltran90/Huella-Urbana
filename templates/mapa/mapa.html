@@ -11,7 +11,7 @@
           <input type="checkbox"
                  name="capa"
                  value="{{ clave }}"
-                 checked
+                 {% if clave == "peligrosos" %}autocomplete="off" aria-controls="calor-opciones"{% else %}checked{% endif %}
                  class="size-5">
           <span class="flex size-6 items-center justify-center rounded-full text-xs font-bold text-white {{ leyenda.color }}"
                 aria-hidden="true">{{ leyenda.letra }}</span>
@@ -20,16 +20,8 @@
       {% endfor %}
     </fieldset>
     <div class="mt-1 text-sm">
-      <label class="inline-flex min-h-11 items-center gap-2">
-        <input type="checkbox"
-               id="calor-activo"
-               autocomplete="off"
-               aria-controls="calor-opciones"
-               class="size-5">
-        Mapa de calor
-      </label>
       <div id="calor-opciones" class="panel p-4" hidden>
-        <p class="text-suave">Zonas con más avistamientos de animales peligrosos. El período cambia solo esta capa.</p>
+        <p class="text-suave">Mapa de calor: zonas con más avistamientos de animales peligrosos. El período cambia solo el mapa de calor, no los puntos.</p>
         <form id="calor-periodo" class="mt-3 flex flex-wrap items-end gap-3">
           <div>
             <label for="{{ form_calor.periodo.id_for_label }}"

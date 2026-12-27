@@ -5,6 +5,7 @@ from django.contrib.gis.geos import Point
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.mapa.capas import LEYENDAS
 from apps.publicaciones.models import Publicacion
 
 from .conftest import hacer_publicacion
@@ -123,14 +124,19 @@ def test_solo_acepta_get(client):
 # La pantalla
 
 
-def test_el_mapa_ofrece_la_capa_apagada_con_sus_periodos(client):
+def test_el_calor_va_con_la_capa_de_peligrosos_que_arranca_apagada(client):
     respuesta = client.get(reverse("mapa:mapa"))
 
     html = respuesta.content.decode()
-    assert "Mapa de calor" in html
-    assert 'id="calor-activo"' in html
-    casilla = html[html.rindex("<input", 0, html.index('id="calor-activo"')) :]
-    assert "checked" not in casilla[: casilla.index(">")]
+    casillas = {
+        clave: html[html.rindex("<input", 0, html.index(f'value="{clave}"')) :].split(">")[0]
+        for clave in LEYENDAS
+    }
+    assert [clave for clave, casilla in casillas.items() if "checked" not in casilla] == [
+        "peligrosos"
+    ]
+    assert 'aria-controls="calor-opciones"' in casillas["peligrosos"]
+    assert "calor-activo" not in html
     assert "Todo el histórico" in html
     assert "js/calor.js" in html
     assert respuesta.context["capas_config"]["calor_url"] == CALOR
