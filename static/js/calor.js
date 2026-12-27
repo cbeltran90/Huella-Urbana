@@ -1,7 +1,8 @@
-/* Capa de mapa de calor del mapa interactivo (CU-21).
+/* Mapa de calor del mapa interactivo (CU-21). Va con la capa de animales peligrosos.
  *
- * Pide los datos recién cuando se activa la capa y los vuelve a pedir al cambiar el período. El
- * período afecta solo a esta capa. Necesita en la página el bloque "calor" de mapa.html.
+ * Pide los datos recién cuando se tilda esa capa y los vuelve a pedir al cambiar el período. El
+ * período afecta solo al calor, no a los marcadores. Necesita en la página el bloque "calor" de
+ * mapa.html.
  */
 (function () {
   // De menos a más avistamientos. La referencia de la pantalla usa los mismos colores.
@@ -32,7 +33,7 @@
   }
 
   function iniciar(mapa, url) {
-    const casilla = document.getElementById("calor-activo");
+    const casilla = document.querySelector('input[name="capa"][value="peligrosos"]');
     const opciones = document.getElementById("calor-opciones");
     const formulario = document.getElementById("calor-periodo");
     const fechas = document.getElementById("calor-fechas");
