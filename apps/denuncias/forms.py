@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.core.filtros import NoOfensivo
+from apps.cuentas import geo
 from apps.fichas.forms import CLASE_CAMPO, MENSAJE_TEXTO_OFENSIVO
 from apps.imagenes.forms import MAX_FOTOS, TIPOS_DE_IMAGEN, CampoVariosArchivos
 
@@ -43,6 +44,9 @@ class DenunciaForm(forms.Form):
         sin_punto = datos.get("latitud") is None or datos.get("longitud") is None
         if sin_punto and "latitud" not in self.errors:
             self.add_error("latitud", MENSAJE_UBICACION)
+        elif not sin_punto and not geo.en_zona(datos["longitud"], datos["latitud"]):
+            # La denuncia va al CAV de Ushuaia, que atiende solo en su zona (informe 2.8).
+            self.add_error("latitud", geo.MENSAJE_FUERA_DE_ZONA)
         return datos
 
 
