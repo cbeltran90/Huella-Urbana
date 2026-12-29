@@ -123,6 +123,23 @@ def test_sin_fecha_vuelve_a_pedirla(client, lucia, ficha):
     assert Alojamiento.objects.get(ficha=ficha).extensiones == 0
 
 
+def test_buscando_relevo_avisa_que_las_postulaciones_para_adoptar_siguen(client, lucia, ficha):
+    relevo.buscar_relevo(ficha, lucia)
+    client.force_login(lucia, backend=BACKEND_MODELO)
+
+    contenido = client.get(extender_url(ficha)).content.decode()
+
+    assert "Las postulaciones para adoptarla siguen vigentes." in contenido
+
+
+def test_en_transito_no_habla_de_postulaciones(client, lucia, ficha):
+    client.force_login(lucia, backend=BACKEND_MODELO)
+
+    contenido = client.get(extender_url(ficha)).content.decode()
+
+    assert "siguen vigentes" not in contenido
+
+
 def test_si_ya_se_eligio_a_alguien_lo_informa_sin_formulario(client, lucia, ficha):
     relevo.buscar_relevo(ficha, lucia)
     Postulacion.objects.create(
