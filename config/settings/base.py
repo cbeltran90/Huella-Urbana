@@ -62,6 +62,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Necesita al usuario (AuthenticationMiddleware) y va antes de Axes, que tiene que ir último.
+    "apps.cuentas.middleware.CerrarSesionSuspendida",
     "axes.middleware.AxesMiddleware",  # tiene que ir al final
 ]
 
