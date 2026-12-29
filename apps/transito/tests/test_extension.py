@@ -178,11 +178,11 @@ def test_si_estaba_en_adopcion_vuelve_a_transito_con_su_publicacion(lucia):
     assert transito.estado == Publicacion.Estado.VIGENTE
 
 
-def test_descarta_las_pendientes_y_avisa_a_esos_postulantes(lucia):
+def test_descarta_las_de_transito_pendientes_y_avisa_a_esos_postulantes(lucia):
     ficha = alojar(lucia)
     relevo.buscar_relevo(ficha, lucia)
     ana = crear_usuario("ana")
-    pendiente = postular(ana, ficha)
+    pendiente = postular(ana, ficha, tipo=Postulacion.Tipo.TRANSITO)
 
     extender(ficha, lucia, 20)
 
@@ -192,6 +192,21 @@ def test_descarta_las_pendientes_y_avisa_a_esos_postulantes(lucia):
     assert aviso.tipo == Notificacion.Tipo.RESULTADO_POSTULACION
     assert aviso.titulo == "La búsqueda de Toto se canceló"
     assert aviso.ficha == ficha
+
+
+def test_las_postulaciones_para_adoptar_siguen_vigentes(lucia):
+    ficha = alojar(lucia)
+    relevo.buscar_relevo(ficha, lucia)
+    ana = crear_usuario("ana")
+    para_adoptar = postular(ana, ficha)
+
+    extender(ficha, lucia, 20)
+
+    para_adoptar.refresh_from_db()
+    assert para_adoptar.estado == Postulacion.Estado.PENDIENTE
+    assert not Notificacion.objects.filter(
+        usuario=ana, tipo=Notificacion.Tipo.RESULTADO_POSTULACION
+    ).exists()
 
 
 def test_en_transito_no_toca_las_postulaciones_ni_publica(lucia):
