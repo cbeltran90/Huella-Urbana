@@ -87,15 +87,16 @@ def test_del_ingreso_a_la_adopcion_pasando_por_el_relevo_y_la_extension():
     ana = crear_usuario("ana")
     pendiente = postular(ana, ficha, Postulacion.Estado.PENDIENTE)
 
-    # El hogar extiende el plazo: vuelve a tránsito y la postulación de Ana se descarta.
+    # El hogar extiende el plazo: vuelve a tránsito y la postulación de Ana para adoptar
+    # sigue vigente, porque en tránsito también se puede adoptar (informe 2.4).
     extension.extender_plazo(
         ficha, lucia, cinco_dias_despues + timedelta(days=20), hoy=cinco_dias_despues
     )
     ficha.refresh_from_db()
     pendiente.refresh_from_db()
     assert ficha.estado == FichaAnimal.Estado.EN_TRANSITO
-    assert pendiente.estado == Postulacion.Estado.DESCARTADA
-    assert Notificacion.objects.filter(
+    assert pendiente.estado == Postulacion.Estado.PENDIENTE
+    assert not Notificacion.objects.filter(
         usuario=ana, tipo=Notificacion.Tipo.RESULTADO_POSTULACION
     ).exists()
 

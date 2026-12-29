@@ -67,8 +67,9 @@ def extender_plazo(ficha, actor, nueva_fecha, hoy=None):
 
     Actualiza la fecha de fin, reinicia el aviso de vencimiento y suma una extensión. Si la
     ficha estaba en adopción, vuelve a "en tránsito" (la publicación de adopción se resuelve
-    sola), se publica en tránsito y se descartan las postulaciones pendientes, avisando a cada
-    postulante. Lanza ExtensionNoPermitida si no corresponde; en ese caso no cambia nada.
+    sola), se publica en tránsito y se descartan las postulaciones de tránsito pendientes,
+    avisando a cada postulante; las de adopción siguen. Lanza ExtensionNoPermitida si no
+    corresponde; en ese caso no cambia nada.
     Devuelve el alojamiento actualizado.
     """
     with transaction.atomic():
@@ -102,11 +103,15 @@ def extender_plazo(ficha, actor, nueva_fecha, hoy=None):
 
 
 def _volver_a_transito(ficha, actor):
-    """Pasos 5 y 6: vuelve a tránsito, se publica así y se cancela la búsqueda."""
+    """Pasos 5 y 6: vuelve a tránsito, se publica así y se cancela la búsqueda de relevo.
+
+    Se descartan solo las postulaciones de tránsito pendientes. Las de adopción siguen, porque
+    en tránsito también se puede adoptar (informe 2.4), igual que al ingresar a un hogar.
+    """
     descartadas = list(
-        Postulacion.objects.filter(ficha=ficha, estado=Postulacion.Estado.PENDIENTE).select_related(
-            "usuario"
-        )
+        Postulacion.objects.filter(
+            ficha=ficha, tipo=Postulacion.Tipo.TRANSITO, estado=Postulacion.Estado.PENDIENTE
+        ).select_related("usuario")
     )
     Postulacion.objects.filter(pk__in=[p.pk for p in descartadas]).update(
         estado=Postulacion.Estado.DESCARTADA
