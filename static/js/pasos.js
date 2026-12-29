@@ -2,7 +2,8 @@
  *
  * Cada paso es un elemento con data-paso="N". Dentro, los campos obligatorios llevan
  * data-requerido="<mensaje>" (el mismo mensaje que da el servidor). Los campos de fotos se
- * revisan siempre: peso y formato, y data-maximo="N" (con data-mensaje-maximo) si tiene tope.
+ * revisan siempre: peso y formato de cada una, lo que pesan juntas (data-peso-total, que pone
+ * static/js/subida.js) y data-maximo="N" (con data-mensaje-maximo) si tiene tope.
  * Un campo con data-patron="<expresión>" (y data-mensaje-patron) tiene que cumplirla si no
  * está vacío. Un campo oculto con data-marcar="<id>" pinta de rojo ese elemento (el mapa).
  *
@@ -17,6 +18,12 @@
   const TIPOS = ["image/jpeg", "image/png", "image/webp"];
   const MENSAJE_PESO = "La imagen supera los 10 MB.";
   const MENSAJE_TIPO = "Formato no permitido (usá JPEG, PNG o WEBP).";
+  // El límite de subida de Caddy (request_body max_size en los dos Caddyfile; un test lo
+  // compara). Se usa un poco menos, para dejar lugar al resto de los datos del formulario.
+  const LIMITE_DEL_SERVIDOR = 20 * 1024 * 1024;
+  const MAX_TOTAL = LIMITE_DEL_SERVIDOR * 0.95;
+  const MENSAJE_TOTAL =
+    "Las fotos pesan demasiado para subirlas juntas. Probá con menos fotos o con fotos más livianas.";
   const RECUADRO_ROJO = ["ring-2", "ring-error-texto"];
   const REVISABLES = '[data-requerido], [data-patron], input[type="file"]';
 
@@ -35,6 +42,8 @@
       if (archivos.some((archivo) => archivo.type && !TIPOS.includes(archivo.type))) {
         return MENSAJE_TIPO;
       }
+      // Lo que van a pesar juntas, ya achicadas (lo calcula static/js/subida.js al elegirlas).
+      if (Number(campo.dataset.pesoTotal || 0) > MAX_TOTAL) return MENSAJE_TOTAL;
       return "";
     }
     const valor = campo.value.trim();

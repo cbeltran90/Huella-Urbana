@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import pytest
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
@@ -85,3 +88,16 @@ def test_el_script_avisa_cuando_el_servidor_rechaza_el_envio():
     assert "pedido.status === 413" in script
     assert "Las fotos pesan demasiado para subirlas juntas." in script
     assert "pedido.status >= 400" in script
+
+
+def test_el_limite_de_las_fotos_coincide_con_el_de_caddy():
+    # Si cambia max_size en los Caddyfile, hay que cambiar LIMITE_DEL_SERVIDOR en pasos.js.
+    raiz = Path(finders.find("js/pasos.js")).parents[2]
+    for nombre in ("Caddyfile", "Caddyfile.dev"):
+        texto = (raiz / nombre).read_text(encoding="utf-8")
+        assert re.search(r"max_size\s+20MB", texto), nombre
+    with open(finders.find("js/pasos.js"), encoding="utf-8") as archivo:
+        script = archivo.read()
+
+    assert "const LIMITE_DEL_SERVIDOR = 20 * 1024 * 1024;" in script
+    assert "Las fotos pesan demasiado para subirlas juntas." in script

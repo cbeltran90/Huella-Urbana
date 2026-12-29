@@ -68,7 +68,8 @@
     if (boton && boton.name) datos.append(boton.name, boton.value);
     for (const campo of formulario.querySelectorAll('input[type="file"]')) {
       if (!campo.name || !campo.files.length) continue;
-      const archivos = await Promise.all([...campo.files].map(achicar));
+      // Si ya se achicaron al elegirlas, se usan esas; si no, se achican ahora.
+      const archivos = await (campo.achicadas || Promise.all([...campo.files].map(achicar)));
       datos.delete(campo.name);
       archivos.forEach((archivo) => datos.append(campo.name, archivo, archivo.name));
     }
@@ -187,5 +188,27 @@
     });
   }
 
-  document.querySelectorAll("form[data-subida]").forEach(preparar);
+  // Achica las fotos apenas se eligen: así el paso del asistente sabe cuánto van a pesar juntas
+  // (data-peso-total, lo revisa static/js/pasos.js) y al publicar no hay que esperar.
+  function achicarAlElegir(campo) {
+    campo.addEventListener("change", () => {
+      delete campo.dataset.pesoTotal;
+      const elegidas = [...campo.files];
+      if (!elegidas.length) {
+        campo.achicadas = null;
+        return;
+      }
+      const tanda = Promise.all(elegidas.map(achicar));
+      campo.achicadas = tanda;
+      tanda.then((archivos) => {
+        if (campo.achicadas !== tanda) return; // eligieron otras mientras tanto
+        campo.dataset.pesoTotal = String(archivos.reduce((total, a) => total + a.size, 0));
+      });
+    });
+  }
+
+  document.querySelectorAll("form[data-subida]").forEach((formulario) => {
+    preparar(formulario);
+    formulario.querySelectorAll('input[type="file"]').forEach(achicarAlElegir);
+  });
 })();
