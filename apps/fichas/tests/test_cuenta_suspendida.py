@@ -48,22 +48,22 @@ def test_una_cuenta_suspendida_no_puede_dar_de_baja(entrar, suspendida):
     assert FichaAnimal.objects.filter(pk=ficha.pk).exists()
 
 
-def test_una_cuenta_suspendida_sigue_viendo_sus_fichas(entrar, suspendida):
-    ficha = baker.make(FichaAnimal, responsable=suspendida, estado=FichaAnimal.Estado.REGISTRADO)
+def test_en_mis_fichas_se_le_cierra_la_sesion(entrar, suspendida):
+    # Una cuenta suspendida no usa su sesión en ninguna página (informe 2.16).
     cliente = entrar(suspendida)
 
-    assert cliente.get(reverse("fichas:mis_fichas")).status_code == 200
-    detalle = cliente.get(reverse("fichas:detalle", args=[ficha.pk]))
-    assert detalle.status_code == 200
+    assert cliente.get(reverse("fichas:mis_fichas")).status_code == 403
+    assert "_auth_user_id" not in cliente.session
 
 
-def test_el_detalle_no_ofrece_editar_ni_dar_de_baja_a_una_cuenta_suspendida(entrar, suspendida):
-    ficha = baker.make(FichaAnimal, responsable=suspendida, estado=FichaAnimal.Estado.REGISTRADO)
+def test_en_el_detalle_de_su_ficha_se_le_cierra_la_sesion(entrar, suspendida):
+    ficha = baker.make(
+        FichaAnimal, responsable=suspendida, estado=FichaAnimal.Estado.REGISTRADO, es_privada=True
+    )
+    cliente = entrar(suspendida)
 
-    html = entrar(suspendida).get(reverse("fichas:detalle", args=[ficha.pk])).content.decode()
-
-    assert reverse("fichas:editar", args=[ficha.pk]) not in html
-    assert reverse("fichas:baja", args=[ficha.pk]) not in html
+    assert cliente.get(reverse("fichas:detalle", args=[ficha.pk])).status_code == 403
+    assert "_auth_user_id" not in cliente.session
 
 
 def test_una_cuenta_sin_sancion_si_ve_los_botones(entrar, ana):
@@ -73,13 +73,6 @@ def test_una_cuenta_sin_sancion_si_ve_los_botones(entrar, ana):
 
     assert reverse("fichas:editar", args=[ficha.pk]) in html
     assert reverse("fichas:baja", args=[ficha.pk]) in html
-
-
-def test_mis_fichas_no_ofrece_crear_a_una_cuenta_suspendida(entrar, suspendida):
-    html = entrar(suspendida).get(reverse("fichas:mis_fichas")).content.decode()
-
-    assert reverse("fichas:nueva") not in html
-    assert "Creá la primera" not in html
 
 
 def test_mis_fichas_ofrece_crear_a_una_cuenta_sin_sancion(entrar, ana):

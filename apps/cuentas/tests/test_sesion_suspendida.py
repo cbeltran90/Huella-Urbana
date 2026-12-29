@@ -68,3 +68,32 @@ def test_con_suspension_temporal_no_ofrece_eliminar(client, ana):
 
     assert reverse("cuentas:eliminar_cuenta_suspendida") not in respuesta.content.decode()
     assert CLAVE_SESION_ELIMINACION not in client.session
+
+
+def test_se_le_cierra_la_sesion_en_una_pagina_propia(client, ana):
+    suspender(ana, Sancion.Tipo.TEMPORAL, fin=timezone.now() + timedelta(days=7))
+
+    respuesta = client.get(reverse("notificaciones:mis_avisos"))
+
+    assert respuesta.status_code == 403
+    assert "Insultos en una publicación" in respuesta.content.decode()
+    assert "_auth_user_id" not in client.session
+
+
+def test_en_una_pagina_publica_tambien_y_despues_sigue_como_visitante(client, ana):
+    suspender(ana, Sancion.Tipo.TEMPORAL, fin=timezone.now() + timedelta(days=7))
+
+    assert client.get(reverse("core:inicio")).status_code == 403
+    assert client.get(reverse("core:inicio")).status_code == 200
+
+
+def test_sin_sancion_la_sesion_sigue_abierta(client, ana):
+    assert client.get(reverse("notificaciones:mis_avisos")).status_code == 200
+    assert "_auth_user_id" in client.session
+
+
+def test_una_sancion_vencida_no_cierra_la_sesion(client, ana):
+    suspender(ana, Sancion.Tipo.TEMPORAL, fin=timezone.now() - timedelta(days=1))
+
+    assert client.get(reverse("notificaciones:mis_avisos")).status_code == 200
+    assert "_auth_user_id" in client.session
