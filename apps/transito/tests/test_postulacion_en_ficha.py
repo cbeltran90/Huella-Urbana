@@ -104,7 +104,8 @@ def test_en_pausa_se_informa_con_el_enlace_a_su_hogar(client, lucia):
     assert reverse("transito:perfil_transito") in contenido
 
 
-def test_con_la_cuenta_suspendida_se_informa_el_motivo(client, lucia):
+def test_con_la_cuenta_suspendida_se_le_cierra_la_sesion_y_ve_el_motivo(client, lucia):
+    # Una cuenta suspendida no usa su sesión en ninguna página (informe 2.16).
     Sancion.objects.create(
         usuario=lucia,
         email_hash=lucia.email_hash,
@@ -113,10 +114,12 @@ def test_con_la_cuenta_suspendida_se_informa_el_motivo(client, lucia):
         fin=timezone.now() + timedelta(days=3),
     )
 
-    contenido = ver(client, crear_ficha())
+    respuesta = client.get(reverse("fichas:detalle", args=[crear_ficha().pk]))
 
+    assert respuesta.status_code == 403
+    contenido = respuesta.content.decode()
     assert BOTON not in contenido
-    assert postulaciones.MENSAJE_SUSPENDIDO in contenido
+    assert "Motivo de prueba" in contenido
 
 
 def test_con_una_postulacion_pendiente_se_ve_su_estado_y_se_puede_retirar(client, lucia):

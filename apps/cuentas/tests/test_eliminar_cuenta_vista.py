@@ -135,24 +135,28 @@ def test_una_eleccion_pendiente_lo_impide(client, ana, monkeypatch):
     assert CONFIRMAR not in contenido
 
 
-def test_confirmar_con_impedimentos_no_elimina_nada(client, ana):
+def test_con_suspension_temporal_no_puede_eliminar_su_cuenta(client, ana):
+    # Con la sesión abierta, se le cierra en cualquier página (informe 2.16): ni llega a confirmar.
     sancionar(ana, Sancion.Tipo.TEMPORAL, fin=timezone.now() + timedelta(days=3))
 
     respuesta = client.post(url())
 
-    assert respuesta.status_code == 200
-    assert eliminacion.MENSAJE_SUSPENSION_TEMPORAL in respuesta.content.decode()
+    assert respuesta.status_code == 403
     ana.refresh_from_db()
     assert ana.estado_cuenta == EstadoCuenta.ACTIVA
-    assert hay_sesion(client)
+    assert not hay_sesion(client)
 
 
 def test_quien_tiene_una_suspension_permanente_puede_eliminar_su_cuenta(client, ana):
+    # Se le cierra la sesión y se le ofrece eliminar la cuenta, como en el ingreso (CU-02, 4C).
     sancionar(ana, Sancion.Tipo.PERMANENTE)
 
     respuesta = client.post(url())
 
-    assert respuesta.url == reverse("cuentas:cuenta_eliminada")
+    assert respuesta.status_code == 403
+    assert reverse("cuentas:eliminar_cuenta_suspendida") in respuesta.content.decode()
+    confirmacion = client.post(reverse("cuentas:eliminar_cuenta_suspendida"))
+    assert confirmacion.url == reverse("cuentas:cuenta_eliminada")
     ana.refresh_from_db()
     assert ana.estado_cuenta == EstadoCuenta.ELIMINADA
 
