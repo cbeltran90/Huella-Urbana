@@ -46,12 +46,16 @@ def test_una_cuenta_suspendida_ni_siquiera_ve_los_asistentes(entrar, suspendida)
     assert entrar(suspendida).get(reverse("publicaciones:publicar_hallazgo")).status_code == 403
 
 
-def test_una_cuenta_suspendida_sigue_viendo_las_publicaciones(entrar, suspendida, beto):
+def test_una_cuenta_suspendida_ve_las_publicaciones_como_visitante(entrar, suspendida, beto):
+    # La primera visita le cierra la sesión (informe 2.16); después las ve como cualquiera.
     publicacion = hacer_publicacion(beto, descripcion="Se perdió en el centro")
+    cliente = entrar(suspendida)
+    url = reverse("publicaciones:detalle", args=[publicacion.pk])
 
-    respuesta = entrar(suspendida).get(reverse("publicaciones:detalle", args=[publicacion.pk]))
-
+    assert cliente.get(url).status_code == 403
+    respuesta = cliente.get(url)
     assert respuesta.status_code == 200
+    assert "Se perdió en el centro" in respuesta.content.decode()
 
 
 def test_una_cuenta_suspendida_no_puede_dar_de_alta_en_adopcion(entrar, suspendida):
