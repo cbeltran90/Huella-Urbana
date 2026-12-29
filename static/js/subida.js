@@ -16,6 +16,11 @@
  */
 (function () {
   const SIN_CONEXION = "No se pudo subir. Revisá tu conexión y volvé a intentar.";
+  // Caddy corta los envíos que superan su límite (request_body max_size) con un 413.
+  const MUY_PESADAS =
+    "Las fotos pesan demasiado para subirlas juntas. Probá con menos fotos o con fotos más livianas.";
+  const ERROR_DEL_SERVIDOR =
+    "No se pudo guardar por un problema del servidor. Probá de nuevo en unos minutos.";
   const PREPARANDO = "Preparando las fotos…";
   const PROCESANDO = "Procesando las fotos…";
   const ANIMACION = ["motion-safe:animate-pulse"];
@@ -115,11 +120,11 @@
       evento.preventDefault();
       const destino = formulario.action;
 
-      function fallo() {
+      function fallo(mensaje = SIN_CONEXION) {
         partes.progreso.hidden = true;
-        partes.error.textContent = SIN_CONEXION;
+        partes.error.textContent = mensaje;
         partes.error.hidden = false;
-        anunciar(SIN_CONEXION);
+        anunciar(mensaje);
         if (boton) {
           boton.disabled = false;
           boton.textContent = textoDelBoton;
@@ -147,6 +152,16 @@
         pedido.upload.addEventListener("load", () => esperando(PROCESANDO));
 
         pedido.addEventListener("load", () => {
+          // Si el servidor rechazó el envío, se avisa y se puede volver a intentar, en vez de
+          // dejar la pantalla en blanco con su respuesta.
+          if (pedido.status === 413) {
+            fallo(MUY_PESADAS);
+            return;
+          }
+          if (pedido.status >= 400) {
+            fallo(ERROR_DEL_SERVIDOR);
+            return;
+          }
           // Si el servidor redirigió (salió bien), se va a esa página. Si respondió en la
           // misma dirección (el formulario con errores), se muestra esa respuesta tal cual.
           if (pedido.responseURL && pedido.responseURL !== destino) {
@@ -157,9 +172,9 @@
           document.write(pedido.responseText);
           document.close();
         });
-        pedido.addEventListener("error", fallo);
-        pedido.addEventListener("abort", fallo);
-        pedido.addEventListener("timeout", fallo);
+        pedido.addEventListener("error", () => fallo());
+        pedido.addEventListener("abort", () => fallo());
+        pedido.addEventListener("timeout", () => fallo());
 
         pedido.send(datos);
       }
@@ -168,7 +183,7 @@
       partes.progreso.hidden = false;
       caja.hidden = false;
       esperando(PREPARANDO);
-      datosDelFormulario(formulario, boton).then(enviar, fallo);
+      datosDelFormulario(formulario, boton).then(enviar, () => fallo());
     });
   }
 

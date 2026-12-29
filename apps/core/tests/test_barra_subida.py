@@ -76,3 +76,12 @@ def test_el_script_achica_las_fotos_al_mismo_tamano_que_el_servidor():
 
     assert f"const MAX_LADO = {MAX_LADO};" in script
     assert "Preparando las fotos…" in script
+
+
+def test_el_script_avisa_cuando_el_servidor_rechaza_el_envio():
+    with open(finders.find("js/subida.js"), encoding="utf-8") as archivo:
+        script = archivo.read()
+
+    assert "pedido.status === 413" in script
+    assert "Las fotos pesan demasiado para subirlas juntas." in script
+    assert "pedido.status >= 400" in script
