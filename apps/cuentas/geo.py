@@ -10,9 +10,18 @@ _METROS_POR_GRADO = 111_320
 LONGITUD_MIN, LONGITUD_MAX = -68.60, -68.10
 LATITUD_MIN, LATITUD_MAX = -54.95, -54.70
 
+# El mensaje para un punto fuera de la zona, el mismo en todo el sistema (informe 2.8). El
+# domicilio tiene el suyo, que habla del domicilio (cuentas.servicios).
+MENSAJE_FUERA_DE_ZONA = "El punto tiene que estar en Ushuaia y alrededores."
+
 
 def en_zona(lon, lat):
-    """True si el punto cae dentro de Ushuaia y alrededores."""
+    """True si el punto cae dentro de Ushuaia y alrededores.
+
+    Es la regla única de la zona: la usan el domicilio, los comederos, la solicitud de
+    tránsito, la devolución, las denuncias, los filtros de los listados y, con
+    MENSAJE_FUERA_DE_ZONA, cualquier otro punto que se marque en el mapa.
+    """
     return LONGITUD_MIN <= lon <= LONGITUD_MAX and LATITUD_MIN <= lat <= LATITUD_MAX
 
 
