@@ -1,9 +1,13 @@
+import re
+from pathlib import Path
+
 import pytest
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.urls import reverse
 
 from apps.cuentas.models import EstadoCuenta
+from apps.imagenes.procesamiento import MAX_LADO
 
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -66,3 +70,34 @@ def test_fichas_y_denuncias_tienen_la_barra_de_progreso(client, ana, nombre):
     assert 'data-subida="Guardando…"' in html
     assert "data-barra-subida" in html
     assert "js/subida.js" in html
+
+
+def test_el_script_achica_las_fotos_al_mismo_tamano_que_el_servidor():
+    # Si cambia MAX_LADO en apps/imagenes/procesamiento.py, hay que cambiarlo en subida.js.
+    with open(finders.find("js/subida.js"), encoding="utf-8") as archivo:
+        script = archivo.read()
+
+    assert f"const MAX_LADO = {MAX_LADO};" in script
+    assert "Preparando las fotos…" in script
+
+
+def test_el_script_avisa_cuando_el_servidor_rechaza_el_envio():
+    with open(finders.find("js/subida.js"), encoding="utf-8") as archivo:
+        script = archivo.read()
+
+    assert "pedido.status === 413" in script
+    assert "Las fotos pesan demasiado para subirlas juntas." in script
+    assert "pedido.status >= 400" in script
+
+
+def test_el_limite_de_las_fotos_coincide_con_el_de_caddy():
+    # Si cambia max_size en los Caddyfile, hay que cambiar LIMITE_DEL_SERVIDOR en pasos.js.
+    raiz = Path(finders.find("js/pasos.js")).parents[2]
+    for nombre in ("Caddyfile", "Caddyfile.dev"):
+        texto = (raiz / nombre).read_text(encoding="utf-8")
+        assert re.search(r"max_size\s+20MB", texto), nombre
+    with open(finders.find("js/pasos.js"), encoding="utf-8") as archivo:
+        script = archivo.read()
+
+    assert "const LIMITE_DEL_SERVIDOR = 20 * 1024 * 1024;" in script
+    assert "Las fotos pesan demasiado para subirlas juntas." in script
