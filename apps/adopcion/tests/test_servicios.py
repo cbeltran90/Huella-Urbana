@@ -51,11 +51,14 @@ def test_una_adopcion_se_devuelve_una_sola_vez(ana):
 
 
 def test_fichas_y_permisos_de_b_encuentran_la_adopcion(ana):
-    """El import tolerante de B tiene que llegar a esta función, no caer en el except."""
+    """El import tolerante de B tiene que llegar a esta función, no caer en el except.
+
+    La eliminación de cuenta usa tiene_historial, que incluye cualquier adopción (informe 1.2).
+    """
     ficha = baker.make(FichaAnimal, especie="perro", responsable=ana)
     Adopcion.objects.create(ficha=ficha, adoptante=ana)
 
-    assert eliminacion_fichas.tiene_adopcion_registrada(ficha) is True
+    assert eliminacion_fichas.tiene_historial(ficha) is True
     assert permisos.tiene_adopcion_registrada(ficha) is True
 
 
