@@ -20,6 +20,7 @@ MENSAJE_NO_PUEDE_ELEGIR = "No podés elegir hogar de tránsito para esta mascota
 MENSAJE_POSTULACION_NO_DISPONIBLE = "Esa postulación ya no está disponible."
 MENSAJE_HOGAR_NO_HABILITADO = "Ese hogar ya no está habilitado. Elegí a otro."
 MENSAJE_YA_HAY_ELEGIDO = "Ya hay un hogar elegido para esta mascota."
+MENSAJE_YA_HAY_ADOPTANTE = "Ya se eligió a quien la adopta: no se puede elegir hogar de tránsito."
 
 
 class EleccionNoPermitida(Exception):
@@ -36,6 +37,10 @@ class HogarNoHabilitado(Exception):
 
 class HogarYaElegido(Exception):
     """Ya hay una postulación de tránsito elegida para esta ficha."""
+
+
+class AdoptanteYaElegido(Exception):
+    """Ya hay una postulación de adopción elegida: la mascota se va con su familia."""
 
 
 @dataclass(frozen=True)
@@ -73,6 +78,13 @@ def _postulaciones_de_transito(ficha):
 
 def hay_hogar_elegido(ficha):
     return _postulaciones_de_transito(ficha).filter(estado=Postulacion.Estado.ELEGIDA).exists()
+
+
+def hay_adoptante_elegido(ficha):
+    """True si ya se eligió a quien la adopta: mientras tanto no se elige hogar."""
+    return Postulacion.objects.filter(
+        ficha=ficha, tipo=Postulacion.Tipo.ADOPCION, estado=Postulacion.Estado.ELEGIDA
+    ).exists()
 
 
 def postulantes_habilitados(ficha, hoy=None):
@@ -114,7 +126,8 @@ def elegir_hogar(ficha, actor, postulacion, hoy=None):
     """Elige el hogar de tránsito: su postulación queda elegida y las demás, descartadas.
 
     Se revalida todo con lo que hay en la base: que la ficha siga en adopción, que 'actor'
-    pueda elegir, que no haya otro hogar elegido, que la postulación siga pendiente y que el
+    pueda elegir, que no haya otro hogar ni un adoptante elegido, que la postulación siga
+    pendiente y que el
     hogar siga habilitado (en ese caso no se elige y no cambia nada). El cupo no
     es condición. Solo se tocan las postulaciones de tránsito: las de adopción siguen como
     estaban, y la ficha sigue en "en adopción" (pasa a tránsito al registrar la entrega).
@@ -134,6 +147,8 @@ def _marcar_elegida(ficha, actor, postulacion, hoy):
         raise EleccionNoPermitida(MENSAJE_NO_PUEDE_ELEGIR)
     if hay_hogar_elegido(ficha):
         raise HogarYaElegido(MENSAJE_YA_HAY_ELEGIDO)
+    if hay_adoptante_elegido(ficha):
+        raise AdoptanteYaElegido(MENSAJE_YA_HAY_ADOPTANTE)
 
     actual = (
         _postulaciones_de_transito(ficha)

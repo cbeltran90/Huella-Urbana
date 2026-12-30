@@ -188,6 +188,7 @@ def elegir(request, ficha_pk):
             eleccion.PostulacionNoDisponible,
             eleccion.HogarNoHabilitado,
             eleccion.HogarYaElegido,
+            eleccion.AdoptanteYaElegido,
         ) as motivo:
             error = str(motivo)  # 4A: vuelve a la lista para elegir a otro
         else:

@@ -374,6 +374,23 @@ def test_con_un_hogar_ya_elegido_no_se_elige_otro(carla, ficha):
     assert nueva.estado == Postulacion.Estado.PENDIENTE
 
 
+def test_con_un_adoptante_elegido_no_se_elige_hogar(carla, ficha):
+    postular(
+        crear_usuario("ana"),
+        ficha,
+        tipo=Postulacion.Tipo.ADOPCION,
+        estado=Postulacion.Estado.ELEGIDA,
+    )
+    pendiente = postular(crear_hogar("lucia"), ficha)
+
+    with pytest.raises(eleccion.AdoptanteYaElegido):
+        eleccion.elegir_hogar(ficha, carla, pendiente)
+
+    pendiente.refresh_from_db()
+    assert pendiente.estado == Postulacion.Estado.PENDIENTE
+    assert not avisos().exists()
+
+
 def test_si_el_aviso_falla_la_eleccion_queda(carla, ficha, monkeypatch):
     def falla(*args, **kwargs):
         raise RuntimeError("falla")
