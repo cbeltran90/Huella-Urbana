@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.cuentas.models import EstadoCuenta, Sancion, Usuario
 from apps.fichas.models import FichaAnimal
 from apps.notificaciones.models import Notificacion
+from apps.transito import eleccion
 from apps.transito.models import PerfilTransito, Postulacion
 
 CLAVE = "clave-de-prueba-1"
@@ -164,6 +165,38 @@ def test_muestra_la_advertencia_de_incompatibilidad(client, carla):
 
     assert "puede no ser compatible" in html
     assert "no acepta esa especie" in html
+
+
+def test_con_un_adoptante_elegido_lo_dice_sin_la_lista(client, ficha):
+    postular(crear_hogar("lucia"), ficha)
+    postular(
+        crear_usuario("ana"),
+        ficha,
+        tipo=Postulacion.Tipo.ADOPCION,
+        estado=Postulacion.Estado.ELEGIDA,
+    )
+
+    html = client.get(url(ficha)).content.decode()
+
+    assert eleccion.MENSAJE_YA_HAY_ADOPTANTE in html
+    assert "Elegir este hogar" not in html
+
+
+def test_si_se_elige_con_un_adoptante_elegido_vuelve_con_el_aviso(client, ficha):
+    pendiente = postular(crear_hogar("lucia"), ficha)
+    postular(
+        crear_usuario("ana"),
+        ficha,
+        tipo=Postulacion.Tipo.ADOPCION,
+        estado=Postulacion.Estado.ELEGIDA,
+    )
+
+    respuesta = client.post(url(ficha), {"postulacion": pendiente.pk})
+
+    assert respuesta.status_code == 200
+    assert respuesta.content.decode().count(eleccion.MENSAJE_YA_HAY_ADOPTANTE) == 1
+    pendiente.refresh_from_db()
+    assert pendiente.estado == Postulacion.Estado.PENDIENTE
 
 
 def test_sin_postulantes_lo_dice(client, ficha):

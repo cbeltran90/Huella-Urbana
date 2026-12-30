@@ -16,9 +16,14 @@
   {% elif cantidad %}
     <div class="mt-6 rounded border border-borde p-3 text-sm">
       <h2 class="font-semibold">Hogares de tránsito postulados</h2>
-      <p class="mt-1">Hay {{ cantidad }} postulaci{{ cantidad|pluralize:"ón,ones" }} de hogares de tránsito para elegir.</p>
-      <a href="{% url 'transito:elegir_hogar' ficha.pk %}"
-         class="boton-primario mt-2">Elegir hogar de tránsito</a>
+      {% if hay_adoptante %}
+        <p class="mt-1">Hay {{ cantidad }} postulaci{{ cantidad|pluralize:"ón,ones" }} de hogares de tránsito.</p>
+        <p class="mt-1 text-suave">{{ mensaje_adoptante }}</p>
+      {% else %}
+        <p class="mt-1">Hay {{ cantidad }} postulaci{{ cantidad|pluralize:"ón,ones" }} de hogares de tránsito para elegir.</p>
+        <a href="{% url 'transito:elegir_hogar' ficha.pk %}"
+           class="boton-primario mt-2">Elegir hogar de tránsito</a>
+      {% endif %}
     </div>
   {% endif %}
 {% endif %}

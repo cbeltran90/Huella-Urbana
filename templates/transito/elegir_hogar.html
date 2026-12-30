@@ -12,6 +12,9 @@
     {% endif %}
     {% if hay_elegido %}
       <p class="mt-4 rounded border border-borde p-3 text-sm">Ya hay un hogar elegido para esta mascota.</p>
+    {% elif hay_adoptante %}
+      {# Si se intentó elegir, el mismo texto ya salió como error arriba. #}
+      {% if not error %}<p class="mt-4 rounded border border-borde p-3 text-sm">{{ mensaje_adoptante }}</p>{% endif %}
     {% elif postulantes %}
       <p class="mt-4 text-sm text-suave">
         Al elegir un hogar, avisamos a los demás postulantes que no fueron elegidos. Si ninguno te resulta conveniente, no elijas a nadie: la ficha sigue en adopción.
