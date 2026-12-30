@@ -66,6 +66,14 @@ def test_la_pantalla_informa_que_se_borra_y_que_se_conserva_y_pide_confirmar(cli
     assert f'href="{reverse("cuentas:perfil")}"' in contenido
 
 
+def test_la_pantalla_dice_que_fotos_y_fichas_se_conservan(client, ana):
+    contenido = client.get(url()).content.decode()
+
+    assert "Las fotografías de tus avistamientos" in contenido
+    assert "pasaron por un tránsito o una adopción" in contenido
+    assert "Las fotografías y descripciones de tus publicaciones" not in contenido
+
+
 def test_abrir_la_pantalla_no_cambia_nada(client, ana):
     client.get(url())
 
