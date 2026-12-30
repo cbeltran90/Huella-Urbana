@@ -16,6 +16,7 @@ CADA_MINUTO = [
 DIARIAS = [
     "procesar_ausencias",
     "procesar_vencimientos_transito",
+    "borrar_notificaciones_viejas",
 ]
 
 HORA_DIARIAS = time(3, 0)
