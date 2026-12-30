@@ -13,6 +13,7 @@ def contadores():
     from apps.cuentas.moderacion import fichas_de_cuentas_suspendidas
     from apps.imagenes.moderacion import pendientes as imagenes_pendientes
     from apps.moderacion.models import ReporteModeracion, SugerenciaFusion
+    from apps.publicaciones import avistamientos
     from apps.publicaciones.models import Publicacion
 
     return [
@@ -47,8 +48,11 @@ def contadores():
         },
         {
             "titulo": "Avistamientos de fauna silvestre",
-            "cantidad": Publicacion.objects.filter(
-                tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
+            # Los vencidos cuentan como cerrados, igual que en las estadísticas.
+            "cantidad": avistamientos.sin_caducados(
+                Publicacion.objects.filter(
+                    tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
+                )
             ).count(),
             "url": reverse("panel:silvestres"),
         },
