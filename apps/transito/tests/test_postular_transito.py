@@ -196,6 +196,25 @@ def test_con_otro_hogar_ya_elegido_no_puede_postularse(lucia):
     assert not ficha.postulaciones.filter(usuario=lucia).exists()
 
 
+def test_con_un_adoptante_elegido_no_puede_postularse(lucia):
+    ficha = crear_ficha()
+    baker.make(
+        Postulacion,
+        ficha=ficha,
+        usuario=crear_hogar("ana"),
+        tipo=Postulacion.Tipo.ADOPCION,
+        contacto="2901-111111",
+        estado=Postulacion.Estado.ELEGIDA,
+    )
+
+    with pytest.raises(PostulacionNoPermitida) as error:
+        postulaciones.postular_transito(lucia, ficha, "2901-555555")
+
+    assert error.value.codigo == "ya_hay_adoptante"
+    assert error.value.mensaje == postulaciones.MENSAJE_YA_HAY_ADOPTANTE
+    assert not ficha.postulaciones.filter(usuario=lucia).exists()
+
+
 def test_si_el_hogar_elegido_se_descarta_se_puede_postular_de_nuevo(lucia):
     ficha = crear_ficha()
     crear_postulacion(crear_hogar("valeria"), ficha, Postulacion.Estado.DESCARTADA)

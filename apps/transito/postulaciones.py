@@ -25,6 +25,9 @@ MENSAJE_NO_EN_ADOPCION = "Esta mascota ya no está en adopción."
 MENSAJE_TIENE_EL_ANIMAL = "No podés postularte para una mascota que tenés a tu cargo."
 MENSAJE_YA_POSTULADO = "Ya tenés una postulación activa para esta mascota."
 MENSAJE_YA_HAY_HOGAR = "Esta mascota ya tiene un hogar de tránsito elegido."
+# El mismo texto que adopción (apps.adopcion.postulaciones); no se importa de ahí porque
+# adopción ya importa de este módulo.
+MENSAJE_YA_HAY_ADOPTANTE = "Esta mascota ya tiene quien la adopte."
 MENSAJE_CONTACTO_VACIO = "Indicá un canal de contacto."
 MENSAJE_CONTACTO_LARGO = f"El canal de contacto no puede superar los {CONTACTO_MAXIMO} caracteres."
 MENSAJE_NO_ES_SUYA = "Esa postulación no es tuya."
@@ -84,6 +87,11 @@ def motivo_para_no_postularse(usuario, ficha, hoy=None):
         tipo=Postulacion.Tipo.TRANSITO, estado=Postulacion.Estado.ELEGIDA
     ).exists():
         return "ya_hay_hogar", MENSAJE_YA_HAY_HOGAR
+    # Con un adoptante elegido la mascota se va con su familia: un tránsito ya no sirve.
+    if ficha.postulaciones.filter(
+        tipo=Postulacion.Tipo.ADOPCION, estado=Postulacion.Estado.ELEGIDA
+    ).exists():
+        return "ya_hay_adoptante", MENSAJE_YA_HAY_ADOPTANTE
     return None
 
 
@@ -127,7 +135,8 @@ def postular_transito(usuario, ficha, contacto):
     """Registra la postulación pendiente del hogar a una ficha en adopción y la devuelve.
 
     Lanza PostulacionNoPermitida si no puede (sin perfil, suspendido, en pausa, la ficha ya no
-    está en adopción, el animal está a su cargo, ya está postulado o ya hay un hogar elegido)
+    está en adopción, el animal está a su cargo, ya está postulado o ya hay un hogar o un
+    adoptante elegido)
     y ContactoInvalido si el canal de contacto no sirve. En ambos casos no se crea nada.
     Después de guardar, avisa a quien tiene el animal a su cargo.
     """

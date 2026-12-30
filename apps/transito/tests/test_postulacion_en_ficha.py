@@ -138,6 +138,22 @@ def test_con_otro_hogar_ya_elegido_se_informa_sin_boton(client, lucia):
     assert postulaciones.MENSAJE_YA_HAY_HOGAR in contenido
 
 
+def test_con_un_adoptante_elegido_se_informa_sin_boton(client, lucia):
+    ficha = crear_ficha()
+    Postulacion.objects.create(
+        ficha=ficha,
+        usuario=crear_hogar("ana"),
+        tipo=Postulacion.Tipo.ADOPCION,
+        estado=Estado.ELEGIDA,
+        contacto="2901-111111",
+    )
+
+    contenido = ver(client, ficha)
+
+    assert BOTON not in contenido
+    assert postulaciones.MENSAJE_YA_HAY_ADOPTANTE in contenido
+
+
 def test_con_una_postulacion_pendiente_se_ve_su_estado_y_se_puede_retirar(client, lucia):
     ficha = crear_ficha()
     postulacion = postulaciones.postular_transito(lucia, ficha, "2901-555555")
