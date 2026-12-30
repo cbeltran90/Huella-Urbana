@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from django.contrib.gis.geos import Point
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -8,7 +10,7 @@ from apps.fichas.models import FichaAnimal
 from apps.imagenes.procesamiento import ImagenInvalida
 from apps.mapa import capas
 from apps.notificaciones.models import Notificacion
-from apps.publicaciones import servicios
+from apps.publicaciones import avistamientos, servicios
 from apps.publicaciones.models import Publicacion
 
 from .conftest import crear_imagen, hacer_publicacion
@@ -116,6 +118,20 @@ def test_el_listado_de_silvestres_es_solo_de_moderadores(entrar, ana, django_use
     respuesta = entrar(moderador(django_user_model)).get(url)
     assert respuesta.status_code == 200
     assert "2 animal(es)" in respuesta.content.decode()
+
+
+def test_el_listado_de_silvestres_no_muestra_los_vencidos(entrar, ana, django_user_model):
+    publicar(ana)
+    vencido = publicar(ana, cantidad=5)
+    Publicacion.objects.filter(pk=vencido.pk).update(
+        fecha=avistamientos.limite_de_vigencia() - timedelta(days=1)
+    )
+
+    respuesta = entrar(moderador(django_user_model)).get(reverse("panel:silvestres"))
+
+    contenido = respuesta.content.decode()
+    assert "2 animal(es)" in contenido
+    assert "5 animal(es)" not in contenido
 
 
 def test_el_autor_declara_haberlo_enviado(entrar, ana):

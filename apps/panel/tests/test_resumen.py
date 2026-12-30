@@ -10,6 +10,7 @@ from apps.fichas.models import FichaAnimal
 from apps.imagenes.models import Fotografia
 from apps.moderacion.models import ReporteModeracion, SugerenciaFusion
 from apps.panel import resumen
+from apps.publicaciones import avistamientos
 from apps.publicaciones.models import Publicacion
 
 CLAVE = "clave-de-prueba-1"
@@ -80,6 +81,18 @@ def test_cuenta_solo_lo_pendiente_de_cada_seccion():
         "Fichas de cuentas suspendidas": 1,
         "Avistamientos de fauna silvestre": 1,
     }
+
+
+def test_la_fauna_silvestre_vencida_no_cuenta_como_pendiente():
+    ana = crear("ana@example.com", "Ana")
+    publicar(ana, tipo=Publicacion.Tipo.SILVESTRE)
+    publicar(
+        ana,
+        tipo=Publicacion.Tipo.SILVESTRE,
+        fecha=avistamientos.limite_de_vigencia() - timedelta(days=1),
+    )
+
+    assert por_titulo()["Avistamientos de fauna silvestre"] == 1
 
 
 def test_la_portada_muestra_cada_contador_con_su_enlace(client):

@@ -189,9 +189,14 @@ def publicar_silvestre(request):
 
 @panel_requerido
 def silvestres(request):
-    """Los avistamientos de fauna silvestre vigentes, en el panel de moderación."""
-    publicaciones = Publicacion.objects.filter(
-        tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
+    """Los avistamientos de fauna silvestre vigentes, en el panel de moderación.
+
+    Sin los vencidos: cuentan como cerrados, igual que en las estadísticas y en el mapa.
+    """
+    publicaciones = avistamientos.sin_caducados(
+        Publicacion.objects.filter(
+            tipo=Publicacion.Tipo.SILVESTRE, estado=Publicacion.Estado.VIGENTE
+        )
     ).order_by("-fecha")
     return render(request, "publicaciones/silvestres.html", {"publicaciones": publicaciones})
 
