@@ -78,6 +78,10 @@ def test_el_envio_de_push_corre_cada_minuto():
     assert "enviar_notificaciones" in tareas.CADA_MINUTO
 
 
+def test_la_retencion_de_notificaciones_corre_a_diario():
+    assert "borrar_notificaciones_viejas" in tareas.DIARIAS
+
+
 # --- El comando ---
 
 
