@@ -184,6 +184,25 @@ def test_una_postulacion_elegida_tambien_impide_postularse_de_nuevo(lucia):
     assert motivo(lucia, ficha) == "ya_postulado"
 
 
+def test_con_otro_hogar_ya_elegido_no_puede_postularse(lucia):
+    ficha = crear_ficha()
+    crear_postulacion(crear_hogar("valeria"), ficha, Postulacion.Estado.ELEGIDA)
+
+    with pytest.raises(PostulacionNoPermitida) as error:
+        postulaciones.postular_transito(lucia, ficha, "2901-555555")
+
+    assert error.value.codigo == "ya_hay_hogar"
+    assert error.value.mensaje == postulaciones.MENSAJE_YA_HAY_HOGAR
+    assert not ficha.postulaciones.filter(usuario=lucia).exists()
+
+
+def test_si_el_hogar_elegido_se_descarta_se_puede_postular_de_nuevo(lucia):
+    ficha = crear_ficha()
+    crear_postulacion(crear_hogar("valeria"), ficha, Postulacion.Estado.DESCARTADA)
+
+    assert motivo(lucia, ficha) is None
+
+
 def test_puede_volver_a_postularse_si_la_anterior_fue_descartada(lucia):
     ficha = crear_ficha()
     crear_postulacion(lucia, ficha, Postulacion.Estado.DESCARTADA)

@@ -8,7 +8,8 @@ from apps.transito.models import Postulacion
 
 register = template.Library()
 
-MOTIVOS_QUE_SE_MUESTRAN = ("suspendido", "en_pausa")
+# Los demás motivos esconden el botón sin decir nada (por ejemplo, quien tiene el animal).
+MOTIVOS_QUE_SE_MUESTRAN = ("suspendido", "en_pausa", "ya_hay_hogar")
 
 
 @register.inclusion_tag("transito/_postulacion.html", takes_context=True)
