@@ -5,6 +5,7 @@ from apps.cuentas import eliminacion as eliminacion_cuenta
 from apps.fichas import eliminacion
 from apps.fichas.models import FichaAnimal
 from apps.imagenes.models import Fotografia
+from apps.transito.models import Alojamiento, PerfilTransito
 
 pytestmark = pytest.mark.django_db
 
@@ -34,10 +35,10 @@ def test_se_borran_las_fotografias_de_las_fichas_borradas(ana):
     assert not Fotografia.objects.exists()
 
 
-def test_se_conservan_las_fichas_con_adopcion_registrada(ana, monkeypatch):
+def test_se_conservan_las_fichas_con_historial(ana, monkeypatch):
     adoptada = _ficha(ana)
     _ficha(ana)
-    monkeypatch.setattr(eliminacion, "tiene_adopcion_registrada", lambda f: f.pk == adoptada.pk)
+    monkeypatch.setattr(eliminacion, "tiene_historial", lambda f: f.pk == adoptada.pk)
 
     eliminacion_cuenta.eliminar_cuenta(ana)
 
@@ -46,6 +47,18 @@ def test_se_conservan_las_fichas_con_adopcion_registrada(ana, monkeypatch):
     assert FichaAnimal.objects.count() == 1
     assert adoptada.responsable == ana
     assert ana.estado_cuenta == "eliminada"  # la ficha puede mostrar "usuario eliminado"
+
+
+def test_una_ficha_que_estuvo_en_transito_se_conserva_sin_error(ana, beto):
+    ficha = _ficha(ana)
+    baker.make(Alojamiento, ficha=ficha, hogar=baker.make(PerfilTransito, usuario=beto))
+
+    eliminacion_cuenta.eliminar_cuenta(ana)
+
+    ficha.refresh_from_db()
+    ana.refresh_from_db()
+    assert ficha.responsable == ana
+    assert ana.estado_cuenta == "eliminada"
 
 
 def test_se_le_quita_el_contacto_como_cuidadora_de_fichas_ajenas(ana, beto):
