@@ -114,6 +114,26 @@ def test_queda_el_alojamiento_con_su_fecha_de_fin_y_la_sanidad(ficha, beto, hoga
     assert not alojamiento.castrado_al_ingreso
 
 
+def test_lo_marcado_al_llegar_queda_en_la_ficha(ficha, beto, hogar):
+    elegir_hogar(ficha, hogar)
+
+    ingresar(ficha, beto, vacunado=True, desparasitado=True)
+
+    ficha.refresh_from_db()
+    assert ficha.vacunado and ficha.desparasitado
+    assert not ficha.castrado
+
+
+def test_lo_que_no_se_marca_no_borra_lo_que_ya_decia_la_ficha(ficha, beto, hogar):
+    FichaAnimal.objects.filter(pk=ficha.pk).update(castrado=True)
+    elegir_hogar(ficha, hogar)
+
+    ingresar(ficha, beto)
+
+    ficha.refresh_from_db()
+    assert ficha.castrado
+
+
 def test_el_hogar_ocupa_una_plaza(ficha, beto, hogar):
     elegir_hogar(ficha, hogar)
 

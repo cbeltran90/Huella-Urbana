@@ -102,8 +102,9 @@ def registrar_ingreso(ficha, actor, *, vacunado=False, castrado=False, desparasi
     Revalida que el hogar no esté suspendido; el cupo puede quedar en cero o superarse
     (CU-26). Si venía de otro hogar, ese alojamiento se cierra por relevo. La ficha pasa a
     "en tránsito" con el hogar a cargo (la publicación de adopción queda resuelta) y se
-    publica en tránsito. El alojamiento termina, como mucho, a los días de duración máxima
-    del hogar. Lanza IngresoNoPermitido si no se puede; en ese caso no cambia nada.
+    publica en tránsito. Lo que se marcó de sanidad al llegar queda también en la ficha. El
+    alojamiento termina, como mucho, a los días de duración máxima del hogar. Lanza
+    IngresoNoPermitido si no se puede; en ese caso no cambia nada.
     """
     with transaction.atomic():
         actual, elegida = _validar(ficha, actor)
@@ -116,6 +117,7 @@ def registrar_ingreso(ficha, actor, *, vacunado=False, castrado=False, desparasi
             desparasitado=desparasitado,
         )
         marcar_concretada(elegida)
+        _marcar_sanidad(actual, vacunado=vacunado, castrado=castrado, desparasitado=desparasitado)
         cambiar_estado(
             actual,
             FichaAnimal.Estado.EN_TRANSITO,
@@ -126,6 +128,19 @@ def registrar_ingreso(ficha, actor, *, vacunado=False, castrado=False, desparasi
         _avisar_ingreso(actual, alojamiento, elegida.usuario, entrega)
     ficha.refresh_from_db()
     return alojamiento
+
+
+def _marcar_sanidad(ficha, **sanidad):
+    """Pasa a "Sí" en la ficha lo que se marcó al llegar al hogar (informe 2.7).
+
+    Lo que no se marcó no pasa un "Sí" a "No": la pantalla ya viene con lo que dice la ficha,
+    y destildar puede ser un error. Guarda solo los campos que cambian.
+    """
+    campos = [campo for campo, marcado in sanidad.items() if marcado and not getattr(ficha, campo)]
+    for campo in campos:
+        setattr(ficha, campo, True)
+    if campos:
+        ficha.save(update_fields=campos)
 
 
 def _avisar_ingreso(ficha, alojamiento, hogar, entrega):
