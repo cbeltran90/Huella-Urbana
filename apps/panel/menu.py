@@ -1,7 +1,8 @@
 """Secciones del menú del panel de moderación.
 
 Una línea por sección: (título, nombre de la URL). Para sumar una sección nueva alcanza con
-agregar su línea; el orden de la lista es el del menú.
+agregar su línea; el orden de la lista es el del menú. Las últimas llevan a páginas de otras
+apps que los moderadores administran o consultan: se abren fuera del panel.
 """
 
 from django.urls import reverse
@@ -21,6 +22,9 @@ SECCIONES = [
     ("Fauna silvestre", "panel:silvestres"),
     ("Denuncias", "panel:denuncias"),
     ("Comederos y bebederos", "panel:comederos"),
+    ("Directorio de contactos", "contenidos:contactos"),
+    ("Novedades y alertas", "contenidos:novedades"),
+    ("Estadísticas", "estadisticas:inicio"),
 ]
 
 

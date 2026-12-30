@@ -30,6 +30,14 @@ def test_fuera_del_panel_no_hay_ninguna_activa():
     assert activas("/mapa/") == []
 
 
+def test_incluye_el_directorio_las_novedades_y_las_estadisticas():
+    direcciones = [entrada["url"] for entrada in menu.entradas("/")]
+
+    assert reverse("contenidos:contactos") in direcciones
+    assert reverse("contenidos:novedades") in direcciones
+    assert reverse("estadisticas:inicio") in direcciones
+
+
 @pytest.mark.django_db
 def test_el_inicio_muestra_el_menu_con_todas_las_secciones(client):
     moderador = Usuario.objects.create_user(
