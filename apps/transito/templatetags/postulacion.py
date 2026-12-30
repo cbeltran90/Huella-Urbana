@@ -80,4 +80,7 @@ def elegir_hogar_de_transito(context, ficha):
         "elegida": elegida,
         "cantidad": len(eleccion.postulantes_habilitados(ficha)) if puede and not elegida else 0,
         "elegido": request.GET.get("elegido") == "1",
+        # Con un adoptante elegido se ve cuántos hay, pero no se puede elegir.
+        "hay_adoptante": puede and not elegida and eleccion.hay_adoptante_elegido(ficha),
+        "mensaje_adoptante": eleccion.MENSAJE_YA_HAY_ADOPTANTE,
     }

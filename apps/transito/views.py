@@ -197,6 +197,8 @@ def elegir(request, ficha_pk):
         "ficha": ficha,
         "postulantes": eleccion.postulantes_habilitados(ficha),
         "hay_elegido": eleccion.hay_hogar_elegido(ficha),
+        "hay_adoptante": eleccion.hay_adoptante_elegido(ficha),
+        "mensaje_adoptante": eleccion.MENSAJE_YA_HAY_ADOPTANTE,
         "error": error,
     }
     return render(request, "transito/elegir_hogar.html", contexto)

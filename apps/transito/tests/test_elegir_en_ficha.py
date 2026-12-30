@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.cuentas.models import EstadoCuenta, Rol, Sancion, Usuario
 from apps.fichas.models import FichaAnimal
+from apps.transito import eleccion
 from apps.transito.models import PerfilTransito, Postulacion
 
 CLAVE = "clave-de-prueba-1"
@@ -80,6 +81,24 @@ def test_el_cuidador_ve_cuantos_hay_y_el_enlace(client, carla):
 
     postular(crear_hogar("dos"), ficha)
     assert "Hay 2 postulaciones de hogares" in detalle(client, ficha)
+
+
+def test_con_un_adoptante_elegido_se_ven_los_postulados_pero_no_se_ofrece_elegir(client, carla):
+    ficha = crear_ficha(cuidador=carla)
+    postular(crear_hogar("uno"), ficha)
+    Postulacion.objects.create(
+        ficha=ficha,
+        usuario=crear_usuario("ana"),
+        tipo=Postulacion.Tipo.ADOPCION,
+        estado=Postulacion.Estado.ELEGIDA,
+        contacto="2901-111111",
+    )
+
+    html = detalle(client, ficha)
+
+    assert "Hay 1 postulación de hogares" in html
+    assert enlace(ficha) not in html
+    assert eleccion.MENSAJE_YA_HAY_ADOPTANTE in html
 
 
 def test_no_cuenta_a_los_hogares_no_habilitados(client, carla):
