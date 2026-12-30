@@ -147,7 +147,7 @@ def _avisar_ingreso(ficha, alojamiento, hogar, entrega):
     nombre = ficha.nombre or "La mascota"
     notificar(
         hogar,
-        Notificacion.Tipo.NOVEDAD,
+        Notificacion.Tipo.INGRESO_TRANSITO,
         f"¡{nombre} ya está en tu hogar!",
         MENSAJE_AL_HOGAR.format(fin=alojamiento.fecha_fin_prevista),
         ficha=ficha,
@@ -155,7 +155,7 @@ def _avisar_ingreso(ficha, alojamiento, hogar, entrega):
     if entrega is not None and entrega != hogar:
         notificar(
             entrega,
-            Notificacion.Tipo.NOVEDAD,
+            Notificacion.Tipo.INGRESO_TRANSITO,
             f"{nombre} ya está en su hogar de tránsito",
             MENSAJE_A_QUIEN_ENTREGA,
             ficha=ficha,
