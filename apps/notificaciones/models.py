@@ -15,6 +15,9 @@ class Notificacion(models.Model):
         VENCIMIENTO_PLAZO = "vencimiento_plazo", "Vencimiento de plazo"
         RESULTADO_POSTULACION = "resultado_postulacion", "Resultado de postulación"
         POSTULACION_RECIBIDA = "postulacion_recibida", "Postulación recibida"
+        # La mascota llegó al hogar de tránsito (informe 2.15): antes usaba "Novedad", y quien
+        # desactivaba las novedades de los organismos perdía también este aviso.
+        INGRESO_TRANSITO = "ingreso_transito", "Ingreso al hogar de tránsito"
         ALERTA_SANITARIA = "alerta_sanitaria", "Alerta sanitaria"
         SISTEMA = "sistema", "Aviso del sistema"
 

@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.cuentas.models import Domicilio, EstadoCuenta, Rol, Sancion, Usuario
 from apps.fichas.models import FichaAnimal
+from apps.notificaciones import preferencias
 from apps.notificaciones.models import Notificacion
 from apps.publicaciones.models import Publicacion
 from apps.transito import eleccion, ingreso
@@ -177,6 +178,19 @@ def test_avisa_al_hogar_y_a_quien_la_entrega(ficha, beto, hogar):
     assert al_hogar.titulo == "¡Firulais ya está en tu hogar!"
     assert f"hasta el {fin:%d/%m/%Y}" in al_hogar.mensaje
     assert al_que_entrega.titulo == "Firulais ya está en su hogar de tránsito"
+    assert al_hogar.tipo == Notificacion.Tipo.INGRESO_TRANSITO
+    assert al_que_entrega.tipo == Notificacion.Tipo.INGRESO_TRANSITO
+
+
+def test_quien_desactiva_las_novedades_igual_recibe_el_push_del_ingreso(ficha, beto, hogar):
+    sin_novedades = [tipo for tipo in Notificacion.Tipo.values if tipo != Notificacion.Tipo.NOVEDAD]
+    preferencias.guardar_preferencias(hogar, sin_novedades)
+    elegir_hogar(ficha, hogar)
+
+    ingresar(ficha, beto)
+
+    aviso = Notificacion.objects.get(usuario=hogar)
+    assert preferencias.recibe_push(hogar, aviso.tipo)
 
 
 # Quién puede y cuándo
