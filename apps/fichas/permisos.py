@@ -48,6 +48,18 @@ def tiene_adopcion_registrada(ficha):
     return consulta(ficha)
 
 
+def tiene_historial(ficha):
+    """True si la mascota pasó por un tránsito o una adopción, aunque se haya devuelto.
+
+    Esos registros son de otras personas (el hogar, el adoptante) y la base no deja borrar la
+    ficha mientras existan (informe 1.2). Una ficha así no se da de baja: se conserva, como
+    la de un animal adoptado.
+    """
+    return (
+        ficha.adopciones.exists() or ficha.alojamientos.exists() or ficha.hitos_sanitarios.exists()
+    )
+
+
 def puede_ver(usuario, ficha):
     """Una ficha privada la ven su responsable, quien la tiene a cargo y los moderadores."""
     if not ficha.es_privada:
@@ -61,9 +73,12 @@ def puede_editar(usuario, ficha):
 
 
 def puede_dar_de_baja(usuario, ficha):
-    """Solo el responsable, con la ficha en registrado y sin adopción."""
+    """Solo el responsable, con la ficha en registrado y sin historial de tránsito o adopción.
+
+    Una adopción registrada también es historial, así que queda cubierta.
+    """
     return (
         es_responsable(usuario, ficha)
         and ficha.estado == FichaAnimal.Estado.REGISTRADO
-        and not tiene_adopcion_registrada(ficha)
+        and not tiene_historial(ficha)
     )

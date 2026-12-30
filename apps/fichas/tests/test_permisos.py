@@ -2,8 +2,10 @@ import pytest
 from django.contrib.auth.models import AnonymousUser
 from model_bakery import baker
 
+from apps.adopcion.models import Adopcion, Devolucion
 from apps.fichas import permisos
 from apps.fichas.models import FichaAnimal
+from apps.transito.models import Alojamiento, PerfilTransito
 
 Estado = FichaAnimal.Estado
 
@@ -49,6 +51,29 @@ def test_no_hay_baja_en_los_demas_estados(ana, estado):
     ficha = baker.make(FichaAnimal, responsable=ana, estado=estado)
 
     assert not permisos.puede_dar_de_baja(ana, ficha)
+
+
+def test_una_ficha_que_estuvo_en_transito_no_se_da_de_baja(ana, beto):
+    ficha = baker.make(FichaAnimal, responsable=ana, estado=Estado.REGISTRADO)
+    baker.make(Alojamiento, ficha=ficha, hogar=baker.make(PerfilTransito, usuario=beto))
+
+    assert permisos.tiene_historial(ficha)
+    assert not permisos.puede_dar_de_baja(ana, ficha)
+
+
+def test_una_ficha_con_una_adopcion_devuelta_no_se_da_de_baja(ana, beto):
+    ficha = baker.make(FichaAnimal, responsable=ana, estado=Estado.REGISTRADO)
+    baker.make(Devolucion, adopcion=baker.make(Adopcion, ficha=ficha, adoptante=beto))
+
+    assert not permisos.tiene_adopcion_registrada(ficha)
+    assert permisos.tiene_historial(ficha)
+    assert not permisos.puede_dar_de_baja(ana, ficha)
+
+
+def test_una_ficha_sin_historial_no_lo_tiene(ana):
+    ficha = baker.make(FichaAnimal, responsable=ana, estado=Estado.REGISTRADO)
+
+    assert not permisos.tiene_historial(ficha)
 
 
 def test_sin_adopcion_registrada_la_ficha_no_figura_como_adoptada(ana):
