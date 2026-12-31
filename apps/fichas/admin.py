@@ -1,25 +1,43 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
+from apps.cuentas.permisos_admin import es_administrador
+
 from .models import Coincidencia, FichaAnimal
 
 
+class SoloConsultaDelAdministrador:
+    """Lo ve solo el administrador y es de consulta (el moderador usa el panel).
+
+    Las fichas y las coincidencias cambian por sus reglas (cambiar_estado, la fusión, la
+    decisión de quien responde): editarlas o borrarlas desde acá se las saltaría.
+    """
+
+    def has_module_permission(self, request):
+        return es_administrador(request)
+
+    def has_view_permission(self, request, obj=None):
+        return es_administrador(request)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(FichaAnimal)
-class FichaAnimalAdmin(ModelAdmin):
+class FichaAnimalAdmin(SoloConsultaDelAdministrador, ModelAdmin):
     list_display = ("__str__", "especie", "estado", "responsable", "cuidador", "es_privada")
     list_filter = ("estado", "especie", "es_privada")
     search_fields = ("nombre", "chip")
-    raw_id_fields = ("responsable", "cuidador", "fusionada_en")
-
-    def get_readonly_fields(self, request, obj=None):
-        # Al editar, el estado solo cambia con cambiar_estado(); al crear se puede elegir.
-        if obj is not None:
-            return ("estado",)
-        return ()
 
 
 @admin.register(Coincidencia)
-class CoincidenciaAdmin(ModelAdmin):
+class CoincidenciaAdmin(SoloConsultaDelAdministrador, ModelAdmin):
     list_display = (
         "publicacion",
         "ficha",

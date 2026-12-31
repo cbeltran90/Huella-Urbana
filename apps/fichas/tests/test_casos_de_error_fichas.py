@@ -1,14 +1,12 @@
 """Casos de error y de permisos de las fichas (módulo B) que las demás pruebas no recorrían."""
 
 import pytest
-from django.contrib.admin.sites import site
 from django.urls import reverse
 from model_bakery import baker
 
 from apps.adopcion.models import Adopcion
 from apps.cuentas.servicios import DomicilioInvalido
 from apps.fichas import devolucion, oferta, servicios
-from apps.fichas.admin import FichaAnimalAdmin
 from apps.fichas.declaracion import puede_declarar_adopcion
 from apps.fichas.fusion import FusionNoPermitida, fusionar_fichas, motivo_de_bloqueo
 from apps.fichas.models import FichaAnimal
@@ -154,16 +152,6 @@ def test_editar_con_una_foto_invalida_muestra_el_aviso(entrar, ana, monkeypatch)
     assert "Foto rota" in respuesta.content.decode()
     ficha.refresh_from_db()
     assert ficha.nombre == "Viejo"  # todo o nada
-
-
-# --- administración ---
-
-
-def test_en_el_admin_el_estado_solo_se_edita_al_crear(ana):
-    administrador = FichaAnimalAdmin(FichaAnimal, site)
-
-    assert administrador.get_readonly_fields(None) == ()
-    assert administrador.get_readonly_fields(None, hacer_ficha(responsable=ana)) == ("estado",)
 
 
 # --- huecos de la auditoría (H3 y H8) ---
