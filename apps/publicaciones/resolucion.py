@@ -38,10 +38,28 @@ def resolver_caso(ficha, usuario):
     """Cierra el caso: pasa a resueltas sus publicaciones de extravío y hallazgo.
 
     Siguen vinculadas a la ficha, como parte de su historia. Devuelve cuántas se resolvieron.
+    Si la ficha ya tiene a su dueño a cargo, quien la tenía se la devuelve: deja de estar a su
+    cargo, como en "confirmar_dueno".
     """
     if not puede_resolver(usuario, ficha):
         raise PermissionError("No podés resolver este caso.")
-    return _cerrar(ficha)
+    resueltas = _cerrar(ficha)
+    _soltar_al_cuidador(ficha)
+    return resueltas
+
+
+def _soltar_al_cuidador(ficha):
+    """El caso terminó: quien tenía a la mascota deja de estar a su cargo.
+
+    Solo con un responsable y la ficha en registrado. Sin responsable, el cuidador es quien la
+    tiene; en tránsito o en adopción, es el hogar o quien la da."""
+    if ficha.estado != FichaAnimal.Estado.REGISTRADO or ficha.responsable_id is None:
+        return
+    if ficha.cuidador_id is None and not ficha.cuidador_contacto:
+        return
+    ficha.cuidador = None
+    ficha.cuidador_contacto = ""
+    ficha.save(update_fields=["cuidador", "cuidador_contacto"])
 
 
 def _cerrar(ficha):
