@@ -1,12 +1,14 @@
 """Quién puede ver, editar y dar de baja una ficha."""
 
-from apps.cuentas.models import Rol, Sancion
+from apps.cuentas.models import Sancion
+from apps.cuentas.moderacion import puede_moderar
 
 from .models import FichaAnimal
 
 
 def es_moderador(usuario):
-    return usuario.is_authenticated and usuario.rol in (Rol.MODERADOR, Rol.ADMINISTRADOR)
+    """Moderadores y administradores: la regla única de cuentas (informe, sección 4)."""
+    return puede_moderar(usuario)
 
 
 def es_responsable(usuario, ficha):

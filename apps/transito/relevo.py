@@ -1,10 +1,10 @@
 """Buscar relevo: el animal en tránsito vuelve a adopción mientras sigue en el hogar."""
 
 import logging
-from importlib import import_module
 
 from django.db import transaction
 
+from apps.busquedas import servicios as busquedas
 from apps.cuentas.servicios import esta_suspendido
 from apps.fichas.models import FichaAnimal
 from apps.fichas.permisos import es_moderador
@@ -22,10 +22,6 @@ MENSAJE_NO_PUEDE = (
     "(o un moderador, si el hogar está suspendido)."
 )
 MENSAJE_SIN_DOMICILIO = "Para publicar la mascota, quien la tiene a cargo necesita un domicilio."
-
-# Provisorio: las búsquedas guardadas son de C y todavía no existen. Si el módulo o la función
-# cambian de nombre, se ajusta solo esta constante.
-MODULO_BUSQUEDAS = "apps.busquedas.servicios"
 
 
 class RelevoNoPermitido(ValueError):
@@ -60,22 +56,13 @@ def puede_buscar_relevo(usuario, ficha):
 
 
 def avisar_busquedas(ficha):
-    """Avisa a quienes guardaron una búsqueda que coincide. Devuelve True si pudo.
+    """Avisa a quienes guardaron una búsqueda que coincide (CU-32). Devuelve True si pudo.
 
-    Mientras no exista la función de búsquedas guardadas, no hace nada. Si falla, lo
-    registra y sigue: el relevo ya está hecho.
+    Si falla, lo registra y sigue: el relevo (o la publicación) ya está hecho. La usan también
+    publicaciones y la devolución de una adopción.
     """
     try:
-        modulo = import_module(MODULO_BUSQUEDAS)
-    except ModuleNotFoundError as error:
-        if error.name and MODULO_BUSQUEDAS.startswith(error.name):
-            return False
-        raise
-    funcion = getattr(modulo, "avisar_busquedas", None)
-    if funcion is None:
-        return False
-    try:
-        funcion(ficha)
+        busquedas.avisar_busquedas(ficha)
     except Exception:
         logger.exception("Falló el aviso a las búsquedas guardadas de la ficha %s", ficha.pk)
         return False

@@ -1,5 +1,3 @@
-import sys
-import types
 from datetime import timedelta
 from unittest import mock
 
@@ -194,21 +192,12 @@ def test_el_sistema_lo_hace_a_nombre_del_hogar_y_sin_urgente(lucia):
     assert publicacion.etiqueta_urgente is False
 
 
-# --- Aviso a las búsquedas (tolerante) ---
+# --- Aviso a las búsquedas ---
 
 
-def test_si_todavia_no_existen_las_busquedas_no_falla(monkeypatch, lucia):
-    monkeypatch.setattr(relevo, "MODULO_BUSQUEDAS", "apps.no_existe.servicios")
-
-    assert relevo.avisar_busquedas(en_transito(lucia)) is False
-
-
-def test_si_existen_las_busquedas_las_llama(monkeypatch, lucia):
+def test_avisa_con_las_busquedas_guardadas(monkeypatch, lucia):
     llamadas = []
-    modulo = types.ModuleType("busquedas_de_prueba")
-    modulo.avisar_busquedas = llamadas.append
-    monkeypatch.setitem(sys.modules, "busquedas_de_prueba", modulo)
-    monkeypatch.setattr(relevo, "MODULO_BUSQUEDAS", "busquedas_de_prueba")
+    monkeypatch.setattr(relevo.busquedas, "avisar_busquedas", llamadas.append)
     ficha = en_transito(lucia)
 
     assert relevo.avisar_busquedas(ficha) is True
@@ -219,9 +208,6 @@ def test_si_las_busquedas_fallan_no_rompe(monkeypatch, lucia):
     def romper(ficha):
         raise RuntimeError("se rompió")
 
-    modulo = types.ModuleType("busquedas_que_fallan")
-    modulo.avisar_busquedas = romper
-    monkeypatch.setitem(sys.modules, "busquedas_que_fallan", modulo)
-    monkeypatch.setattr(relevo, "MODULO_BUSQUEDAS", "busquedas_que_fallan")
+    monkeypatch.setattr(relevo.busquedas, "avisar_busquedas", romper)
 
     assert relevo.avisar_busquedas(en_transito(lucia)) is False
