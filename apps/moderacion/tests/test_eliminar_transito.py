@@ -58,7 +58,7 @@ def avisos(usuario):
     ).count()
 
 
-def test_eliminar_la_publicacion_de_transito_descarta_las_postulaciones_y_avisa(
+def test_eliminar_la_publicacion_de_transito_no_descarta_las_postulaciones_de_adopcion(
     en_transito, beto, moderadora
 ):
     postulacion = postular(en_transito, beto)
@@ -66,8 +66,8 @@ def test_eliminar_la_publicacion_de_transito_descarta_las_postulaciones_y_avisa(
     moderacion.eliminar_publicacion(en_transito.publicaciones.get(), moderadora)
 
     postulacion.refresh_from_db()
-    assert postulacion.estado == Postulacion.Estado.DESCARTADA
-    assert avisos(beto) == 1
+    assert postulacion.estado == Postulacion.Estado.PENDIENTE
+    assert avisos(beto) == 0
 
 
 def test_la_ficha_sigue_en_transito(en_transito, moderadora):
@@ -97,11 +97,14 @@ def test_queda_en_el_registro_de_acciones(en_transito, moderadora):
     assert any("publicación de tránsito" in mensaje for mensaje in mensajes)
 
 
-def test_eliminar_dos_veces_no_avisa_dos_veces(en_transito, beto, moderadora):
-    postular(en_transito, beto)
+def test_eliminar_dos_veces_deja_una_sola_constancia(en_transito, moderadora):
     publicacion = en_transito.publicaciones.get()
 
     moderacion.eliminar_publicacion(publicacion, moderadora)
     moderacion.eliminar_publicacion(publicacion, moderadora)
 
-    assert avisos(beto) == 1
+    constancias = LogEntry.objects.filter(
+        content_type=ContentType.objects.get_for_model(FichaAnimal),
+        object_id=str(en_transito.pk),
+    )
+    assert constancias.count() == 1

@@ -146,7 +146,8 @@ MENSAJE_PUBLICACION_ELIMINADA = (
 def al_eliminar_la_publicacion(ficha, moderador):
     """Un moderador eliminó la publicación de adopción o de tránsito de la ficha.
 
-    Se descartan las postulaciones pendientes, avisando a cada postulante. La ficha vuelve a
+    Se descartan las postulaciones pendientes, avisando a cada postulante, salvo en tránsito:
+    ahí la mascota sigue adoptable y solo se va la publicación. La ficha vuelve a
     "registrado" solo en el caso simple: tiene responsable, no hay una estadía abierta en un
     hogar y no hay una postulación elegida. En los demás casos no cambia de estado: decide
     después quien la tiene a cargo o un moderador (devolución o retiro de adopción).
@@ -156,9 +157,15 @@ def al_eliminar_la_publicacion(ficha, moderador):
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
     if actual.estado not in ESTADOS_EN_ADOPCION:
         return None
-    pendientes = list(
-        actual.postulaciones.filter(estado=Postulacion.Estado.PENDIENTE).select_related("usuario")
-    )
+    # En un hogar de tránsito se puede adoptar: esas postulaciones siguen vivas.
+    en_transito = actual.estado == FichaAnimal.Estado.EN_TRANSITO
+    pendientes = []
+    if not en_transito:
+        pendientes = list(
+            actual.postulaciones.filter(estado=Postulacion.Estado.PENDIENTE).select_related(
+                "usuario"
+            )
+        )
     Postulacion.objects.filter(pk__in=[p.pk for p in pendientes]).update(
         estado=Postulacion.Estado.DESCARTADA
     )
