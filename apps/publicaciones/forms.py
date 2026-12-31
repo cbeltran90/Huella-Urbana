@@ -21,6 +21,9 @@ MENSAJE_FOTO = "Subí una foto de la mascota"
 MENSAJE_UBICACION = "Indicá tu ubicación en el mapa o con el GPS"
 
 CAMPOS_ANIMAL = ("nombre", "especie", "tamano", "raza", "color")
+# El largo es el de la ficha: si el formulario deja más, la ficha no lo puede guardar.
+LARGO_RAZA = FichaAnimal._meta.get_field("raza").max_length
+LARGO_COLOR = FichaAnimal._meta.get_field("color").max_length
 _PASO_DE_CAMPO = {
     "ficha": 1,
     "foto": 2,
@@ -60,8 +63,8 @@ class ExtravioForm(forms.Form):
         choices=[("", "---------"), *FichaAnimal.Tamano.choices],
         required=False,
     )
-    raza = forms.CharField(label="Raza", max_length=100, required=False)
-    color = forms.CharField(label="Color", max_length=100, required=False)
+    raza = forms.CharField(label="Raza", max_length=LARGO_RAZA, required=False)
+    color = forms.CharField(label="Color", max_length=LARGO_COLOR, required=False)
     estado_aparente = forms.CharField(label="Estado aparente", max_length=100, required=False)
     descripcion = forms.CharField(
         label="Descripción",
@@ -141,8 +144,8 @@ class HallazgoForm(forms.Form):
         choices=[("", "---------"), *FichaAnimal.Tamano.choices],
         required=False,
     )
-    raza = forms.CharField(label="Raza", max_length=100, required=False)
-    color = forms.CharField(label="Color", max_length=100, required=False)
+    raza = forms.CharField(label="Raza", max_length=LARGO_RAZA, required=False)
+    color = forms.CharField(label="Color", max_length=LARGO_COLOR, required=False)
     estado_aparente = forms.CharField(label="Estado aparente", max_length=100, required=False)
     descripcion = forms.CharField(
         label="Descripción",
