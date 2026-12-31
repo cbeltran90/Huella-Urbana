@@ -7,7 +7,7 @@ from .permisos import tiene_adopcion_registrada
 from .servicios import cambiar_estado
 
 MENSAJE_NO_PUEDE = (
-    "Solo quien encontró al animal o lo tiene a su cargo puede declarar que se queda con él."
+    "Solo quien encontró a la mascota o la tiene a su cargo puede declarar que se queda con ella."
 )
 
 

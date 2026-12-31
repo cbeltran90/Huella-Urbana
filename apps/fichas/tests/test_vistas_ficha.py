@@ -52,6 +52,12 @@ def test_el_alta_crea_una_ficha_privada_y_vuelve_a_mis_fichas(entrar, ana):
     assert ficha.es_privada is True
 
 
+def test_el_formulario_pregunta_por_otras_mascotas(entrar, ana):
+    contenido = entrar(ana).get(reverse("fichas:nueva")).content.decode()
+
+    assert "Se lleva bien con otras mascotas" in contenido
+
+
 def test_el_alta_con_texto_ofensivo_no_crea_nada(entrar, ana):
     respuesta = entrar(ana).post(reverse("fichas:nueva"), datos_ficha(nombre="mierda"))
 

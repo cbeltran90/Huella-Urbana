@@ -67,8 +67,13 @@ def test_declarar_registra_la_adopcion_y_cierra_el_hallazgo(hallada, hallazgo, a
 
 
 def test_no_declara_quien_no_corresponde(hallada, hallazgo, beto):
-    with pytest.raises(declaracion.DeclaracionNoPermitida):
+    with pytest.raises(declaracion.DeclaracionNoPermitida) as error:
         declaracion.declarar_adopcion_por_hallazgo(hallada, beto)
+
+    assert str(error.value) == (
+        "Solo quien encontró a la mascota o la tiene a su cargo puede declarar "
+        "que se queda con ella."
+    )
 
     hallada.refresh_from_db()
     assert hallada.estado == Estado.SIN_RESPONSABLE
@@ -78,7 +83,9 @@ def test_no_declara_quien_no_corresponde(hallada, hallazgo, beto):
 def test_la_vista_pide_confirmacion_y_no_cambia_nada(entrar, hallada, ana):
     url = reverse("fichas:quedarme", args=[hallada.pk])
 
-    assert entrar(ana).get(url).status_code == 200
+    respuesta = entrar(ana).get(url)
+    assert respuesta.status_code == 200
+    assert "Sí, me quedo con la mascota" in respuesta.content.decode()
 
     hallada.refresh_from_db()
     assert hallada.estado == Estado.SIN_RESPONSABLE
@@ -106,5 +113,7 @@ def test_la_vista_rechaza_a_otra_persona(entrar, hallada, beto):
 def test_la_ficha_ofrece_el_boton_solo_a_quien_corresponde(entrar, hallada, ana, beto):
     url = reverse("fichas:detalle", args=[hallada.pk])
 
-    assert "Me quedo con el animal" in entrar(ana).get(url).content.decode()
-    assert "Me quedo con el animal" not in entrar(beto).get(url).content.decode()
+    contenido = entrar(ana).get(url).content.decode()
+    assert "Me quedo con la mascota" in contenido
+    assert "Compatible con otras mascotas" in contenido
+    assert "Me quedo con la mascota" not in entrar(beto).get(url).content.decode()

@@ -50,7 +50,7 @@ class FichaForm(forms.ModelForm):
             "requiere_medicacion": "Requiere medicación",
             "problemas_conducta": "Tiene problemas de conducta",
             "compatible_ninos": "Se lleva bien con niños",
-            "compatible_animales": "Se lleva bien con otros animales",
+            "compatible_animales": "Se lleva bien con otras mascotas",
         }
 
     def __init__(self, *args, **kwargs):
