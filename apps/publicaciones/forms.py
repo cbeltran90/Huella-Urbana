@@ -2,6 +2,7 @@ from django import forms
 from django.core.validators import RegexValidator
 
 from apps.core.filtros import NoOfensivo
+from apps.cuentas import geo
 from apps.fichas.forms import (
     CLASE_CAMPO,
     CLASE_CASILLA,
@@ -174,6 +175,8 @@ class HallazgoForm(forms.Form):
         sin_punto = datos.get("latitud") is None or datos.get("longitud") is None
         if sin_punto and "latitud" not in self.errors:
             self.add_error("latitud", MENSAJE_UBICACION_HALLAZGO)
+        elif not sin_punto and not geo.en_zona(datos["longitud"], datos["latitud"]):
+            self.add_error("latitud", geo.MENSAJE_FUERA_DE_ZONA)
         return datos
 
     def datos_animal(self):
@@ -379,6 +382,8 @@ class PeligrosoForm(forms.Form):
         sin_punto = datos.get("latitud") is None or datos.get("longitud") is None
         if sin_punto and "latitud" not in self.errors:
             self.add_error("latitud", MENSAJE_UBICACION_AVISTAMIENTO)
+        elif not sin_punto and not geo.en_zona(datos["longitud"], datos["latitud"]):
+            self.add_error("latitud", geo.MENSAJE_FUERA_DE_ZONA)
         return datos
 
 
