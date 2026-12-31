@@ -76,6 +76,11 @@ class FichaAnimal(models.Model):
     def __str__(self):
         return self.nombre or f"Ficha #{self.pk}"
 
+    @property
+    def fotos_visibles(self):
+        """Las fotos que ya se pueden mostrar: las marcadas esperan la revisión."""
+        return self.fotografias.filter(motivo_revision="")
+
 
 class Coincidencia(models.Model):
     """Candidata propuesta para una publicación: una ficha que podría ser el mismo animal."""
