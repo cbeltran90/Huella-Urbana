@@ -40,6 +40,8 @@ def publicar_extravio(
 
     if ficha is not None and oferta.esta_en_adopcion(ficha):
         raise ValueError(oferta.MENSAJE_EXTRAVIO_EN_ADOPCION)
+    if ficha is not None and oferta.tiene_extravio_abierto(ficha):
+        raise ValueError(oferta.MENSAJE_YA_TIENE_EXTRAVIO)
     if ficha is None:
         if archivo is None:
             raise ValueError("Una ficha nueva necesita una foto.")

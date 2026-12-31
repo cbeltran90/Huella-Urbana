@@ -24,6 +24,7 @@ MENSAJE_CON_EXTRAVIO = (
 MENSAJE_EXTRAVIO_EN_ADOPCION = (
     "Esa mascota está en adopción: cancelá la adopción antes de publicar su extravío."
 )
+MENSAJE_YA_TIENE_EXTRAVIO = "Esta mascota ya tiene un extravío publicado."
 # En adopción o en un hogar de tránsito: la mascota está en el circuito de adopción.
 ESTADOS_EN_ADOPCION = (FichaAnimal.Estado.EN_ADOPCION, FichaAnimal.Estado.EN_TRANSITO)
 

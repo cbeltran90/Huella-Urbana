@@ -96,6 +96,8 @@ class ExtravioForm(forms.Form):
         datos = super().clean()
         if datos.get("ficha") and oferta.esta_en_adopcion(datos["ficha"]):
             self.add_error("ficha", oferta.MENSAJE_EXTRAVIO_EN_ADOPCION)
+        elif datos.get("ficha") and oferta.tiene_extravio_abierto(datos["ficha"]):
+            self.add_error("ficha", oferta.MENSAJE_YA_TIENE_EXTRAVIO)
         if not datos.get("ficha"):
             if not datos.get("especie") and "especie" not in self.errors:
                 self.add_error("especie", MENSAJE_ESPECIE)
