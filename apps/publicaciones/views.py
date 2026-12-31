@@ -12,7 +12,7 @@ from apps.cuentas.decoradores import cuenta_habilitada
 from apps.cuentas.servicios import DomicilioInvalido
 from apps.fichas.fusion import FusionNoPermitida
 from apps.fichas.models import Coincidencia, FichaAnimal
-from apps.fichas.permisos import es_moderador, puede_ver
+from apps.fichas.permisos import es_moderador, puede_editar, puede_ver
 from apps.imagenes.procesamiento import ImagenInvalida
 from apps.imagenes.recorte import de_la_foto
 from apps.panel.acceso import panel_requerido
@@ -68,6 +68,16 @@ def publicar_extravio(request):
     return render(request, "publicaciones/publicar_extravio.html", contexto)
 
 
+def _ve_las_fotos_marcadas(usuario, publicacion):
+    """Quien puede editar la ficha, o el autor de una publicación sin ficha, y los moderadores:
+    las fotos que esperan la revisión son de ellos, como en la ficha."""
+    if not usuario.is_authenticated:
+        return False
+    if publicacion.ficha_id is not None:
+        return puede_editar(usuario, publicacion.ficha)
+    return publicacion.autor_id == usuario.pk or es_moderador(usuario)
+
+
 def detalle(request, pk):
     # Consulta pública. Los avistamientos de fauna silvestre (no los de animales peligrosos,
     # que son públicos) solo los ven su autor y los
@@ -83,6 +93,8 @@ def detalle(request, pk):
         raise Http404
     # La publicación muestra las fotos de su ficha (no tiene fotos propias).
     fotos = (publicacion.ficha or publicacion).fotografias.all()
+    if not _ve_las_fotos_marcadas(request.user, publicacion):
+        fotos = fotos.filter(motivo_revision="")  # las marcadas esperan la revisión
     contexto = {
         "publicacion": publicacion,
         "fotos": fotos,
