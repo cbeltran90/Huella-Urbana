@@ -33,9 +33,9 @@ class PerfilTransitoForm(forms.Form):
         required=False,
         error_messages={"invalid": "Indicá la cantidad de días con un número"},
     )
-    acepta_medicacion = forms.BooleanField(label="Acepto animales con medicación", required=False)
+    acepta_medicacion = forms.BooleanField(label="Acepto mascotas con medicación", required=False)
     acepta_conducta = forms.BooleanField(
-        label="Acepto animales con problemas de conducta", required=False
+        label="Acepto mascotas con problemas de conducta", required=False
     )
     disponibilidad = forms.TypedChoiceField(
         label="Disponibilidad",

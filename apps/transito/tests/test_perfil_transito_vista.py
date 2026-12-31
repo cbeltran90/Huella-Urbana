@@ -109,6 +109,8 @@ def test_muestra_todos_los_campos_del_perfil(client, ana):
         "cupo_declarado",
     ):
         assert f'name="{nombre}"' in contenido
+    assert "Acepto mascotas con medicación" in contenido
+    assert "Acepto mascotas con problemas de conducta" in contenido
 
 
 @pytest.mark.django_db
