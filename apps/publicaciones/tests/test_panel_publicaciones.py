@@ -76,6 +76,12 @@ def test_un_filtro_que_no_existe_muestra_todas(entrar, moderadora, publicaciones
     assert len(listar(entrar(moderadora), tipo="inventado")) == 3
 
 
+def test_el_buscador_dice_mascota(entrar, moderadora, publicaciones):
+    contenido = entrar(moderadora).get(reverse("panel:publicaciones")).content.decode()
+
+    assert "Descripción, mascota o autor" in contenido
+
+
 def test_cuenta_los_reportes_pendientes(entrar, moderadora, publicaciones, ana, beto):
     reportes.reportar(ana, publicaciones["peligroso"], ReporteModeracion.Motivo.FALSO)
 
