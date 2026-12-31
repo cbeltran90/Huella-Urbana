@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from constance import config
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db.models import Q
 from django.utils import timezone
 
 from . import hashing, vision
@@ -51,7 +52,10 @@ def _fotos_de_otros(autor, ficha):
     if ficha is not None:
         otras = otras.exclude(ficha=ficha)
     if autor is not None:
-        otras = otras.exclude(ficha__responsable=autor)
+        # Las que subió el mismo autor. En las viejas, sin dato de quién las subió, se mira al
+        # responsable de la ficha.
+        propias = Q(subida_por=autor) | Q(subida_por__isnull=True, ficha__responsable=autor)
+        otras = otras.exclude(propias)
     return otras
 
 
