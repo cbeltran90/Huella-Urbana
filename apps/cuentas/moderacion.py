@@ -7,9 +7,15 @@ from .models import EstadoCuenta, Rol, Sancion, Usuario, normalizar_email
 LIMITE_RESULTADOS = 50
 
 
+ROLES_MODERACION = (Rol.MODERADOR, Rol.ADMINISTRADOR)
+
+
 def puede_moderar(usuario):
-    """Moderadores y administradores."""
-    return usuario.is_authenticated and usuario.rol in (Rol.MODERADOR, Rol.ADMINISTRADOR)
+    """Moderadores y administradores. Es la única regla de «es moderador» del sistema.
+
+    Sin usuario (None) o sin sesión, no.
+    """
+    return usuario is not None and usuario.is_authenticated and usuario.rol in ROLES_MODERACION
 
 
 def puede_sancionar(actor, cuenta):

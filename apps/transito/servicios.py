@@ -5,7 +5,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.cuentas.models import CAMPOS_HOGAR, Domicilio, EstadoCuenta, Rol, TipoVivienda
+from apps.cuentas.models import CAMPOS_HOGAR, Domicilio, EstadoCuenta, TipoVivienda
+from apps.cuentas.moderacion import puede_moderar
 from apps.cuentas.servicios import esta_suspendido
 from apps.fichas.models import FichaAnimal
 from apps.moderacion.auditoria import registrar_accion
@@ -402,7 +403,7 @@ def retirar_rol_transito(usuario, retirado_por):
     activo, así que retirarlo es desactivar el perfil: sus datos se conservan. Deja
     registrado en el historial del usuario quién lo hizo, qué y cuándo.
     """
-    if getattr(retirado_por, "rol", None) not in (Rol.MODERADOR, Rol.ADMINISTRADOR):
+    if not puede_moderar(retirado_por):
         raise RetiroNoPermitido(MENSAJE_RETIRO_SIN_PERMISO)
     perfil = PerfilTransito.objects.filter(usuario=usuario, activo=True).first()
     if perfil is None:

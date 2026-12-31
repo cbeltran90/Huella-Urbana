@@ -26,6 +26,7 @@ from .models import (
     hash_email,
     normalizar_email,
 )
+from .moderacion import puede_moderar
 
 logger = logging.getLogger(__name__)
 
@@ -47,18 +48,6 @@ MENSAJE_CUENTA_SIN_CAMBIO_DE_CORREO = "Tu cuenta no puede cambiar el correo en e
 
 class SancionNoPermitida(Exception):
     """No se puede aplicar o levantar la sanción. El mensaje está pensado para mostrarse."""
-
-
-def _puede_moderar(usuario):
-    return (
-        bool(usuario)
-        and usuario.is_authenticated
-        and usuario.rol
-        in (
-            Rol.MODERADOR,
-            Rol.ADMINISTRADOR,
-        )
-    )
 
 
 def sancion_vigente(usuario):
@@ -106,7 +95,7 @@ def tipo_sugerido(usuario):
 
 def verificar_sancion(usuario, motivo, aplicada_por):
     """Comprueba que se pueda sancionar a la cuenta; si no, lanza SancionNoPermitida."""
-    if not _puede_moderar(aplicada_por):
+    if not puede_moderar(aplicada_por):
         raise SancionNoPermitida("Solo un moderador o un administrador puede sancionar")
     if usuario.pk == aplicada_por.pk:
         raise SancionNoPermitida("No podés sancionar tu propia cuenta")
@@ -147,7 +136,7 @@ def sancionar(usuario, tipo, motivo, aplicada_por):
 
 def levantar_sancion(sancion, levantada_por):
     """Deja sin efecto una sanción vigente. Solo moderadores y administradores."""
-    if not _puede_moderar(levantada_por):
+    if not puede_moderar(levantada_por):
         raise SancionNoPermitida("Solo un moderador o un administrador puede levantar sanciones")
     if not Sancion.objects.vigentes().filter(pk=sancion.pk).exists():
         raise SancionNoPermitida("La sanción ya no está vigente")
