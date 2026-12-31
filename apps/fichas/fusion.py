@@ -2,8 +2,11 @@
 
 from django.apps import apps as django_apps
 from django.db import transaction
+from django.utils import timezone
 
 from apps.imagenes.models import Fotografia
+
+from .models import FichaAnimal
 
 
 class FusionNoPermitida(Exception):
@@ -79,7 +82,15 @@ def fusionar_fichas(principal, sobrante):
     ).update(ficha=principal)
     if sobrante.cuidador_id and not principal.cuidador_id:
         principal.cuidador = sobrante.cuidador
-        principal.save(update_fields=["cuidador"])
+        campos = ["cuidador"]
+        # Sin responsable, el plazo de ausencia corre desde que alguien la tiene: pasa la fecha.
+        if (
+            principal.estado == FichaAnimal.Estado.SIN_RESPONSABLE
+            and principal.sin_responsable_desde is None
+        ):
+            principal.sin_responsable_desde = sobrante.sin_responsable_desde or timezone.localdate()
+            campos.append("sin_responsable_desde")
+        principal.save(update_fields=campos)
     # La sobrante queda solo como rastro: sin cuidador ni plazo de "sin responsable".
     sobrante.fusionada_en = principal
     sobrante.cuidador = None
