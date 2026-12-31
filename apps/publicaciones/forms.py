@@ -314,7 +314,7 @@ class OfrecerAdopcionForm(forms.Form):
 
 class EditarPublicacionForm(forms.ModelForm):
     """Lo que se puede cambiar de una publicación propia: la descripción y, si es de
-    adopción, el teléfono visible."""
+    adopción o tránsito, el teléfono visible."""
 
     descripcion = forms.CharField(
         label="Descripción",
@@ -336,7 +336,7 @@ class EditarPublicacionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance.tipo != Publicacion.Tipo.ADOPCION:
+        if self.instance.tipo not in (Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO):
             del self.fields["telefono_visible"]
         for campo in self.fields.values():
             campo.widget.attrs["class"] = CLASE_CAMPO

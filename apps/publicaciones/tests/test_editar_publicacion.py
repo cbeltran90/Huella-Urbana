@@ -53,7 +53,7 @@ def test_un_telefono_invalido_se_rechaza(entrar, ana):
     assert "Ingresá un teléfono válido" in respuesta.content.decode()
 
 
-@pytest.mark.parametrize("tipo", [Tipo.EXTRAVIO, Tipo.HALLAZGO, Tipo.TRANSITO])
+@pytest.mark.parametrize("tipo", [Tipo.EXTRAVIO, Tipo.HALLAZGO])
 def test_fuera_de_adopcion_no_hay_telefono(entrar, ana, tipo):
     publicacion = hacer_publicacion(ana, tipo=tipo)
     cliente = entrar(ana)
@@ -82,3 +82,14 @@ def test_el_listado_lleva_a_editar(entrar, ana):
     html = entrar(ana).get(reverse("publicaciones:mis_publicaciones")).content.decode()
 
     assert _editar(publicacion) in html
+
+
+def test_en_transito_el_hogar_edita_su_telefono(entrar, ana):
+    publicacion = hacer_publicacion(ana, tipo=Tipo.TRANSITO, telefono_visible="")
+    cliente = entrar(ana)
+
+    assert 'name="telefono_visible"' in cliente.get(_editar(publicacion)).content.decode()
+    cliente.post(_editar(publicacion), {"descripcion": "", "telefono_visible": "2901 123456"})
+
+    publicacion.refresh_from_db()
+    assert publicacion.telefono_visible == "2901 123456"

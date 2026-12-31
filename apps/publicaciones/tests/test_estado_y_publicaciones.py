@@ -76,7 +76,8 @@ def test_pasar_a_transito_y_publicar_deja_una_sola_vigente(ana, con_domicilio):
     assert list(_vigentes(ficha)) == [transito]
     assert transito.tipo == Tipo.TRANSITO
     assert transito.ubicacion.equals(con_domicilio)
-    assert (transito.descripcion, transito.telefono_visible) == ("Cariñoso", "2901-1")
+    # El teléfono no se copia: es de quien entregó a la mascota, no del hogar.
+    assert (transito.descripcion, transito.telefono_visible) == ("Cariñoso", "")
 
 
 def test_el_relevo_vuelve_a_adopcion_con_una_sola_vigente(ana, con_domicilio):
