@@ -172,7 +172,8 @@ def crear_ficha_desde_publicacion(publicacion, usuario):
     """ "Ninguna corresponde" sobre una publicación suelta: se crea su ficha nueva.
 
     Extravío: ficha registrada con el autor como responsable. Hallazgo: ficha sin responsable
-    (a cargo del autor si no hay otro). Se copian los datos de la publicación.
+    y sin nadie a cargo, así que el plazo de ausencia no corre hasta que alguien la tenga. Se
+    copian los datos de la publicación.
     """
     from apps.fichas import servicios as fichas
 
