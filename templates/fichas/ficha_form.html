@@ -4,7 +4,16 @@
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
     <h1 class="text-2xl font-bold">{% if ficha %}Editar ficha{% else %}Nueva ficha{% endif %}</h1>
-    <p class="mt-1 text-sm text-suave">Solo la especie es obligatoria. La ficha queda privada: solo la ves vos.</p>
+    <p class="mt-1 text-sm text-suave">Solo la especie es obligatoria.</p>
+    <p class="mt-1 text-sm text-suave">
+      {% if ficha and not ficha.es_privada %}
+        La ficha es pública: la puede ver cualquiera.
+      {% else %}
+        La ficha es privada: la ven vos, quien la tenga a cargo y los moderadores.
+        Si alguien publica un hallazgo parecido, ve la foto, la especie y el color
+        para proponerte la coincidencia.
+      {% endif %}
+    </p>
     <form method="post"
           enctype="multipart/form-data"
           novalidate
