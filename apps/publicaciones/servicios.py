@@ -36,6 +36,10 @@ def publicar_extravio(
     - "punto": ubicación indicada por el usuario; solo se usa si no tiene domicilio.
     Lanza "ImagenInvalida" si la foto no sirve; no queda nada a medias (transacción).
     """
+    from apps.fichas import oferta
+
+    if ficha is not None and oferta.esta_en_adopcion(ficha):
+        raise ValueError(oferta.MENSAJE_EXTRAVIO_EN_ADOPCION)
     if ficha is None:
         if archivo is None:
             raise ValueError("Una ficha nueva necesita una foto.")

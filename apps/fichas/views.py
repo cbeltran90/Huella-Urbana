@@ -106,6 +106,9 @@ def ficha_detalle(request, pk):
         and not suspendido,
         "puede_devolver": devolucion.puede_devolver(request.user, ficha) and not suspendido,
         "puede_ofrecer": oferta.puede_ofrecer(request.user, ficha) and not suspendido,
+        "ofrecer_con_extravio": oferta.puede_ofrecer(request.user, ficha)
+        and oferta.tiene_extravio_abierto(ficha)
+        and not suspendido,
         "puede_retirar": oferta.puede_retirar(request.user, ficha) and not suspendido,
     }
     return render(request, "fichas/ficha_detalle.html", contexto)
