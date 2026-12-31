@@ -382,8 +382,9 @@ def publicar_transito_de_ficha(ficha, actor):
 
     El estado lo cambia antes "cambiar_estado", que resolvió la publicación de adopción. La ficha
     tiene que tener a su hogar como cuidador. La ubicación es el punto
-    desplazado del domicilio del hogar; la descripción y el teléfono se toman de la publicación
-    de adopción anterior.
+    desplazado del domicilio del hogar; la descripción se toma de la publicación de adopción
+    anterior. El teléfono empieza vacío: el del que entregó a la mascota no es del hogar, y el
+    hogar carga el suyo si quiere (nadie queda expuesto sin elegirlo).
     """
     if ficha.estado != FichaAnimal.Estado.EN_TRANSITO:
         raise ValueError("La ficha tiene que estar en tránsito para publicarla.")
@@ -396,5 +397,5 @@ def publicar_transito_de_ficha(ficha, actor):
         tipo=Publicacion.Tipo.TRANSITO,
         punto=None,
         descripcion=anterior.descripcion if anterior else "",
-        telefono_visible=anterior.telefono_visible if anterior else "",
+        telefono_visible="",
     )
