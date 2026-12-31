@@ -144,16 +144,17 @@ MENSAJE_PUBLICACION_ELIMINADA = (
 
 @transaction.atomic
 def al_eliminar_la_publicacion(ficha, moderador):
-    """Un moderador eliminó la publicación de adopción de la ficha.
+    """Un moderador eliminó la publicación de adopción o de tránsito de la ficha.
 
     Se descartan las postulaciones pendientes, avisando a cada postulante. La ficha vuelve a
     "registrado" solo en el caso simple: tiene responsable, no hay una estadía abierta en un
     hogar y no hay una postulación elegida. En los demás casos no cambia de estado: decide
     después quien la tiene a cargo o un moderador (devolución o retiro de adopción).
-    Devuelve None si la ficha ya no estaba en adopción; si no, (descartadas, volvio_a_registrado).
+    Devuelve None si la ficha ya no estaba en adopción ni en tránsito; si no,
+    (descartadas, volvio_a_registrado).
     """
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
-    if actual.estado != FichaAnimal.Estado.EN_ADOPCION:
+    if actual.estado not in ESTADOS_EN_ADOPCION:
         return None
     pendientes = list(
         actual.postulaciones.filter(estado=Postulacion.Estado.PENDIENTE).select_related("usuario")
@@ -163,7 +164,13 @@ def al_eliminar_la_publicacion(ficha, moderador):
     )
     estadia_abierta = Alojamiento.objects.filter(ficha=actual, fecha_fin_real__isnull=True).exists()
     hay_elegida = actual.postulaciones.filter(estado=Postulacion.Estado.ELEGIDA).exists()
-    vuelve = actual.responsable_id is not None and not estadia_abierta and not hay_elegida
+    # Solo vuelve una ficha en adopción: la que está en un hogar sigue su camino con el hogar.
+    vuelve = (
+        actual.estado == FichaAnimal.Estado.EN_ADOPCION
+        and actual.responsable_id is not None
+        and not estadia_abierta
+        and not hay_elegida
+    )
     if vuelve:
         cambiar_estado(actual, FichaAnimal.Estado.REGISTRADO, actor=moderador)
     nombre = actual.nombre or "La mascota"

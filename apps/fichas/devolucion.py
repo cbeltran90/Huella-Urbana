@@ -2,6 +2,7 @@
 
 from django.db import transaction
 
+from apps.moderacion.auditoria import registrar_accion
 from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar
 from apps.transito.models import Alojamiento, Postulacion
@@ -90,5 +91,10 @@ def devolver_a_registrado(ficha, moderador, *, responsable=None, contacto=""):
             "Ya no está a tu cargo: su responsable se presentó.",
             ficha=actual,
         )
+    quien = str(responsable) if responsable else f"contacto externo ({contacto})"
+    detalle = f"Postulaciones descartadas: {len(postulaciones)}."
+    if estadia is not None:
+        detalle += " Estadía en un hogar cerrada."
+    registrar_accion(moderador, actual, f"Devuelta a «registrado» con {quien}. {detalle}")
     ficha.refresh_from_db()
     return ficha

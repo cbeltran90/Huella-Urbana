@@ -42,6 +42,10 @@ def buscar_publicaciones(texto="", *, tipo="", estado=""):
     return publicaciones.order_by("-fecha", "-pk")
 
 
+# Las publicaciones del circuito de adopción: al eliminarlas se ocupa la ficha.
+TIPOS_DEL_CIRCUITO = (Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO)
+
+
 @transaction.atomic
 def eliminar_publicacion(publicacion, moderador):
     """Baja lógica de una publicación por moderación.
@@ -58,23 +62,24 @@ def eliminar_publicacion(publicacion, moderador):
     publicacion.fecha_eliminacion = timezone.now()
     publicacion.save(update_fields=["estado", "fecha_eliminacion"])
     registrar_accion(moderador, publicacion, "Publicación eliminada por moderación.")
-    if publicacion.tipo == Publicacion.Tipo.ADOPCION and publicacion.ficha_id:
+    if publicacion.tipo in TIPOS_DEL_CIRCUITO and publicacion.ficha_id:
         _cerrar_la_adopcion(publicacion, moderador)
     return True
 
 
 def _cerrar_la_adopcion(publicacion, moderador):
-    """La publicación eliminada era de adopción; se ocupa la ficha."""
+    """La publicación eliminada era de adopción o de tránsito; se ocupa la ficha."""
     from apps.fichas import oferta
 
     resultado = oferta.al_eliminar_la_publicacion(publicacion.ficha, moderador)
     if resultado is None:
         return
     descartadas, volvio = resultado
-    destino = "volvió a «registrado»" if volvio else "sigue en adopción"
+    circuito = "tránsito" if publicacion.tipo == Publicacion.Tipo.TRANSITO else "adopción"
+    destino = "volvió a «registrado»" if volvio else f"sigue en {circuito}"
     registrar_accion(
         moderador,
         publicacion.ficha,
-        f"Se eliminó su publicación de adopción: la ficha {destino}. "
+        f"Se eliminó su publicación de {circuito}: la ficha {destino}. "
         f"Postulaciones pendientes descartadas: {descartadas}.",
     )
