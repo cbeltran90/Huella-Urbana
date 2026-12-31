@@ -8,6 +8,7 @@ from model_bakery import baker
 from apps.adopcion.models import Adopcion
 from apps.fichas import oferta
 from apps.fichas.models import FichaAnimal
+from apps.imagenes.models import Fotografia
 from apps.notificaciones.models import Notificacion
 from apps.publicaciones import ubicacion
 from apps.publicaciones.models import Publicacion
@@ -22,9 +23,11 @@ Estado = FichaAnimal.Estado
 
 @pytest.fixture
 def registrada(ana):
-    return baker.make(
+    ficha = baker.make(
         FichaAnimal, especie="perro", nombre="Rex", responsable=ana, estado=Estado.REGISTRADO
     )
+    baker.make(Fotografia, ficha=ficha, archivo="fichas/registrada.jpg")
+    return ficha
 
 
 @pytest.fixture
@@ -32,6 +35,7 @@ def en_adopcion(ana, con_domicilio):
     ficha = baker.make(
         FichaAnimal, especie="perro", nombre="Rex", responsable=ana, estado=Estado.REGISTRADO
     )
+    baker.make(Fotografia, ficha=ficha, archivo="fichas/en_adopcion.jpg")
     oferta.ofrecer_en_adopcion(ficha, ana, descripcion="Es muy bueno")
     return ficha
 

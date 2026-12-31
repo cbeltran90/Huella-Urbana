@@ -4,6 +4,7 @@ from model_bakery import baker
 
 from apps.fichas import oferta
 from apps.fichas.models import FichaAnimal
+from apps.imagenes.models import Fotografia
 from apps.publicaciones import servicios
 from apps.publicaciones.forms import ExtravioForm
 from apps.publicaciones.models import Publicacion
@@ -17,7 +18,9 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def ficha(ana):
-    return baker.make(FichaAnimal, especie="perro", responsable=ana)
+    ficha = baker.make(FichaAnimal, especie="perro", responsable=ana)
+    baker.make(Fotografia, ficha=ficha, archivo="fichas/ficha.jpg")
+    return ficha
 
 
 def test_con_un_extravio_abierto_no_se_ofrece_en_adopcion(ana, ficha, con_domicilio):

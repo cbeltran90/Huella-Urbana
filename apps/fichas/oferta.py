@@ -25,6 +25,7 @@ MENSAJE_EXTRAVIO_EN_ADOPCION = (
     "Esa mascota está en adopción: cancelá la adopción antes de publicar su extravío."
 )
 MENSAJE_YA_TIENE_EXTRAVIO = "Esta mascota ya tiene un extravío publicado."
+MENSAJE_SIN_FOTO = "Para ofrecerla en adopción, subí al menos una foto de la mascota."
 # En adopción o en un hogar de tránsito: la mascota está en el circuito de adopción.
 ESTADOS_EN_ADOPCION = (FichaAnimal.Estado.EN_ADOPCION, FichaAnimal.Estado.EN_TRANSITO)
 
@@ -76,7 +77,7 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
     """La ficha pasa a "en adopción" a cargo de su responsable y se publica.
 
     La ficha queda pública. 'punto' solo hace falta si el responsable no tiene domicilio.
-    Con un extravío abierto no se puede: primero hay que cerrarlo.
+    Con un extravío abierto no se puede: primero hay que cerrarlo. Tampoco sin fotos.
     Lanza OfertaNoPermitida si no puede o falta la ubicación, y
     DomicilioInvalido (de cuentas) si el punto está fuera de la zona; no queda nada a medias.
     """
@@ -88,6 +89,8 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
         raise OfertaNoPermitida(MENSAJE_NO_PUEDE_OFRECER)
     if tiene_extravio_abierto(actual):
         raise OfertaNoPermitida(MENSAJE_CON_EXTRAVIO)
+    if not actual.fotografias.exists():
+        raise OfertaNoPermitida(MENSAJE_SIN_FOTO)
     if punto is None and ubicacion.punto_de_domicilio(actor) is None:
         raise OfertaNoPermitida(MENSAJE_FALTA_UBICACION)
     cambiar_estado(

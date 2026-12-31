@@ -9,6 +9,7 @@ from model_bakery import baker
 from apps.cuentas.models import EstadoCuenta, Rol
 from apps.fichas import oferta
 from apps.fichas.models import FichaAnimal
+from apps.imagenes.models import Fotografia
 from apps.moderacion import reportes
 from apps.moderacion import resolucion as resolucion_de_reportes
 from apps.moderacion.models import ReporteModeracion
@@ -40,6 +41,7 @@ def en_adopcion(ana, con_domicilio):
     ficha = baker.make(
         FichaAnimal, especie="perro", nombre="Rex", responsable=ana, estado=Estado.REGISTRADO
     )
+    baker.make(Fotografia, ficha=ficha, archivo="fichas/en_adopcion.jpg")
     oferta.ofrecer_en_adopcion(ficha, ana, descripcion="Es muy bueno")
     return ficha
 

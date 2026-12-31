@@ -119,11 +119,14 @@
       {% if puede_quedarse %}
         <a href="{% url 'fichas:quedarme' ficha.pk %}" class="boton-primario">Me quedo con el animal</a>
       {% endif %}
-      {% if puede_ofrecer and not ofrecer_con_extravio %}
+      {% if puede_ofrecer and not ofrecer_con_extravio and not ofrecer_sin_foto %}
         <a href="{% url 'fichas:ofrecer' ficha.pk %}" class="boton-primario">Ofrecer en adopción</a>
       {% endif %}
       {% if ofrecer_con_extravio %}
         <p class="text-sm text-suave">Para ofrecerla en adopción, cerrá primero el extravío.</p>
+      {% endif %}
+      {% if ofrecer_sin_foto %}
+        <p class="text-sm text-suave">Para ofrecerla en adopción, subí al menos una foto.</p>
       {% endif %}
       {% if puede_retirar %}
         <a href="{% url 'fichas:retirar_adopcion' ficha.pk %}"
