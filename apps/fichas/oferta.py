@@ -18,6 +18,14 @@ MENSAJE_NO_PUEDE_RETIRAR = "Solo quien ofreció la mascota puede retirarla de ad
 MENSAJE_EN_UN_HOGAR = "No se puede retirar: la mascota ya está en un hogar de tránsito."
 MENSAJE_YA_ELEGIDO = "No se puede retirar: ya se eligió a una persona."
 MENSAJE_A_LOS_POSTULANTES = "Quien la ofrecía la retiró de adopción. Gracias por tu interés."
+MENSAJE_CON_EXTRAVIO = (
+    "Esta mascota tiene un extravío abierto: cerralo antes de ofrecerla en adopción."
+)
+MENSAJE_EXTRAVIO_EN_ADOPCION = (
+    "Esa mascota está en adopción: cancelá la adopción antes de publicar su extravío."
+)
+# En adopción o en un hogar de tránsito: la mascota está en el circuito de adopción.
+ESTADOS_EN_ADOPCION = (FichaAnimal.Estado.EN_ADOPCION, FichaAnimal.Estado.EN_TRANSITO)
 
 
 class OfertaNoPermitida(ValueError):
@@ -31,6 +39,20 @@ def puede_ofrecer(usuario, ficha):
         and ficha.estado == FichaAnimal.Estado.REGISTRADO
         and not tiene_adopcion_registrada(ficha)
     )
+
+
+def esta_en_adopcion(ficha):
+    """La ficha está en adopción o en un hogar de tránsito."""
+    return ficha.estado in ESTADOS_EN_ADOPCION
+
+
+def tiene_extravio_abierto(ficha):
+    """La ficha tiene una publicación de extravío vigente."""
+    from apps.publicaciones.models import Publicacion
+
+    return ficha.publicaciones.filter(
+        tipo=Publicacion.Tipo.EXTRAVIO, estado=Publicacion.Estado.VIGENTE
+    ).exists()
 
 
 def motivo_para_no_retirar(usuario, ficha):
@@ -53,6 +75,7 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
     """La ficha pasa a "en adopción" a cargo de su responsable y se publica.
 
     La ficha queda pública. 'punto' solo hace falta si el responsable no tiene domicilio.
+    Con un extravío abierto no se puede: primero hay que cerrarlo.
     Lanza OfertaNoPermitida si no puede o falta la ubicación, y
     DomicilioInvalido (de cuentas) si el punto está fuera de la zona; no queda nada a medias.
     """
@@ -62,6 +85,8 @@ def ofrecer_en_adopcion(ficha, actor, *, punto=None, descripcion="", telefono_vi
     actual = FichaAnimal.objects.select_for_update().get(pk=ficha.pk)
     if not puede_ofrecer(actor, actual):
         raise OfertaNoPermitida(MENSAJE_NO_PUEDE_OFRECER)
+    if tiene_extravio_abierto(actual):
+        raise OfertaNoPermitida(MENSAJE_CON_EXTRAVIO)
     if punto is None and ubicacion.punto_de_domicilio(actor) is None:
         raise OfertaNoPermitida(MENSAJE_FALTA_UBICACION)
     cambiar_estado(

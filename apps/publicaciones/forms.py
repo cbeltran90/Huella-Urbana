@@ -3,6 +3,7 @@ from django.core.validators import RegexValidator
 
 from apps.core.filtros import NoOfensivo
 from apps.cuentas import geo
+from apps.fichas import oferta
 from apps.fichas.forms import (
     CLASE_CAMPO,
     CLASE_CASILLA,
@@ -93,6 +94,8 @@ class ExtravioForm(forms.Form):
 
     def clean(self):
         datos = super().clean()
+        if datos.get("ficha") and oferta.esta_en_adopcion(datos["ficha"]):
+            self.add_error("ficha", oferta.MENSAJE_EXTRAVIO_EN_ADOPCION)
         if not datos.get("ficha"):
             if not datos.get("especie") and "especie" not in self.errors:
                 self.add_error("especie", MENSAJE_ESPECIE)
