@@ -100,6 +100,13 @@ def test_un_filtro_que_no_existe_muestra_todos(client, moderador, datos):
     assert listar(client, motivo="inventado") == ["Bruno", "Toto", "Mora"]
 
 
+def test_los_textos_hablan_de_mascotas(client, moderador, datos):
+    contenido = client.get(reverse("panel:alojamientos")).content.decode()
+
+    assert "Mascotas que están o estuvieron en un hogar de tránsito." in contenido
+    assert "Mascota u hogar" in contenido
+
+
 def test_muestra_el_cierre_y_las_extensiones(client, moderador, datos):
     contenido = client.get(reverse("panel:alojamientos"), {"q": "mora"}).content.decode()
 

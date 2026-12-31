@@ -280,7 +280,7 @@ class PerfilAdoptante(models.Model):
         related_name="perfil_adoptante",
     )
     experiencia_previa = models.TextField(
-        "experiencia previa con animales", max_length=MAX_EXPERIENCIA_PREVIA
+        "experiencia previa con mascotas", max_length=MAX_EXPERIENCIA_PREVIA
     )
 
     class Meta:

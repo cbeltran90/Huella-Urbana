@@ -33,9 +33,9 @@ class PerfilTransitoForm(forms.Form):
         required=False,
         error_messages={"invalid": "Indicá la cantidad de días con un número"},
     )
-    acepta_medicacion = forms.BooleanField(label="Acepto animales con medicación", required=False)
+    acepta_medicacion = forms.BooleanField(label="Acepto mascotas con medicación", required=False)
     acepta_conducta = forms.BooleanField(
-        label="Acepto animales con problemas de conducta", required=False
+        label="Acepto mascotas con problemas de conducta", required=False
     )
     disponibilidad = forms.TypedChoiceField(
         label="Disponibilidad",
@@ -102,7 +102,7 @@ class FiltroHogaresForm(forms.Form):
 class FiltroAlojamientosForm(forms.Form):
     """Filtros del listado de alojamientos del panel. Todos son opcionales."""
 
-    q = forms.CharField(label="Animal u hogar", required=False, max_length=150)
+    q = forms.CharField(label="Mascota u hogar", required=False, max_length=150)
     estado = forms.ChoiceField(
         label="Estado",
         required=False,
@@ -118,7 +118,7 @@ class FiltroAlojamientosForm(forms.Form):
 class FiltroPostulacionesForm(forms.Form):
     """Filtros del listado de postulaciones del panel. Todos son opcionales."""
 
-    q = forms.CharField(label="Animal o postulante", required=False, max_length=150)
+    q = forms.CharField(label="Mascota o postulante", required=False, max_length=150)
     tipo = forms.ChoiceField(
         label="Tipo", required=False, choices=[("", "Todos los tipos"), *Postulacion.Tipo.choices]
     )

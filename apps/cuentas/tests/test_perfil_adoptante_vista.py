@@ -100,6 +100,7 @@ def test_con_el_hogar_completo_lo_muestra(client, ana_con_hogar):
 
     assert respuesta.context["hogar_completo"] is True
     assert "Casa" in respuesta.content.decode()
+    assert "Experiencia previa con mascotas" in respuesta.content.decode()
 
 
 @pytest.mark.django_db

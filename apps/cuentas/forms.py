@@ -272,7 +272,7 @@ class PerfilAdoptanteForm(forms.Form):
     """
 
     experiencia_previa = forms.CharField(
-        label="Experiencia previa con animales",
+        label="Experiencia previa con mascotas",
         required=False,
         max_length=servicios.MAX_EXPERIENCIA_PREVIA,
         widget=forms.Textarea,

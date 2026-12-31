@@ -158,7 +158,7 @@ PERSONAS = {
         "Marcos Villalba",
         "jose_hernandez",
         sancion=Sancion.Tipo.PERMANENTE,
-        motivo="Publicó varias veces avisos falsos para vender animales.",
+        motivo="Publicó varias veces avisos falsos para vender mascotas.",
     ),
 }
 

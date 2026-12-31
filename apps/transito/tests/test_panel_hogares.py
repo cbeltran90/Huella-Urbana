@@ -91,7 +91,8 @@ def test_el_detalle_muestra_el_perfil_y_los_animales(client, moderador, hogares)
     contenido = respuesta.content.decode()
     assert "Perro, Gato" in contenido
     assert "Bruno" in contenido
-    assert "No se puede retirar el rol mientras tenga animales a su cargo." in contenido
+    assert "Mascotas que aloja hoy" in contenido
+    assert "No se puede retirar el rol mientras tenga mascotas a su cargo." in contenido
     assert reverse("panel:retirar_rol", args=[hogares["lucia"].pk]) not in contenido
 
 

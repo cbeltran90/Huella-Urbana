@@ -361,7 +361,7 @@ def confirmar_cambio_correo(token):
     return usuario
 
 
-ETIQUETA_EXPERIENCIA = "Experiencia previa con animales"
+ETIQUETA_EXPERIENCIA = "Experiencia previa con mascotas"
 MENSAJE_EXPERIENCIA_LARGA = (
     f"La experiencia previa admite hasta {MAX_EXPERIENCIA_PREVIA} caracteres"
 )

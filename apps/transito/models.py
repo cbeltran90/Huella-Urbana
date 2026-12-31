@@ -29,9 +29,9 @@ class PerfilTransito(models.Model):
         "tamaño máximo", max_length=20, choices=FichaAnimal.Tamano.choices
     )
     duracion_maxima_dias = models.PositiveSmallIntegerField("duración máxima (días)")
-    acepta_medicacion = models.BooleanField("acepta animales con medicación", default=False)
+    acepta_medicacion = models.BooleanField("acepta mascotas con medicación", default=False)
     acepta_conducta = models.BooleanField(
-        "acepta animales con problemas de conducta", default=False
+        "acepta mascotas con problemas de conducta", default=False
     )
     # True: disponible. False: en pausa hasta "pausa_hasta".
     disponibilidad = models.BooleanField("disponible", default=True)
@@ -90,7 +90,7 @@ class Alojamiento(models.Model):
                 fields=["ficha"],
                 condition=models.Q(fecha_fin_real__isnull=True),
                 name="alojamiento_uno_abierto_por_ficha",
-                violation_error_message="El animal ya está alojado en un hogar.",
+                violation_error_message="La mascota ya está alojada en un hogar.",
             ),
         ]
 
@@ -136,7 +136,7 @@ class Postulacion(models.Model):
                 fields=["ficha", "usuario"],
                 condition=models.Q(estado__in=["pendiente", "elegida"]),
                 name="postulacion_una_activa_por_ficha_y_usuario",
-                violation_error_message="Ya tenés una postulación activa para este animal.",
+                violation_error_message="Ya tenés una postulación activa para esta mascota.",
             ),
         ]
 

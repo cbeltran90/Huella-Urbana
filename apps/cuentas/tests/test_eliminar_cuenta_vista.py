@@ -70,6 +70,7 @@ def test_la_pantalla_dice_que_fotos_y_fichas_se_conservan(client, ana):
     contenido = client.get(url()).content.decode()
 
     assert "Las fotografías de tus avistamientos" in contenido
+    assert "como la de una mascota que encontraste" in contenido
     assert "pasaron por un tránsito o una adopción" in contenido
     assert "Las fotografías y descripciones de tus publicaciones" not in contenido
 
