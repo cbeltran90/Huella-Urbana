@@ -131,12 +131,36 @@ def crear_ficha(usuario, datos):
     )
 
 
+# Lo que las publicaciones copian de la ficha al crearse.
+COPIADOS_A_LA_PUBLICACION = ("especie", "tamano", "raza", "color")
+
+
+def _actualizar_publicaciones(ficha, campos):
+    """Las publicaciones vigentes de la ficha repiten estos datos: se mantienen al día.
+
+    Los filtros del mapa y de los listados usan los datos de la publicación; si no se
+    actualizaran, mostrarían los de antes de editar la ficha. Las resueltas son historia.
+    """
+    from apps.publicaciones.models import Publicacion
+
+    cambios = {
+        campo: getattr(ficha, campo) for campo in COPIADOS_A_LA_PUBLICACION if campo in campos
+    }
+    if cambios:
+        ficha.publicaciones.filter(estado=Publicacion.Estado.VIGENTE).update(**cambios)
+
+
 def editar_ficha(ficha, datos):
-    """Edición: solo se tocan los campos de CAMPOS_EDITABLES."""
+    """Edición: solo se tocan los campos de CAMPOS_EDITABLES.
+
+    Las publicaciones vigentes de la ficha reciben los datos que copian (especie, tamaño, raza y
+    color).
+    """
     campos = [campo for campo in CAMPOS_EDITABLES if campo in datos]
     for campo in campos:
         setattr(ficha, campo, datos[campo])
     ficha.save(update_fields=campos)
+    _actualizar_publicaciones(ficha, campos)
     return _buscar_duplicados(ficha)
 
 
