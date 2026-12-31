@@ -47,8 +47,8 @@ def avisar_hogares_compatibles(publicacion):
 def avisar_busquedas(ficha):
     """CU-32: ya guardado todo, avisa a quienes buscan un animal así.
 
-    Lo hace el módulo de búsquedas guardadas (relevo.avisar_busquedas); mientras no exista, no
-    hace nada. Si falla, la publicación ya quedó.
+    Lo hace el módulo de búsquedas guardadas (relevo.avisar_busquedas), ya guardado todo.
+    Si falla, la publicación ya quedó.
     """
     from apps.transito import relevo  # se importa acá para evitar ciclos entre las apps
 

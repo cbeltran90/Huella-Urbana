@@ -188,28 +188,17 @@ def test_editar_con_texto_ofensivo_no_cambia_nada(entrar, ana):
     assert ficha.nombre == "Viejo"
 
 
-def test_la_fusion_sigue_andando_sin_modelo_de_favoritos(ana):
+def test_los_favoritos_de_la_sobrante_pasan_a_la_principal_sin_repetirse(ana, beto):
+    from apps.favoritos.models import Favorito
+
     principal = hacer_ficha(responsable=ana)
     sobrante = hacer_ficha(responsable=ana)
+    baker.make(Favorito, usuario=ana, ficha=principal)
+    baker.make(Favorito, usuario=ana, ficha=sobrante)
+    baker.make(Favorito, usuario=beto, ficha=sobrante)
 
-    assert fusionar_fichas(principal, sobrante) == principal
+    fusionar_fichas(principal, sobrante)
 
-
-def test_los_favoritos_de_la_sobrante_pasan_a_la_principal_sin_repetirse(ana, beto, monkeypatch):
-    from apps.fichas import fusion
-    from apps.notificaciones.models import Notificacion
-
-    # Notificacion tiene "usuario" y "ficha", como Favorito: sirve para probar el movimiento.
-    monkeypatch.setattr(fusion, "_modelo_de_favoritos", lambda: Notificacion)
-    principal = hacer_ficha(responsable=ana)
-    sobrante = hacer_ficha(responsable=ana)
-    baker.make(Notificacion, usuario=ana, ficha=principal)
-    baker.make(Notificacion, usuario=ana, ficha=sobrante)
-    baker.make(Notificacion, usuario=beto, ficha=sobrante)
-
-    fusion._mover_favoritos(principal, sobrante)
-
-    assert Notificacion.objects.filter(ficha=sobrante).count() == 0
-    assert sorted(
-        Notificacion.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
-    ) == sorted([ana.pk, beto.pk])
+    assert Favorito.objects.filter(ficha=sobrante).count() == 0
+    quienes = Favorito.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
+    assert sorted(quienes) == sorted([ana.pk, beto.pk])

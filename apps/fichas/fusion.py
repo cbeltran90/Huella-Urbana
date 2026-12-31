@@ -1,6 +1,5 @@
 """Fusión de dos fichas que son el mismo animal (confirmación de coincidencia)."""
 
-from django.apps import apps as django_apps
 from django.db import transaction
 from django.utils import timezone
 
@@ -102,26 +101,11 @@ def fusionar_fichas(principal, sobrante):
     return principal
 
 
-def _modelo_de_favoritos():
-    """El modelo `Favorito`, o None mientras no exista."""
-    for modelo in django_apps.get_models():
-        if modelo.__name__ == "Favorito":
-            return modelo
-    return None
-
-
 def _mover_favoritos(principal, sobrante):
     """Los favoritos de la sobrante pasan a la principal, sin repetir a quien ya la tenía."""
-    modelo = _modelo_de_favoritos()
-    if modelo is None:
-        return
-    campos = {campo.name for campo in modelo._meta.get_fields()}
-    if "ficha" not in campos:
-        return
-    favoritos = modelo.objects.filter(ficha=sobrante)
-    if "usuario" in campos:
-        ya_la_tienen = list(
-            modelo.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
-        )
-        favoritos.filter(usuario_id__in=ya_la_tienen).delete()
+    from apps.favoritos.models import Favorito
+
+    ya_la_tienen = Favorito.objects.filter(ficha=principal).values_list("usuario_id", flat=True)
+    favoritos = Favorito.objects.filter(ficha=sobrante)
+    favoritos.filter(usuario_id__in=list(ya_la_tienen)).delete()
     favoritos.update(ficha=principal)

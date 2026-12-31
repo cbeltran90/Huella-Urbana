@@ -113,13 +113,43 @@ def como_se_retira(publicacion, usuario):
     "resolver": un extravío o un hallazgo se retira cerrando su caso.
     "moderador": el caso es de una ficha sin responsable y solo lo cierra un moderador.
     "ficha": adopción y tránsito no se retiran desde acá; siguen el estado de la ficha.
+    "suelta": el extravío o el hallazgo quedó sin ficha; su autor lo retira directamente.
     """
     if publicacion.tipo in (Publicacion.Tipo.ADOPCION, Publicacion.Tipo.TRANSITO):
         return "ficha"
     if avistamientos.es_avistamiento(publicacion):  # 4C: se retira cerrándolo
         return "cerrar" if avistamientos.puede_cerrar(publicacion, usuario) else None
-    if publicacion.tipo not in TIPOS_PERDIDOS or publicacion.ficha is None:
+    if publicacion.tipo not in TIPOS_PERDIDOS:
         return None
+    if publicacion.ficha is None:
+        return "suelta" if puede_retirar_suelta(publicacion, usuario) else None
     if puede_resolver(usuario, publicacion.ficha):
         return "resolver"
     return "moderador"
+
+
+def es_suelta(publicacion):
+    """Un extravío o un hallazgo vigente que quedó sin ficha (se desvinculó o la ficha se dio
+    de baja): no hay caso que cerrar, solo la publicación."""
+    return (
+        publicacion.tipo in TIPOS_PERDIDOS
+        and publicacion.ficha_id is None
+        and publicacion.estado == Publicacion.Estado.VIGENTE
+    )
+
+
+def puede_retirar_suelta(publicacion, usuario):
+    """Su autor o un moderador."""
+    return bool(
+        usuario.is_authenticated
+        and es_suelta(publicacion)
+        and (publicacion.autor_id == usuario.pk or es_moderador(usuario))
+    )
+
+
+def retirar_suelta(publicacion, usuario):
+    """La publicación sin ficha pasa a resuelta. Lanza PermissionError si no puede."""
+    if not puede_retirar_suelta(publicacion, usuario):
+        raise PermissionError("No podés retirar esta publicación.")
+    publicacion.estado = Publicacion.Estado.RESUELTA
+    publicacion.save(update_fields=["estado"])
