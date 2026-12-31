@@ -63,6 +63,13 @@ def test_lista_todas_de_la_mas_nueva_a_la_mas_vieja(client, moderador, datos):
     assert listar(client) == [("Mora", "Lucia"), ("Bruno", "Lucia"), ("Bruno", "Ana")]
 
 
+def test_los_textos_hablan_de_mascotas(client, moderador, datos):
+    contenido = client.get(reverse("panel:postulaciones")).content.decode()
+
+    assert "Postulaciones para alojar o adoptar una mascota." in contenido
+    assert "Mascota o postulante" in contenido
+
+
 def test_filtra_por_tipo(client, moderador, datos):
     assert listar(client, tipo=Postulacion.Tipo.ADOPCION) == [("Bruno", "Ana")]
 

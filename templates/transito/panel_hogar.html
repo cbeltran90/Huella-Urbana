@@ -55,7 +55,7 @@
         {{ nivel }} ({{ puntos }} puntos)
       </dd>
     </dl>
-    <h2 class="mt-6 text-lg font-semibold">Animales que aloja hoy</h2>
+    <h2 class="mt-6 text-lg font-semibold">Mascotas que aloja hoy</h2>
     {% if alojamientos %}
       <ul class="mt-2 divide-y divide-borde">
         {% for alojamiento in alojamientos %}
@@ -69,14 +69,14 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="mt-2 text-suave">No aloja animales en este momento.</p>
+      <p class="mt-2 text-suave">No aloja mascotas en este momento.</p>
     {% endif %}
     <a href="{% url 'panel:alojamientos' %}?q={{ perfil.usuario.email|urlencode }}"
        class="mt-2 inline-flex min-h-11 items-center text-sm underline">Ver todos sus alojamientos</a>
     {% if perfil.activo %}
       <h2 class="mt-6 text-lg font-semibold">Retirar el rol</h2>
       {% if alojamientos %}
-        <p class="mt-2 text-sm text-suave">No se puede retirar el rol mientras tenga animales a su cargo.</p>
+        <p class="mt-2 text-sm text-suave">No se puede retirar el rol mientras tenga mascotas a su cargo.</p>
       {% else %}
         <p class="mt-2 text-sm text-suave">El perfil se desactiva y sus datos quedan guardados.</p>
         <a href="{% url 'panel:retirar_rol' perfil.pk %}"
