@@ -251,7 +251,7 @@ CONSTANCE_CONFIG = {
     ),
     "DIAS_PUBLICAR_VENCIMIENTO": (
         5,
-        "Días antes del fin de un tránsito para publicar el animal en adopción (CU-57)",
+        "Días antes del fin de un tránsito para publicar la mascota en adopción (CU-57)",
         "dias",
     ),
     "RADIO_DOMICILIO_METROS": (

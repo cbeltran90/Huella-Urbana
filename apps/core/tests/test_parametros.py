@@ -70,3 +70,7 @@ def test_todo_parametro_declara_su_rango():
         if len(opciones) != 3 or opciones[2] not in ajustes.ADDITIONAL_FIELDS
     ]
     assert sin_rango == []
+
+
+def test_la_ayuda_del_vencimiento_habla_de_la_mascota():
+    assert "publicar la mascota en adopción" in ajustes.CONFIG["DIAS_PUBLICAR_VENCIMIENTO"][1]
