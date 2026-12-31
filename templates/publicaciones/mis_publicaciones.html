@@ -23,6 +23,9 @@
               {% if retiro == "resolver" %}
                 <a href="{% url 'publicaciones:resolver_caso' publicacion.ficha.pk %}"
                    class="inline-block min-h-11 py-2 underline">Retirar</a>
+              {% elif retiro == "suelta" %}
+                <a href="{% url 'publicaciones:retirar_suelta' publicacion.pk %}"
+                   class="inline-block min-h-11 py-2 underline">Retirar</a>
               {% elif retiro == "cerrar" %}
                 <form method="post"
                       action="{% url 'publicaciones:cerrar_avistamiento' publicacion.pk %}">

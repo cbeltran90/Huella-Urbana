@@ -86,6 +86,11 @@
         <button type="submit" class="boton-secundario mt-2">Crear una ficha nueva</button>
       </form>
     {% endif %}
+    {% if puede_retirar_suelta %}
+      <p class="mt-4 text-sm text-suave">Sin ficha, la publicación se retira desde acá.</p>
+      <a href="{% url 'publicaciones:retirar_suelta' publicacion.pk %}"
+         class="boton-secundario mt-2">Retirar publicación</a>
+    {% endif %}
     {% if puede_desvincular %}
       <a href="{% url 'publicaciones:desvincular' publicacion.pk %}"
          class="boton-secundario mt-4">Desvincular de la ficha</a>

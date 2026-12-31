@@ -102,6 +102,7 @@ def detalle(request, pk):
         "puede_urgente": urgente.puede_marcar(request.user, publicacion),
         "punto": {"lat": publicacion.ubicacion.y, "lng": publicacion.ubicacion.x},
         "puede_crear_ficha": vinculacion.puede_crear_ficha(publicacion, request.user),
+        "puede_retirar_suelta": resolucion.puede_retirar_suelta(publicacion, request.user),
         "ficha_visible": bool(publicacion.ficha and puede_ver(request.user, publicacion.ficha)),
     }
     contexto["puede_cerrar"] = avistamientos.puede_cerrar(publicacion, request.user)
@@ -363,6 +364,20 @@ def resolver_caso(request, pk):
     volver = _volver_desde(request.user, ficha)
     if request.method == "POST":  # sin POST (o si cancela) no se cambia nada
         resolucion.resolver_caso(ficha, request.user)
+        return redirect(volver)
+    return render(request, "publicaciones/resolver_caso_confirmar.html", {"volver": volver})
+
+
+@login_required
+@cuenta_habilitada
+def retirar_suelta(request, pk):
+    """Retira una publicación que quedó sin ficha, después de pedir confirmación."""
+    publicacion = get_object_or_404(Publicacion, pk=pk)
+    if not resolucion.puede_retirar_suelta(publicacion, request.user):
+        raise PermissionDenied
+    volver = reverse("publicaciones:mis_publicaciones")
+    if request.method == "POST":  # sin POST (o si cancela) no se cambia nada
+        resolucion.retirar_suelta(publicacion, request.user)
         return redirect(volver)
     return render(request, "publicaciones/resolver_caso_confirmar.html", {"volver": volver})
 
