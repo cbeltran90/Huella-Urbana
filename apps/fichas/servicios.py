@@ -186,8 +186,14 @@ def quitar_fotografias(ficha, ids):
     return len(a_quitar)
 
 
+@transaction.atomic
 def dar_de_baja(ficha):
-    """Borra la ficha. Quien llama ya comprobó "permisos.puede_dar_de_baja"."""
+    """Borra la ficha. Quien llama ya comprobó "permisos.puede_dar_de_baja".
+
+    También borra las fichas que se habían fusionado en ella: quedaban solo como rastro y, sin
+    la principal, reaparecían como fichas sueltas y sin fotos.
+    """
+    ficha.fusionadas.all().delete()
     ficha.delete()
 
 
