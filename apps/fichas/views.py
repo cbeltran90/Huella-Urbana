@@ -109,6 +109,10 @@ def ficha_detalle(request, pk):
         "ofrecer_con_extravio": oferta.puede_ofrecer(request.user, ficha)
         and oferta.tiene_extravio_abierto(ficha)
         and not suspendido,
+        "ofrecer_sin_foto": oferta.puede_ofrecer(request.user, ficha)
+        and not oferta.tiene_extravio_abierto(ficha)
+        and not ficha.fotografias.exists()
+        and not suspendido,
         "puede_retirar": oferta.puede_retirar(request.user, ficha) and not suspendido,
     }
     return render(request, "fichas/ficha_detalle.html", contexto)

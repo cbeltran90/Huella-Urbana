@@ -8,6 +8,7 @@ from model_bakery import baker
 
 from apps.fichas import ausencia, oferta
 from apps.fichas.models import FichaAnimal
+from apps.imagenes.models import Fotografia
 from apps.publicaciones import servicios
 from apps.publicaciones.models import Publicacion
 from apps.transito import relevo
@@ -83,6 +84,7 @@ def test_ofrecer_en_adopcion_avisa_a_las_busquedas(
     ficha = baker.make(
         FichaAnimal, especie="perro", nombre="Rex", responsable=ana, estado=Estado.REGISTRADO
     )
+    baker.make(Fotografia, ficha=ficha, archivo="fichas/rex.jpg")
 
     with mock.patch.object(relevo, "avisar_busquedas") as avisar:
         with django_capture_on_commit_callbacks(execute=True):
