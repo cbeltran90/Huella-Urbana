@@ -23,12 +23,14 @@ CAMPOS_MODIFICABLES = frozenset(
     }
 )
 
-# Al volver a "registrado" la ficha vuelve a tener responsable: nadie la tiene "a cargo" y deja
-# de correr el plazo de ausencia. Lo que pida quien llama manda; "es_privada" no se toca.
+# Al volver a "registrado" la ficha vuelve a tener responsable: nadie la tiene "a cargo", deja
+# de correr el plazo de ausencia y sale del circuito de adopción, así que vuelve a ser privada
+# (para su dueño o su adoptante). Lo que pida quien llama manda.
 LIMPIEZA_AL_REGISTRAR = {
     "cuidador": None,
     "cuidador_contacto": "",
     "sin_responsable_desde": None,
+    "es_privada": True,
 }
 
 

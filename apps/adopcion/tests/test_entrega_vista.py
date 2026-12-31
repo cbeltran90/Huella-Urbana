@@ -47,15 +47,16 @@ def test_pide_confirmar_la_entrega(entrar, ana, beto):
     assert ficha.estado == FichaAnimal.Estado.EN_ADOPCION
 
 
-def test_al_confirmar_vuelve_a_la_ficha_adoptada(entrar, ana, beto):
+def test_al_confirmar_la_ficha_pasa_a_ser_privada_del_adoptante(entrar, ana, beto):
     ficha = hacer_ficha(cuidador=beto)
     elegir(ficha, ana)
 
     respuesta = entrar(beto).post(concretar(ficha))
 
-    assert respuesta.url == f"{reverse('fichas:detalle', args=[ficha.pk])}?adoptada=1"
+    # Quien la entregó ya no la ve: la ficha es privada del adoptante.
+    assert respuesta.url == reverse("publicaciones:disponibles")
     ficha.refresh_from_db()
-    assert ficha.responsable == ana
+    assert (ficha.responsable, ficha.es_privada) == (ana, True)
 
 
 def test_si_ya_no_puede_ver_la_ficha_va_a_los_disponibles(entrar, ana, beto):
