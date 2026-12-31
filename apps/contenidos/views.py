@@ -3,6 +3,7 @@
 from functools import wraps
 from urllib.parse import urlencode
 
+from django.contrib.admin.models import ADDITION, CHANGE, DELETION
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import HttpResponse
@@ -11,6 +12,7 @@ from django.urls import reverse
 
 from apps.cuentas.decoradores import cuenta_habilitada
 from apps.cuentas.moderacion import puede_moderar
+from apps.moderacion.auditoria import registrar_accion
 
 from . import calendario, caniles, novedades
 from .forms import AlertaForm, ContactoForm, EstadoCanilForm, NovedadForm
@@ -92,7 +94,14 @@ def editar_contacto(request, pk=None):
     datos = request.POST if request.method == "POST" else None
     form = ContactoForm(datos, instance=contacto)
     if form.is_valid():
+        es_nuevo = contacto is None
         form.save()
+        registrar_accion(
+            request.user,
+            form.instance,
+            "Contacto útil agregado." if es_nuevo else "Contacto útil modificado.",
+            ADDITION if es_nuevo else CHANGE,
+        )
         return _volver_al_directorio("guardado")
     contexto = {"form": form, "contacto": contacto}
     return render(request, "contenidos/editar_contacto.html", contexto)
@@ -103,6 +112,7 @@ def eliminar_contacto(request, pk):
     """Elimina una entrada: GET pregunta, POST elimina."""
     contacto = get_object_or_404(ContactoUtil, pk=pk)
     if request.method == "POST":
+        registrar_accion(request.user, contacto, "Contacto útil eliminado.", DELETION)
         contacto.delete()
         return _volver_al_directorio("eliminado")
     return render(request, "contenidos/eliminar_contacto.html", {"contacto": contacto})
