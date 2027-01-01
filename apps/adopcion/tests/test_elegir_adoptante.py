@@ -188,6 +188,7 @@ def test_las_dudas_se_cuentan_a_quien_elige(ana):
     postulacion = postular(hacer_ficha(), con_perfil(ana, hay_ninos=True, mascotas_propias=1))
 
     assert eleccion.dudas_de(postulacion) == [eleccion.DUDA_NINOS, eleccion.DUDA_ANIMALES]
+    assert "otras mascotas" in eleccion.DUDA_ANIMALES
 
 
 def test_sin_dudas_si_la_ficha_dice_que_se_lleva_bien(ana):

@@ -138,6 +138,7 @@ def test_avisa_si_hay_mascotas_y_no_sabemos_si_se_lleva_bien_con_otros(ana):
     advertencias = postulaciones.advertencias_de_postulacion(ana, hacer_ficha())
 
     assert advertencias == [postulaciones.MOTIVO_ANIMALES]
+    assert "otras mascotas" in postulaciones.MOTIVO_ANIMALES
 
 
 def test_sin_avisos_si_la_ficha_dice_que_se_lleva_bien(ana):

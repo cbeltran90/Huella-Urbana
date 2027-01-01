@@ -18,7 +18,7 @@ MENSAJE_AL_ELEGIDO = "Pronto se van a comunicar con vos para coordinar la entreg
 MENSAJE_AL_ELEGIDO_CON_TELEFONO = "Para coordinar la entrega, escribile al {telefono}."
 MENSAJE_A_LOS_DEMAS = "Gracias por tu interés. Hay otras mascotas que te están esperando."
 DUDA_NINOS = "En el hogar viven niños y no sabemos si esta mascota se lleva bien con ellos."
-DUDA_ANIMALES = "El hogar ya tiene mascotas y no sabemos si esta se lleva bien con otros animales."
+DUDA_ANIMALES = "El hogar ya tiene mascotas y no sabemos si esta se lleva bien con otras mascotas."
 
 
 class EleccionNoPermitida(ValueError):

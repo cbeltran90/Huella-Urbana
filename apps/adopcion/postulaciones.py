@@ -27,7 +27,7 @@ MENSAJE_ES_RESPONSABLE = "No podés postularte para adoptar a tu propia mascota.
 MENSAJE_YA_POSTULADO = "Ya te postulaste para esta mascota."
 MENSAJE_YA_HAY_ADOPTANTE = "Esta mascota ya tiene quien la adopte."
 MOTIVO_NINOS = "En tu hogar hay niños y no sabemos si esta mascota se lleva bien con ellos."
-MOTIVO_ANIMALES = "Tenés mascotas y no sabemos si esta mascota se lleva bien con otros animales."
+MOTIVO_ANIMALES = "Tenés mascotas y no sabemos si esta se lleva bien con otras mascotas."
 MENSAJE_AVISO = "Alguien quiere darle un hogar."
 
 
