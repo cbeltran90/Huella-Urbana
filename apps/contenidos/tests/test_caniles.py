@@ -64,3 +64,10 @@ def test_rechaza_los_valores_invalidos(campo, valor):
 
     assert not form.is_valid()
     assert form.errors[campo] == ["Ingresá un número entero entre 0 y 999"]
+
+
+def test_el_formulario_habla_de_mascotas():
+    form = EstadoCanilForm()
+
+    assert form.fields["animales_en_adopcion"].label == "Mascotas en adopción"
+    assert form.fields["capacidad_recibir"].label == "Mascotas que pueden recibir"

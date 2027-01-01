@@ -17,7 +17,7 @@ class EstadoCanil(models.Model):
         on_delete=models.SET_NULL,  # la cuenta puede eliminarse
         related_name="+",
     )
-    animales_en_adopcion = models.PositiveSmallIntegerField("animales en adopción")
+    animales_en_adopcion = models.PositiveSmallIntegerField("mascotas en adopción")
     # Cuántos animales más pueden recibir.
     capacidad_recibir = models.PositiveSmallIntegerField("capacidad de recibir")
     fecha = models.DateTimeField(default=timezone.now)
