@@ -1,6 +1,7 @@
 import pytest
 from model_bakery import baker
 
+from apps.adopcion.models import Adopcion, Devolucion
 from apps.cuentas import eliminacion as eliminacion_cuenta
 from apps.fichas import eliminacion
 from apps.fichas.models import FichaAnimal
@@ -47,6 +48,19 @@ def test_se_conservan_las_fichas_con_historial(ana, monkeypatch):
     assert FichaAnimal.objects.count() == 1
     assert adoptada.responsable == ana
     assert ana.estado_cuenta == "eliminada"  # la ficha puede mostrar "usuario eliminado"
+
+
+def test_una_ficha_con_una_fusionada_con_adopcion_devuelta_se_conserva_sin_error(ana, beto):
+    principal = _ficha(ana)
+    fusionada = baker.make(
+        FichaAnimal, estado=FichaAnimal.Estado.REGISTRADO, fusionada_en=principal
+    )
+    baker.make(Devolucion, adopcion=baker.make(Adopcion, ficha=fusionada, adoptante=beto))
+
+    eliminacion_cuenta.eliminar_cuenta(ana)
+
+    assert FichaAnimal.objects.filter(pk=principal.pk).exists()
+    assert FichaAnimal.objects.filter(pk=fusionada.pk).exists()
 
 
 def test_una_ficha_que_estuvo_en_transito_se_conserva_sin_error(ana, beto):
