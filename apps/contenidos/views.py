@@ -140,8 +140,22 @@ def ver_novedad(request, pk):
         "contenido": contenido,
         "enlace_google": calendario.enlace_google(contenido) if se_agenda else "",
         "publicada": request.GET.get("publicada") == "1",
+        "puede_finalizar": novedades.puede_finalizar(request.user, contenido),
+        "finalizada": request.GET.get("finalizada") == "1",
     }
     return render(request, "contenidos/novedad.html", contexto)
+
+
+@cuenta_habilitada
+def finalizar_alerta(request, pk):
+    """Finalizar una alerta antes de su vigencia (CU-37, 4B): GET pregunta, POST finaliza."""
+    alerta = get_object_or_404(ContenidoInformativo, pk=pk, tipo=ContenidoInformativo.Tipo.ALERTA)
+    if not novedades.puede_finalizar(request.user, alerta):
+        raise PermissionDenied
+    if request.method == "POST":
+        novedades.finalizar_alerta(request.user, alerta)
+        return redirect(f"{reverse('contenidos:novedad', args=[alerta.pk])}?finalizada=1")
+    return render(request, "contenidos/finalizar_alerta.html", {"alerta": alerta})
 
 
 def agendar(request, pk):

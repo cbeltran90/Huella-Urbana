@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.admin.models import LogEntry
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.contenidos import novedades
@@ -104,3 +105,81 @@ def test_queda_en_el_registro_de_acciones(moderador):
     registro = LogEntry.objects.get(object_id=str(vigente.pk))
     assert registro.user == moderador
     assert registro.change_message == "Alerta sanitaria finalizada antes de su vigencia."
+
+
+# La pantalla
+
+BACKEND_MODELO = "django.contrib.auth.backends.ModelBackend"
+BOTON = "Finalizar alerta</a>"
+
+
+def detalle(contenido):
+    return reverse("contenidos:novedad", args=[contenido.pk])
+
+
+def finalizar(contenido):
+    return reverse("contenidos:finalizar_alerta", args=[contenido.pk])
+
+
+@pytest.fixture
+def entrar(client):
+    def _entrar(usuario):
+        client.force_login(usuario, backend=BACKEND_MODELO)
+        return client
+
+    return _entrar
+
+
+def test_quien_puede_ve_el_boton_y_los_demas_no(client, entrar, moderador, ana, refugio):
+    vigente = alerta(autor=refugio)
+
+    assert BOTON not in client.get(detalle(vigente)).content.decode()
+    assert BOTON not in entrar(ana).get(detalle(vigente)).content.decode()
+    assert BOTON in entrar(moderador).get(detalle(vigente)).content.decode()
+
+
+def test_la_confirmacion_no_cambia_nada(entrar, refugio):
+    propia = alerta(autor=refugio)
+
+    respuesta = entrar(refugio).get(finalizar(propia))
+
+    assert respuesta.status_code == 200
+    assert "Sí, finalizar" in respuesta.content.decode()
+    propia.refresh_from_db()
+    assert propia.vigencia_hasta == dia(7)
+
+
+def test_al_confirmar_deja_de_mostrarse_en_el_encabezado(entrar, refugio):
+    propia = alerta(autor=refugio)
+    cliente = entrar(refugio)
+
+    respuesta = cliente.post(finalizar(propia))
+
+    assert respuesta.status_code == 302
+    assert respuesta.url == f"{detalle(propia)}?finalizada=1"
+    html = cliente.get(respuesta.url).content.decode()
+    assert "Listo, la alerta ya no se muestra en el encabezado." in html
+    assert "Esta alerta ya no está vigente." in html
+    assert "Alerta sanitaria:" not in html
+
+
+def test_sin_permiso_no_se_finaliza(entrar, ana, refugio):
+    vigente = alerta(autor=refugio)
+
+    assert entrar(ana).post(finalizar(vigente)).status_code == 403
+    vigente.refresh_from_db()
+    assert vigente.vigencia_hasta == dia(7)
+
+
+def test_sin_sesion_va_al_ingreso(client, refugio):
+    respuesta = client.get(finalizar(alerta(autor=refugio)))
+
+    assert respuesta.status_code == 302
+    assert respuesta.url.startswith("/cuentas/ingresar/")
+
+
+def test_una_vencida_no_se_puede_finalizar(entrar, moderador):
+    vencida = alerta(vigencia_hasta=dia(-1))
+
+    assert BOTON not in entrar(moderador).get(detalle(vencida)).content.decode()
+    assert entrar(moderador).post(finalizar(vencida)).status_code == 403
