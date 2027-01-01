@@ -21,6 +21,10 @@ class Publicacion(models.Model):
         RESUELTA = "resuelta", "Resuelta"
         ELIMINADA = "eliminada", "Eliminada"  # borrado lógico por moderación
 
+    class Resultado(models.TextChoices):
+        RESUELTO = "resuelto", "Apareció o volvió con su dueño"
+        CANCELADO = "cancelado", "Cancelado (ya no se busca)"
+
     tipo = models.CharField(max_length=20, choices=Tipo.choices)
     autor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -68,6 +72,8 @@ class Publicacion(models.Model):
     derivado_al_cav = models.BooleanField(default=False)
     # Avistamientos: cuándo se cerró (CU-43).
     fecha_cierre = models.DateTimeField(null=True, blank=True)
+    # Extravíos y hallazgos: cómo terminó el caso al resolverlo (CU-14, RF3.6).
+    resultado = models.CharField(max_length=20, choices=Resultado.choices, blank=True)
 
     class Meta:
         verbose_name = "publicación"

@@ -34,16 +34,18 @@ def puede_resolver(usuario, ficha):
 
 
 @transaction.atomic
-def resolver_caso(ficha, usuario):
+def resolver_caso(ficha, usuario, resultado=Publicacion.Resultado.RESUELTO):
     """Cierra el caso: pasa a resueltas sus publicaciones de extravío y hallazgo.
 
-    Siguen vinculadas a la ficha, como parte de su historia. Devuelve cuántas se resolvieron.
+    Guarda cómo terminó (RF3.6): resuelto o cancelado. Siguen vinculadas a la ficha, como parte
+    de su historia. Devuelve cuántas se resolvieron.
     Si la ficha ya tiene a su dueño a cargo, quien la tenía se la devuelve: deja de estar a su
     cargo, como en "confirmar_dueno".
     """
     if not puede_resolver(usuario, ficha):
         raise PermissionError("No podés resolver este caso.")
-    resueltas = _cerrar(ficha)
+    _verificar_resultado(resultado)
+    resueltas = _cerrar(ficha, resultado)
     _soltar_al_cuidador(ficha)
     return resueltas
 
@@ -62,9 +64,15 @@ def _soltar_al_cuidador(ficha):
     ficha.save(update_fields=["cuidador", "cuidador_contacto"])
 
 
-def _cerrar(ficha):
-    # Fuera del alcance de la primera entrega: registrar el resultado (RF3.6).
-    return publicaciones_del_caso(ficha).update(estado=Publicacion.Estado.RESUELTA)
+def _verificar_resultado(resultado):
+    if resultado not in Publicacion.Resultado.values:
+        raise ValueError("Ese resultado no existe.")
+
+
+def _cerrar(ficha, resultado=Publicacion.Resultado.RESUELTO):
+    return publicaciones_del_caso(ficha).update(
+        estado=Publicacion.Estado.RESUELTA, resultado=resultado
+    )
 
 
 def extravios_del_caso(ficha):
@@ -147,9 +155,11 @@ def puede_retirar_suelta(publicacion, usuario):
     )
 
 
-def retirar_suelta(publicacion, usuario):
-    """La publicación sin ficha pasa a resuelta. Lanza PermissionError si no puede."""
+def retirar_suelta(publicacion, usuario, resultado=Publicacion.Resultado.RESUELTO):
+    """La publicación sin ficha pasa a resuelta, con su resultado. PermissionError si no puede."""
     if not puede_retirar_suelta(publicacion, usuario):
         raise PermissionError("No podés retirar esta publicación.")
+    _verificar_resultado(resultado)
     publicacion.estado = Publicacion.Estado.RESUELTA
-    publicacion.save(update_fields=["estado"])
+    publicacion.resultado = resultado
+    publicacion.save(update_fields=["estado", "resultado"])
