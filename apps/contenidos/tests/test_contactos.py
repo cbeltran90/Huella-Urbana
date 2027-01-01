@@ -90,8 +90,8 @@ def test_la_entrada_de_zoonosis_muestra_los_caniles(client, zoonosis):
 
     html = ver(client, crear("Zoonosis", Tipo.ZOONOSIS))
 
-    assert "Animales en adopción" in html
-    assert "Animales en adopción" not in ver(client, crear("Clínica Sur"))
+    assert "Mascotas en adopción" in html
+    assert "Mascotas en adopción" not in ver(client, crear("Clínica Sur"))
 
 
 def test_la_entrada_de_zoonosis_ofrece_actualizar_los_caniles_a_quien_puede(client, zoonosis):

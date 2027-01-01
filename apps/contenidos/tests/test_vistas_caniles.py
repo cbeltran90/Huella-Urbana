@@ -32,7 +32,7 @@ def test_cualquiera_consulta_el_ultimo_estado(client, zoonosis):
 
     assert respuesta.status_code == 200
     html = respuesta.content.decode()
-    assert "Animales en adopción" in html
+    assert "Mascotas en adopción" in html
     assert respuesta.context["estado"].animales_en_adopcion == 12
     assert reverse(ACTUALIZAR) not in html
 

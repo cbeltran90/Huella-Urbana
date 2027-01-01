@@ -37,8 +37,8 @@ def _cantidad(etiqueta):
 class EstadoCanilForm(forms.Form):
     """Las dos cantidades que publica Zoonosis (CU-38)."""
 
-    animales_en_adopcion = _cantidad("Animales en adopción")
-    capacidad_recibir = _cantidad("Animales que pueden recibir")
+    animales_en_adopcion = _cantidad("Mascotas en adopción")
+    capacidad_recibir = _cantidad("Mascotas que pueden recibir")
 
 
 class ContactoForm(forms.ModelForm):
