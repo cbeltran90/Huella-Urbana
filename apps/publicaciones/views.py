@@ -354,6 +354,25 @@ def _volver_desde(usuario, ficha):
     return reverse("publicaciones:perdidos")
 
 
+MENSAJE_SIN_RESULTADO = "Elegí cómo terminó el caso."
+
+
+def _resultado_del_pedido(request):
+    """Cómo terminó el caso, según el pedido; sin elegir, "resuelto". None si no es válido."""
+    resultado = request.POST.get("resultado") or Publicacion.Resultado.RESUELTO
+    return resultado if resultado in Publicacion.Resultado.values else None
+
+
+def _cierre(request, volver, error=""):
+    """La pantalla que pide confirmar el cierre y cómo terminó."""
+    contexto = {
+        "volver": volver,
+        "resultados": Publicacion.Resultado.choices,
+        "error": error,
+    }
+    return render(request, "publicaciones/resolver_caso_confirmar.html", contexto)
+
+
 @login_required
 @cuenta_habilitada
 def resolver_caso(request, pk):
@@ -363,9 +382,12 @@ def resolver_caso(request, pk):
         raise PermissionDenied
     volver = _volver_desde(request.user, ficha)
     if request.method == "POST":  # sin POST (o si cancela) no se cambia nada
-        resolucion.resolver_caso(ficha, request.user)
+        resultado = _resultado_del_pedido(request)
+        if resultado is None:
+            return _cierre(request, volver, MENSAJE_SIN_RESULTADO)
+        resolucion.resolver_caso(ficha, request.user, resultado)
         return redirect(volver)
-    return render(request, "publicaciones/resolver_caso_confirmar.html", {"volver": volver})
+    return _cierre(request, volver)
 
 
 @login_required
@@ -377,9 +399,12 @@ def retirar_suelta(request, pk):
         raise PermissionDenied
     volver = reverse("publicaciones:mis_publicaciones")
     if request.method == "POST":  # sin POST (o si cancela) no se cambia nada
-        resolucion.retirar_suelta(publicacion, request.user)
+        resultado = _resultado_del_pedido(request)
+        if resultado is None:
+            return _cierre(request, volver, MENSAJE_SIN_RESULTADO)
+        resolucion.retirar_suelta(publicacion, request.user, resultado)
         return redirect(volver)
-    return render(request, "publicaciones/resolver_caso_confirmar.html", {"volver": volver})
+    return _cierre(request, volver)
 
 
 @login_required

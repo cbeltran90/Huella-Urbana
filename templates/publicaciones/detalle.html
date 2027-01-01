@@ -4,7 +4,7 @@
 {% block contenido %}
   <section class="panel mx-auto max-w-lg">
     <h1 class="text-2xl font-bold">{{ publicacion.get_tipo_display }}</h1>
-    <p class="mt-1 text-sm text-suave">{{ publicacion.fecha|date:"d/m/Y H:i" }} · {{ publicacion.get_estado_display }}</p>
+    <p class="mt-1 text-sm text-suave">{{ publicacion.fecha|date:"d/m/Y H:i" }} · {{ publicacion.get_estado_display }}{% if publicacion.resultado %} · {{ publicacion.get_resultado_display }}{% endif %}</p>
     {% if publicacion.etiqueta_urgente %}
       <p class="mt-2 inline-block rounded border border-peligro px-2 py-1 text-sm font-semibold text-peligro">Urgente</p>
     {% endif %}
