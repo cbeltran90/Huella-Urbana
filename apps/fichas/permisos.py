@@ -1,5 +1,7 @@
 """Quién puede ver, editar y dar de baja una ficha."""
 
+from django.db.models import Q
+
 from apps.cuentas.models import Sancion
 from apps.cuentas.moderacion import puede_moderar
 
@@ -55,11 +57,19 @@ def tiene_historial(ficha):
 
     Esos registros son de otras personas (el hogar, el adoptante) y la base no deja borrar la
     ficha mientras existan (informe 1.2). Una ficha así no se da de baja: se conserva, como
-    la de un animal adoptado.
+    la de una mascota adoptada.
+
+    También cuenta el historial de las fichas fusionadas en ella. La fusión no les mueve las
+    adopciones ni las estadías con hitos repetidos, y al dar de baja la principal se borran
+    con ella (fichas.servicios.dar_de_baja). Un solo nivel alcanza: las fusionadas de una
+    fusionada no se borran, quedan sueltas (fusionada_en es SET_NULL).
     """
-    return (
-        ficha.adopciones.exists() or ficha.alojamientos.exists() or ficha.hitos_sanitarios.exists()
-    )
+    fichas = FichaAnimal.objects.filter(Q(pk=ficha.pk) | Q(fusionada_en=ficha))
+    return fichas.filter(
+        Q(adopciones__isnull=False)
+        | Q(alojamientos__isnull=False)
+        | Q(hitos_sanitarios__isnull=False)
+    ).exists()
 
 
 def puede_ver(usuario, ficha):

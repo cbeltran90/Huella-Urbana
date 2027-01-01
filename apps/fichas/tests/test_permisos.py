@@ -5,7 +5,7 @@ from model_bakery import baker
 from apps.adopcion.models import Adopcion, Devolucion
 from apps.fichas import permisos
 from apps.fichas.models import FichaAnimal
-from apps.transito.models import Alojamiento, PerfilTransito
+from apps.transito.models import Alojamiento, HitoSanitario, PerfilTransito
 
 Estado = FichaAnimal.Estado
 
@@ -68,6 +68,55 @@ def test_una_ficha_con_una_adopcion_devuelta_no_se_da_de_baja(ana, beto):
     assert not permisos.tiene_adopcion_registrada(ficha)
     assert permisos.tiene_historial(ficha)
     assert not permisos.puede_dar_de_baja(ana, ficha)
+
+
+def _con_fusionada(responsable):
+    """Una ficha registrada sin historial propio, con otra fusionada en ella."""
+    principal = baker.make(FichaAnimal, responsable=responsable, estado=Estado.REGISTRADO)
+    fusionada = baker.make(FichaAnimal, estado=Estado.REGISTRADO, fusionada_en=principal)
+    return principal, fusionada
+
+
+def test_con_una_fusionada_con_adopcion_devuelta_no_se_da_de_baja(ana, beto):
+    principal, fusionada = _con_fusionada(ana)
+    baker.make(Devolucion, adopcion=baker.make(Adopcion, ficha=fusionada, adoptante=beto))
+
+    assert permisos.tiene_historial(principal)
+    assert not permisos.puede_dar_de_baja(ana, principal)
+
+
+def test_con_una_fusionada_con_estadia_no_se_da_de_baja(ana, beto):
+    principal, fusionada = _con_fusionada(ana)
+    baker.make(Alojamiento, ficha=fusionada, hogar=baker.make(PerfilTransito, usuario=beto))
+
+    assert permisos.tiene_historial(principal)
+    assert not permisos.puede_dar_de_baja(ana, principal)
+
+
+def test_con_una_fusionada_con_hito_no_se_da_de_baja(ana, beto, carla):
+    principal, fusionada = _con_fusionada(ana)
+    hogar = baker.make(PerfilTransito, usuario=beto)
+    # La estadía es de otra ficha, así lo único que tiene la fusionada es el hito.
+    otra = baker.make(FichaAnimal, estado=Estado.REGISTRADO, responsable=carla)
+    estadia = baker.make(Alojamiento, ficha=otra, hogar=hogar)
+    baker.make(HitoSanitario, ficha=fusionada, hogar=hogar, alojamiento=estadia)
+
+    assert permisos.tiene_historial(principal)
+    assert not permisos.puede_dar_de_baja(ana, principal)
+
+
+def test_con_una_fusionada_sin_historial_se_puede_dar_de_baja(ana):
+    principal, _ = _con_fusionada(ana)
+
+    assert not permisos.tiene_historial(principal)
+    assert permisos.puede_dar_de_baja(ana, principal)
+
+
+def test_el_historial_de_la_principal_no_cuenta_para_la_fusionada(ana, beto):
+    principal, fusionada = _con_fusionada(ana)
+    baker.make(Alojamiento, ficha=principal, hogar=baker.make(PerfilTransito, usuario=beto))
+
+    assert not permisos.tiene_historial(fusionada)
 
 
 def test_una_ficha_sin_historial_no_lo_tiene(ana):
