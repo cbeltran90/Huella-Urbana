@@ -15,6 +15,7 @@ urlpatterns = [
     path("novedades/", views.ver_novedades, name="novedades"),
     path("novedades/publicar/", views.publicar_novedad, name="publicar_novedad"),
     path("alertas/emitir/", views.emitir_alerta, name="emitir_alerta"),
+    path("alertas/<int:pk>/finalizar/", views.finalizar_alerta, name="finalizar_alerta"),
     path("novedades/<int:pk>/", views.ver_novedad, name="novedad"),
     path("novedades/<int:pk>/agendar/", views.agendar, name="agendar"),
 ]
