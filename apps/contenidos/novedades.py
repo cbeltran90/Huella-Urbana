@@ -1,9 +1,12 @@
 """Publicar y consultar novedades, eventos (CU-36) y alertas sanitarias (CU-37)."""
 
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import timezone
 
 from apps.cuentas.moderacion import puede_moderar
+from apps.moderacion.auditoria import registrar_accion
 from apps.notificaciones.models import Notificacion
 from apps.notificaciones.servicios import notificar_a_todos
 
@@ -11,6 +14,9 @@ from .models import ContenidoInformativo
 
 POR_PAGINA = 20
 MENSAJE_NO_PUEDE = "Solo una organización, un moderador o un administrador puede publicar."
+MENSAJE_NO_PUEDE_FINALIZAR = (
+    "Solo un moderador, un administrador o la organización que la emitió puede finalizarla."
+)
 
 Tipo = ContenidoInformativo.Tipo
 TIPO_DE_AVISO = {
@@ -22,6 +28,10 @@ TIPO_DE_AVISO = {
 
 class PublicacionNoPermitida(ValueError):
     """La persona no puede publicar contenidos; el mensaje se puede mostrar."""
+
+
+class FinalizacionNoPermitida(ValueError):
+    """La alerta no se puede finalizar o la persona no puede; el mensaje se puede mostrar."""
 
 
 def puede_publicar(usuario):
@@ -61,6 +71,35 @@ def emitir_alerta(usuario, **datos):
     """Publica una alerta sanitaria: queda fijada en el encabezado hasta el fin de su vigencia."""
     categoria = ContenidoInformativo.Categoria.SALUD
     return publicar(usuario, tipo=Tipo.ALERTA, categoria=categoria, **datos)
+
+
+def puede_finalizar(usuario, alerta):
+    """Una alerta vigente la finalizan los moderadores, los administradores y quien la emitió.
+
+    Quien la emitió cuenta solo si es una organización: solo las suyas, no las de otras
+    (CU-37, 4B).
+    """
+    if alerta.tipo != Tipo.ALERTA or alerta.vencida or not usuario.is_authenticated:
+        return False
+    if puede_moderar(usuario):
+        return True
+    es_organizacion = usuario.es_organizacion or usuario.es_zoonosis
+    return es_organizacion and alerta.autor_id == usuario.pk
+
+
+@transaction.atomic
+def finalizar_alerta(usuario, alerta):
+    """Deja de mostrar la alerta fijada antes de su vigencia (CU-37, 4B).
+
+    No se borra: la vigencia pasa a ayer y queda en el historial, como si hubiera vencido.
+    Queda en el registro de acciones. Lanza FinalizacionNoPermitida si no corresponde.
+    """
+    if not puede_finalizar(usuario, alerta):
+        raise FinalizacionNoPermitida(MENSAJE_NO_PUEDE_FINALIZAR)
+    alerta.vigencia_hasta = timezone.localdate() - timedelta(days=1)
+    alerta.save(update_fields=["vigencia_hasta"])
+    registrar_accion(usuario, alerta, "Alerta sanitaria finalizada antes de su vigencia.")
+    return alerta
 
 
 def alertas_vigentes():
